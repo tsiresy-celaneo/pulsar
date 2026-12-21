@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { account, session, user } from "@/db/schema";
 import { setManager } from "@/domain/scope";
+import { resetSecondFactor } from "@/domain/accounts";
 import { formResult } from "@/lib/action";
 import { PRIMARY_ACCOUNT, roleChangeError } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
@@ -54,4 +55,11 @@ export async function resendInvitation(form: FormData) {
   const [credential] = await db.select({ id: account.id }).from(account).where(eq(account.userId, target.id));
   if (!credential) await invite(target);
   revalidatePath("/utilisateurs");
+}
+
+export async function resetTotp(_: string, form: FormData): Promise<string> {
+  const actor = await requireAccess("utilisateurs", "write");
+  const error = await formResult(() => resetSecondFactor(actor, String(form.get("id")), String(form.get("reason") ?? "")));
+  revalidatePath("/utilisateurs");
+  return error;
 }

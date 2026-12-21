@@ -38,6 +38,7 @@ const RULES = {
   paie: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   portail: { read: ["FRL"], write: ["FRL"] },
   fournisseurs: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
+  journaux: { read: ["AD"], write: [] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -73,6 +74,8 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/factures", label: "Encaissements", feature: "facturation" },
   { href: "/fournisseurs", label: "Fournisseurs", feature: "fournisseurs" },
   { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
+  { href: "/audit", label: "Journal d’audit", feature: "journaux" },
+  { href: "/emails", label: "Journal des emails", feature: "journaux" },
 ];
 
 export const navFor = (user: WithRoles) => NAV.filter((n) => !n.feature || can(user, n.feature));
