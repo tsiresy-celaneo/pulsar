@@ -44,6 +44,7 @@ const RULES = {
   journaux: { read: ["AD"], write: [] },
   marges: { read: ["AD", "DD", "BU", "CO"], write: [] },
   solution: { read: ["AD", "DD", "COS", "AVS", "DLS"], write: ["AD", "DD", "COS"] },
+  prospection: { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: ["AD", "DD", "BU", "CO", "SDR", "COS"] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -61,6 +62,8 @@ export function can(user: WithRoles, feature: Feature, level: Level = "read") {
 const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/", label: "Ma journée" },
   { href: "/societes", label: "Sociétés", feature: "societes" },
+  { href: "/prospection", label: "Listes d’appels", feature: "prospection" },
+  { href: "/leads", label: "Leads entrants", feature: "prospection" },
   { href: "/besoins", label: "Besoins ESN", feature: "besoins" },
   { href: "/forecast", label: "Forecast", feature: "marges" },
   { href: "/marges", label: "Marges", feature: "marges" },
