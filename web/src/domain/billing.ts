@@ -1,9 +1,11 @@
 import { and, eq, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { adjustment, expense, preInvoice, type InvoiceLine } from "@/db/schema";
+import { adjustment, company, contract, expense, preInvoice, type InvoiceLine } from "@/db/schema";
 import { netCents } from "./expense-rules";
 import { monthDays } from "@/lib/calendar";
 import { audit } from "./audit";
+import { today } from "./contracts";
+import { dueDate, type Terms } from "./dunning-rules";
 import { serviceLines, sumLines } from "./billing-rules";
 import { listContracts } from "./contract-list";
 import { consolidated } from "./contract-terms";
@@ -65,7 +67,10 @@ export async function reconcile(actorId: string, id: number, number: string, amo
   const [row] = await db.select().from(preInvoice).where(eq(preInvoice.id, id));
   if (!row) throw new DomainError("Pré-facture introuvable.");
   const status = Math.round(amount * 100) === expectedCents(row) ? "facturee" : "ecart";
-  await db.update(preInvoice).set({ status, pennylaneNumber: number.trim(), pennylaneAmount: amount }).where(eq(preInvoice.id, id));
+  const [client] = await db.select({ days: company.paymentDays, terms: company.paymentTerms }).from(contract)
+    .innerJoin(company, eq(contract.companyId, company.id)).where(eq(contract.id, row.contractId));
+  const issuedOn = row.issuedOn ?? today();
+  await db.update(preInvoice).set({ status, pennylaneNumber: number.trim(), pennylaneAmount: amount, issuedOn, dueOn: dueDate(issuedOn, client.days, client.terms as Terms) }).where(eq(preInvoice.id, id));
   await audit(actorId, "reconcile", `pre_invoice:${id}`, { number, amount, status });
   return status;
 }

@@ -12,6 +12,7 @@ import { teamLeaves } from "./leaves";
 import { expensesToReview } from "./expenses";
 import { listNeeds } from "./need-list";
 import { pendingRectifications } from "./payroll";
+import { listInvoices } from "./receivables";
 import { needRef } from "./needs";
 import { scopeOf, seesContract, seesNeed, type Viewer } from "./scope";
 import { expectedDays } from "./timesheet-rules";
@@ -69,6 +70,11 @@ export async function myDay(user: Viewer) {
   if (can(user, "frais", "write")) {
     const pending = (await expensesToReview(user)).filter((e) => e.status === "soumise");
     if (pending.length) tasks.push({ key: "expenses", title: `${pending.length} dépense(s) à valider`, detail: [...new Set(pending.map((e) => e.name))].join(", "), href: "/frais", action: "Valider", tone: "sky" });
+  }
+
+  if (can(user, "facturation")) {
+    const late = (await listInvoices()).filter((i) => i.lateDays > 0);
+    if (late.length) tasks.push({ key: "late", title: `${late.length} facture(s) en retard`, detail: [...new Set(late.map((i) => i.company))].join(", "), href: "/factures", action: "Suivre", tone: "coral" });
   }
 
   if (can(user, "paie", "write")) {

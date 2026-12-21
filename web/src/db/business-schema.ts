@@ -19,6 +19,11 @@ export const company = pgTable(
     foreignId: text("foreign_id"),
     city: text("city"),
     domain: text("domain"),
+  /** RG-FAC-04 : conditions de règlement. */
+  paymentDays: integer("payment_days").default(45).notNull(),
+  paymentTerms: text("payment_terms").default("fin_de_mois_a").notNull(),
+  dunningPausedUntil: date("dunning_paused_until"),
+  dunningPauseReason: text("dunning_pause_reason"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [uniqueIndex("company_foreign_uq").on(t.country, t.foreignId)],
@@ -148,6 +153,8 @@ export const preInvoice = pgTable(
     status: text("status").default("prete").notNull(),
     pennylaneNumber: text("pennylane_number"),
     pennylaneAmount: doublePrecision("pennylane_amount"),
+    issuedOn: date("issued_on"),
+    dueOn: date("due_on"),
     /** Frais refacturés, en centimes, hors chiffre d'affaires. */
     expensesCents: integer("expenses_cents").default(0).notNull(),
   },
@@ -261,4 +268,23 @@ export const payrollEntry = pgTable(
     enteredAt: timestamp("entered_at").defaultNow().notNull(),
   },
   (t) => [uniqueIndex("payroll_entry_uq").on(t.userId, t.month)],
+);
+
+/** Encaissements lus dans Pennylane (simulés). Montants TTC en centimes. */
+export const payment = pgTable("payment", {
+  id: serial("id").primaryKey(),
+  preInvoiceId: integer("pre_invoice_id").notNull().references(() => preInvoice.id),
+  paidOn: date("paid_on").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+});
+
+export const reminder = pgTable(
+  "reminder",
+  {
+    id: serial("id").primaryKey(),
+    preInvoiceId: integer("pre_invoice_id").notNull().references(() => preInvoice.id),
+    level: text("level").notNull(),
+    sentOn: date("sent_on").notNull(),
+  },
+  (t) => [uniqueIndex("reminder_level_uq").on(t.preInvoiceId, t.level)],
 );

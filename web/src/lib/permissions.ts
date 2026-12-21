@@ -65,6 +65,7 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/cra", label: "Tableau de bord CRA", feature: "cra-admin" },
   { href: "/paie", label: "Éléments de paie", feature: "paie" },
   { href: "/facturation", label: "Facturation", feature: "facturation" },
+  { href: "/factures", label: "Encaissements", feature: "facturation" },
   { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
 ];
 
