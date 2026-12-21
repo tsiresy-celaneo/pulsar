@@ -52,3 +52,31 @@ export const need = pgTable("need", {
   manualStage: text("manual_stage").default("recu").notNull(),
   lossReason: text("loss_reason"),
 });
+
+export const candidate = pgTable("candidate", {
+  id: serial("id").primaryKey(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  title: text("title").notNull(),
+  email: text("email").unique(),
+  phone: text("phone").unique(),
+  city: text("city"),
+  skills: text("skills").array().default([]).notNull(),
+  targetRate: integer("target_rate"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const positioning = pgTable(
+  "positioning",
+  {
+    id: serial("id").primaryKey(),
+    needId: integer("need_id").notNull().references(() => need.id),
+    candidateId: integer("candidate_id").notNull().references(() => candidate.id),
+    status: text("status").default("propose").notNull(),
+    /** Première présentation au client : arrête le chrono des 48 h. */
+    presentedAt: timestamp("presented_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  // RG-CRM-03 : un couple besoin + candidat est unique.
+  (t) => [uniqueIndex("positioning_need_candidate_uq").on(t.needId, t.candidateId)],
+);
