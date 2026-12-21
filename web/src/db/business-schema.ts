@@ -238,3 +238,27 @@ export const expense = pgTable("expense", {
   decidedBy: text("decided_by"),
   preInvoiceId: integer("pre_invoice_id"),
 });
+
+/** RG-RECT-01 : régularisation à saisir à la main dans PayFit ou chez Edenred. */
+export const rectification = pgTable("rectification", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  month: text("month").notNull(),
+  kind: text("kind").notNull(),
+  delta: real("delta").notNull(),
+  status: text("status").default("a_faire").notNull(),
+  doneBy: text("done_by"),
+});
+
+export const payrollEntry = pgTable(
+  "payroll_entry",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    month: text("month").notNull(),
+    vouchers: integer("vouchers").notNull(),
+    expensesCents: integer("expenses_cents").notNull(),
+    enteredAt: timestamp("entered_at").defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("payroll_entry_uq").on(t.userId, t.month)],
+);

@@ -1,0 +1,66 @@
+import { and, eq, inArray, lte } from "drizzle-orm";
+import { db } from "@/db";
+import { contract, expense, payrollEntry, rectification, user } from "@/db/schema";
+import { monthDays } from "@/lib/calendar";
+import { audit } from "./audit";
+import { listEmployees } from "./employees";
+import { DomainError } from "./errors";
+import { absencesOf } from "./leaves";
+import { totalDays, type Days } from "./timesheet-rules";
+import { latestSheet } from "./timesheets";
+
+/** RG-TR-01 : un titre par journée pleine, sauf repas remboursé le même jour (RG-CONF-05). */
+export const vouchers = (days: Days, mealDays: Set<string>) =>
+  Object.entries(days).filter(([day, value]) => value === 1 && !mealDays.has(day)).length;
+
+export async function mealDays(userId: string) {
+  const rows = await db.select().from(expense).where(and(eq(expense.userId, userId), eq(expense.category, "repas"), inArray(expense.status, ["validee", "remboursee"])));
+  return new Set(rows.map((e) => e.spentOn));
+}
+
+const owedExpenses = (userId: string, month: string) =>
+  and(eq(expense.userId, userId), eq(expense.status, "validee"), lte(expense.spentOn, monthDays(month).at(-1)!));
+
+/** RG-PAIE-01 : récapitulatif des éléments variables d'un mois. */
+export async function payrollRecap(month: string) {
+  const entered = await db.select().from(payrollEntry).where(eq(payrollEntry.month, month));
+  return Promise.all((await listEmployees()).map(async (u) => {
+    const [mission] = await db.select().from(contract).where(and(eq(contract.consultantId, u.id), eq(contract.status, "actif")));
+    const sheet = mission ? await latestSheet(mission.id, month) : undefined;
+    const validated = sheet && ["controle", "verrouille"].includes(sheet.status) ? sheet : undefined;
+    const done = entered.find((e) => e.userId === u.id);
+    const owed = await db.select().from(expense).where(owedExpenses(u.id, month));
+    return {
+      userId: u.id,
+      name: u.name,
+      days: validated ? totalDays(validated.days) : null,
+      absences: Object.values(await absencesOf(u.id, u.email, month)).reduce((s, v) => s + v, 0),
+      vouchers: done?.vouchers ?? (validated ? vouchers(validated.days, await mealDays(u.id)) : 0),
+      expensesCents: done?.expensesCents ?? owed.reduce((s, e) => s + e.ttcCents, 0),
+      entered: !!done,
+    };
+  }));
+}
+
+/** RG-PAIE-02 : la ligne passe « Saisie PayFit » ; ses frais sont remboursés par la paie. */
+export async function markEntered(actorId: string, userId: string, month: string) {
+  const line = (await payrollRecap(month)).find((l) => l.userId === userId);
+  if (!line) throw new DomainError("Salarié introuvable.");
+  if (line.entered) throw new DomainError("Déjà saisi dans PayFit.");
+  if (line.days === null) throw new DomainError("Le CRA de ce mois n’est pas encore validé.");
+  await db.transaction(async (tx) => {
+    await tx.insert(payrollEntry).values({ userId, month, vouchers: line.vouchers, expensesCents: line.expensesCents });
+    await tx.update(expense).set({ status: "remboursee" }).where(owedExpenses(userId, month));
+  });
+  await audit(actorId, "payroll", `user:${userId}`, { month });
+}
+
+export const pendingRectifications = () =>
+  db.select({ r: rectification, name: user.name }).from(rectification).innerJoin(user, eq(rectification.userId, user.id)).where(eq(rectification.status, "a_faire")).orderBy(rectification.id);
+
+export async function closeRectification(actorId: string, id: number) {
+  const [row] = await db.update(rectification).set({ status: "fait", doneBy: actorId })
+    .where(and(eq(rectification.id, id), eq(rectification.status, "a_faire"))).returning();
+  if (!row) throw new DomainError("Rectificatif introuvable ou déjà fait.");
+  await audit(actorId, "rectify", `rectification:${id}`);
+}

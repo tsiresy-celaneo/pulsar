@@ -1,12 +1,13 @@
 import { and, desc, eq, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { timesheet, user } from "@/db/schema";
+import { rectification, timesheet, user } from "@/db/schema";
 import { payfitIsStale } from "@/sim/payfit";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { billableLines, createPreInvoice, recordAdjustment } from "./billing";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
+import { mealDays, vouchers } from "./payroll";
 import { dossierOf } from "./dossiers";
 import { absencesOf } from "./leaves";
 import { DomainError } from "./errors";
@@ -115,7 +116,15 @@ export async function correctTimesheet(actorId: string, id: number, days: Days, 
   if (error) throw new DomainError(error);
   const anomalies = await capAnomalies(row.contractId, row.month, days, c.current.capDays);
   const { lines } = await billableLines(row.contractId, days, await consumedBefore(row.contractId, row.month));
+  // RG-RECT-01 : écart de paie et de titres-restaurant à régulariser à la main.
+  const consultant = c.consultantId!;
+  const meals = await mealDays(consultant);
+  const deltas = [
+    { kind: "paie", delta: totalDays(days) - totalDays(row.days) },
+    { kind: "titres", delta: vouchers(days, meals) - vouchers(row.days, meals) },
+  ].filter((d) => d.delta !== 0);
   const created = await db.transaction(async (tx) => {
+    for (const d of deltas) await tx.insert(rectification).values({ userId: consultant, month: row.month, ...d });
     const [version] = await tx.insert(timesheet).values({
       contractId: row.contractId, month: row.month, version: row.version + 1, status: "verrouille",
       days, note: note.trim(), submittedAt: now(), anomalies,
