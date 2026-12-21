@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
@@ -33,4 +33,22 @@ export const contact = pgTable("contact", {
   email: text("email").unique(),
   phone: text("phone").unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const need = pgTable("need", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  companyId: integer("company_id").notNull().references(() => company.id),
+  contactId: integer("contact_id").notNull().references(() => contact.id),
+  ownerId: text("owner_id").notNull(),
+  receivedAt: timestamp("received_at").notNull(),
+  channel: text("channel").notNull(),
+  description: text("description"),
+  targetRate: integer("target_rate").notNull(),
+  months: integer("months").notNull(),
+  positions: integer("positions").default(1).notNull(),
+  exclusive: boolean("exclusive").default(false).notNull(),
+  /** Étape posée à la main : recu, qualifie ou perdu. Le reste se déduit des positionnements. */
+  manualStage: text("manual_stage").default("recu").notNull(),
+  lossReason: text("loss_reason"),
 });

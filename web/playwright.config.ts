@@ -4,6 +4,7 @@ export const E2E_DATABASE_URL = process.env.E2E_DATABASE_URL ?? "postgres://tsir
 
 // Base dédiée, remise à zéro puis remplie avant chaque lancement.
 const env = {
+  TZ: "Europe/Paris",
   DATABASE_URL: E2E_DATABASE_URL,
   BETTER_AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-e2e",
   BETTER_AUTH_URL: "http://localhost:3101",
