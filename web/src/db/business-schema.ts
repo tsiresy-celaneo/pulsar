@@ -358,3 +358,45 @@ export const deal = pgTable("deal", {
   signedOn: date("signed_on"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const callList = pgTable("call_list", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  assigneeId: text("assignee_id").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const prospect = pgTable(
+  "prospect",
+  {
+    id: serial("id").primaryKey(),
+    listId: integer("list_id").notNull().references(() => callList.id),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    jobTitle: text("job_title"),
+    companyName: text("company_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    urgent: boolean("urgent").default(false).notNull(),
+    /** Dernière issue d'appel ; null tant qu'il n'a pas été appelé. */
+    outcome: text("outcome"),
+    calls: integer("calls").default(0).notNull(),
+    lastCallAt: timestamp("last_call_at"),
+    notes: text("notes"),
+  },
+  (t) => [uniqueIndex("prospect_list_phone_uq").on(t.listId, t.phone)],
+);
+
+export const lead = pgTable("lead", {
+  id: serial("id").primaryKey(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  companyName: text("company_name").notNull(),
+  phone: text("phone"),
+  email: text("email"),
+  source: text("source").notNull(),
+  message: text("message"),
+  status: text("status").default("a_traiter").notNull(),
+  receivedAt: timestamp("received_at").defaultNow().notNull(),
+});

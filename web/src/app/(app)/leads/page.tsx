@@ -1,0 +1,53 @@
+import { ActionForm } from "@/components/action-form";
+import { Block, DataTable } from "@/components/data-table";
+import { Field, SelectField } from "@/components/field";
+import { PageHeader, Pill } from "@/components/page-header";
+import { listStatus } from "@/domain/call-rules";
+import { LEAD_SOURCES, listLeads, listsFor } from "@/domain/prospecting";
+import { formatDate } from "@/lib/format";
+import { requireAccess } from "@/lib/session";
+import { newLead } from "../prospection/actions";
+import { LeadActions } from "./lead-actions";
+
+const STATUS = { a_traiter: ["coral", "À traiter"], traite: ["green", "Traité"], archive: ["slate", "Archivé"] } as const;
+
+export default async function LeadsPage() {
+  const user = await requireAccess("prospection");
+  const leads = await listLeads();
+  const lists = (await listsFor(user)).filter((l) => listStatus(l.prospects) !== "Terminée").map((l): [number, string] => [l.id, l.name]);
+  return (
+    <>
+      <PageHeader eyebrow="Prospection" title="Leads entrants" sub="Attribuer un lead l’ajoute en urgent à une liste d’appels." />
+      <div className="grid gap-4">
+        <Block>
+          <DataTable
+            head={["Lead", "Société", "Contact", "Source", "Reçu le", "Statut", "Action"]}
+            empty="Aucun lead."
+            rows={leads.map((l) => {
+              const [tone, label] = STATUS[l.status as keyof typeof STATUS];
+              return {
+                key: l.id,
+                cells: [
+                  <b key="n">{l.firstName} {l.lastName}</b>, l.companyName, l.phone ?? l.email, l.source, formatDate(l.receivedAt),
+                  <Pill key="s" tone={tone}>{label}</Pill>,
+                  l.status === "a_traiter" ? <LeadActions key="a" id={l.id} lists={lists} /> : "—",
+                ],
+              };
+            })}
+          />
+        </Block>
+        <Block title="Ajouter un lead">
+          <ActionForm action={newLead} submit="Ajouter le lead">
+            <Field label="Prénom" name="firstName" required />
+            <Field label="Nom" name="lastName" required />
+            <Field label="Société" name="companyName" required />
+            <SelectField label="Source" name="source" options={LEAD_SOURCES.map((s) => [s, s])} />
+            <Field label="Téléphone" name="phone" type="tel" />
+            <Field label="Email" name="email" type="email" />
+            <Field label="Message" name="message" />
+          </ActionForm>
+        </Block>
+      </div>
+    </>
+  );
+}
