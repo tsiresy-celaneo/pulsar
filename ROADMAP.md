@@ -18,6 +18,6 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Coûts, marges et forecast
 - [x] Journal d’audit, journal des emails, alertes (via Ma journée)
 - [x] Activité Solution : catalogue, pipeline, code affaire (reste : jalons, factures, incidents)
-- [ ] Prospection : listes d'appels, leads
-- [ ] Variable commerciale
+- [x] Prospection : listes d’appels, mode appels, leads
+- [x] Variable commerciale : plans, primes, report en paie
 - [ ] Restant de la maquette : planning, assistant IA, portails, extension Chrome, statistiques, conformité sociale

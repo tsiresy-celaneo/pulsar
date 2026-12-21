@@ -44,7 +44,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
         )}
         <Block>
           <DataTable
-            head={["Salarié", "Jours CRA", "Absences", "Titres-restaurant", "Frais à rembourser", "PayFit"]}
+            head={["Salarié", "Jours CRA", "Absences", "Titres-restaurant", "Frais à rembourser", "Primes brutes", "PayFit"]}
             empty="Aucun salarié."
             rows={rows.map((r) => ({
               key: r.userId,
@@ -54,7 +54,8 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                 r.absences.toLocaleString("fr-FR"),
                 r.vouchers,
                 formatCents(r.expensesCents),
-                r.entered ? <Pill key="p" tone="green">Saisi</Pill> : r.days === null ? "—" : (
+                formatCents(r.commissionCents),
+                r.entered ? <Pill key="p" tone="green">Saisi</Pill> : r.days === null && r.needsSheet ? "—" : (
                   <ActionForm key={`${r.userId}-${month}`} action={enter} submit="Marquer saisi" className="flex flex-col gap-1">
                     <input type="hidden" name="userId" value={r.userId} />
                     <input type="hidden" name="month" value={month} />

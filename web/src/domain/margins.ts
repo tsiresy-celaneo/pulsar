@@ -22,7 +22,13 @@ export function margin(revenueCents: number, costCents: number, days: number) {
 
 export async function marginsFor(viewer: Viewer) {
   const scope = await scopeOf(viewer);
-  const contracts = (await listContracts()).filter((c) => seesContract(scope, c));
+  return marginRows((await listContracts()).filter((c) => seesContract(scope, c)));
+}
+
+/** Toutes les missions : réservé aux calculs internes (variable). */
+export const allMargins = async () => marginRows(await listContracts());
+
+async function marginRows(contracts: Awaited<ReturnType<typeof listContracts>>) {
   if (!contracts.length) return [];
   const ids = contracts.map((c) => c.id);
   const invoices = await db.select().from(preInvoice).where(inArray(preInvoice.contractId, ids));
