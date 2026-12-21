@@ -1,9 +1,9 @@
-import { and, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { contract, expense, payrollEntry, rectification, user } from "@/db/schema";
+import { commission, contract, expense, payrollEntry, rectification, user } from "@/db/schema";
 import { monthDays } from "@/lib/calendar";
 import { audit } from "./audit";
-import { listEmployees } from "./employees";
+import { isEmployee } from "./employees";
 import { DomainError } from "./errors";
 import { absencesOf } from "./leaves";
 import { totalDays, type Days } from "./timesheet-rules";
@@ -21,22 +21,29 @@ export async function mealDays(userId: string) {
 const owedExpenses = (userId: string, month: string) =>
   and(eq(expense.userId, userId), eq(expense.status, "validee"), lte(expense.spentOn, monthDays(month).at(-1)!));
 
+const owedCommissions = (userId: string) => and(eq(commission.userId, userId), isNull(commission.payrollEntryId));
+
 /** RG-PAIE-01 : récapitulatif des éléments variables d'un mois. */
 export async function payrollRecap(month: string) {
   const entered = await db.select().from(payrollEntry).where(eq(payrollEntry.month, month));
-  return Promise.all((await listEmployees()).map(async (u) => {
+  const beneficiaries = new Set((await db.select({ id: commission.userId }).from(commission)).map((c) => c.id));
+  const people = (await db.select().from(user).orderBy(user.name)).filter((u) => isEmployee(u) || beneficiaries.has(u.id));
+  return Promise.all(people.map(async (u) => {
     const [mission] = await db.select().from(contract).where(and(eq(contract.consultantId, u.id), eq(contract.status, "actif")));
     const sheet = mission ? await latestSheet(mission.id, month) : undefined;
     const validated = sheet && ["controle", "verrouille"].includes(sheet.status) ? sheet : undefined;
     const done = entered.find((e) => e.userId === u.id);
     const owed = await db.select().from(expense).where(owedExpenses(u.id, month));
+    const bonuses = await db.select().from(commission).where(owedCommissions(u.id));
     return {
       userId: u.id,
       name: u.name,
+      needsSheet: !!mission,
       days: validated ? totalDays(validated.days) : null,
       absences: Object.values(await absencesOf(u.id, u.email, month)).reduce((s, v) => s + v, 0),
       vouchers: done?.vouchers ?? (validated ? vouchers(validated.days, await mealDays(u.id)) : 0),
       expensesCents: done?.expensesCents ?? owed.reduce((s, e) => s + e.ttcCents, 0),
+      commissionCents: done?.commissionCents ?? bonuses.reduce((s, c) => s + c.amountCents, 0),
       entered: !!done,
     };
   }));
@@ -47,9 +54,11 @@ export async function markEntered(actorId: string, userId: string, month: string
   const line = (await payrollRecap(month)).find((l) => l.userId === userId);
   if (!line) throw new DomainError("Salarié introuvable.");
   if (line.entered) throw new DomainError("Déjà saisi dans PayFit.");
-  if (line.days === null) throw new DomainError("Le CRA de ce mois n’est pas encore validé.");
+  // Les personnes sans mission n'ont pas de CRA : leurs frais et primes se saisissent quand même.
+  if (line.days === null && line.needsSheet) throw new DomainError("Le CRA de ce mois n’est pas encore validé.");
   await db.transaction(async (tx) => {
-    await tx.insert(payrollEntry).values({ userId, month, vouchers: line.vouchers, expensesCents: line.expensesCents });
+    const [entry] = await tx.insert(payrollEntry).values({ userId, month, vouchers: line.vouchers, expensesCents: line.expensesCents, commissionCents: line.commissionCents }).returning();
+    await tx.update(commission).set({ payrollEntryId: entry.id }).where(owedCommissions(userId));
     await tx.update(expense).set({ status: "remboursee" }).where(owedExpenses(userId, month));
   });
   await audit(actorId, "payroll", `user:${userId}`, { month });

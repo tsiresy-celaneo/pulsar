@@ -13,8 +13,8 @@ export async function GET(request: Request) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return new Response(null, { status: 400 });
   const rows = await payrollRecap(month);
   const body = csv([
-    ["Salarié", "Jours CRA", "Absences", "Titres-restaurant", "Frais à rembourser (€)", "Saisi PayFit"],
-    ...rows.map((r) => [r.name, r.days ?? "", r.absences, r.vouchers, (r.expensesCents / 100).toFixed(2).replace(".", ","), r.entered ? "oui" : "non"]),
+    ["Salarié", "Jours CRA", "Absences", "Titres-restaurant", "Frais à rembourser (€)", "Primes brutes (€)", "Saisi PayFit"],
+    ...rows.map((r) => [r.name, r.days ?? "", r.absences, r.vouchers, (r.expensesCents / 100).toFixed(2).replace(".", ","), (r.commissionCents / 100).toFixed(2).replace(".", ","), r.entered ? "oui" : "non"]),
   ]);
   return new Response(body, {
     headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="paie-${month}.csv"`, "cache-control": "private, no-store" },

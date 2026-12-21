@@ -265,6 +265,7 @@ export const payrollEntry = pgTable(
     month: text("month").notNull(),
     vouchers: integer("vouchers").notNull(),
     expensesCents: integer("expenses_cents").notNull(),
+    commissionCents: integer("commission_cents").default(0).notNull(),
     enteredAt: timestamp("entered_at").defaultNow().notNull(),
   },
   (t) => [uniqueIndex("payroll_entry_uq").on(t.userId, t.month)],
@@ -399,4 +400,25 @@ export const lead = pgTable("lead", {
   message: text("message"),
   status: text("status").default("a_traiter").notNull(),
   receivedAt: timestamp("received_at").defaultNow().notNull(),
+});
+
+/** Plan de commission daté (RG-VAR-15). */
+export const commissionPlan = pgTable("commission_plan", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  startDate: date("start_date").notNull(),
+  /** RG-VAR-14 : sous ce taux de marge, la mission ne génère aucune commission. */
+  minMargin: real("min_margin").default(0).notNull(),
+  tiers: jsonb("tiers").$type<{ from: number; rate: number }[]>().notNull(),
+});
+
+export const commission = pgTable("commission", {
+  id: serial("id").primaryKey(),
+  preInvoiceId: integer("pre_invoice_id").notNull().unique().references(() => preInvoice.id),
+  userId: text("user_id").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  validatedBy: text("validated_by").notNull(),
+  validatedAt: timestamp("validated_at").defaultNow().notNull(),
+  /** Saisie dans PayFit avec ce récapitulatif. */
+  payrollEntryId: integer("payroll_entry_id"),
 });

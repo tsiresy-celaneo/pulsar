@@ -120,6 +120,20 @@
       "when": 1797871547229,
       "tag": "0016_careless_toro",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797871649242,
+      "tag": "0017_uneven_skin",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797871722439,
+      "tag": "0018_curly_nekra",
+      "breakpoints": true
     }
   ]
 }
