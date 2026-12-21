@@ -112,3 +112,21 @@ export const amendment = pgTable(
   },
   (t) => [uniqueIndex("amendment_rank_uq").on(t.contractId, t.rank)],
 );
+
+export const timesheet = pgTable(
+  "timesheet",
+  {
+    id: serial("id").primaryKey(),
+    contractId: integer("contract_id").notNull().references(() => contract.id),
+    month: text("month").notNull(),
+    version: integer("version").default(1).notNull(),
+    status: text("status").default("brouillon").notNull(),
+    /** { "2026-10-01": 1, "2026-10-02": 0.5 } */
+    days: jsonb("days").$type<Record<string, number>>().notNull(),
+    anomalies: text("anomalies").array().default([]).notNull(),
+    /** Motif du dernier refus ou de la correction. */
+    note: text("note"),
+    submittedAt: timestamp("submitted_at"),
+  },
+  (t) => [uniqueIndex("timesheet_version_uq").on(t.contractId, t.month, t.version)],
+);
