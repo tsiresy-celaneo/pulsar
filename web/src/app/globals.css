@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Jetons du Design System Pulsar (mq/assets/tokens.css), exposés sous les noms shadcn. */
+:root {
+  --background: #E9EFEC;
+  --foreground: #0A1017;
+  --card: #FFFFFF;
+  --card-foreground: #0A1017;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A1017;
+  --primary: #30CB88;
+  --primary-foreground: #06231A;
+  --secondary: #F5F8F7;
+  --secondary-foreground: #34424F;
+  --muted: #F5F8F7;
+  /* DEC-01 : assombri depuis #6B7A8B pour atteindre le contraste 4,5:1. */
+  --muted-foreground: #5E6D7D;
+  --accent: #EAFBF3;
+  --accent-foreground: #127A4E;
+  --destructive: #BF3B28;
+  --border: #E1E8E5;
+  --input: #CFD9D5;
+  --ring: #30CB88;
+  --radius: 0.75rem;
+  --side: #0A1017;
+  --side-hover: #131C26;
+  --side-text: #A9B7C4;
+  --green-ink: #127A4E;
+  --mint-2: #D2F6E5;
+  --sky: #E9F1FF;   --sky-ink: #2A62C9;
+  --amber: #FFF3DC; --amber-ink: #9A5B06;
+  --violet: #F1ECFF; --violet-ink: #6A43C7;
+  --coral: #FFEBE6; --coral-ink: #BF3B28;
+  --teal: #E3F6F7;  --teal-ink: #0C7680;
+  --slate: #EEF1F4; --slate-ink: #4B5A6A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #05090D; --foreground: #ECF2EF;
+    --card: #0E161F; --card-foreground: #ECF2EF;
+    --popover: #0E161F; --popover-foreground: #ECF2EF;
+    --primary: #34D491; --secondary: #121C26; --secondary-foreground: #BCC8D2;
+    --muted: #121C26; --muted-foreground: #8696A6;
+    --accent: #0F2A20; --accent-foreground: #6FE3B0;
+    --destructive: #FF9A87; --border: #1E2A36; --input: #2A3846;
+    --side: #070C11; --side-hover: #121C26;
+    --green-ink: #6FE3B0; --mint-2: #123526;
+    --sky: #14233D; --sky-ink: #8DB4FF;
+    --amber: #2E2310; --amber-ink: #F6C46B;
+    --violet: #221A3A; --violet-ink: #BCA6FF;
+    --coral: #351813; --coral-ink: #FF9A87;
+    --teal: #0F2A2D; --teal-ink: #6FD6DE;
+    --slate: #18222D; --slate-ink: #B0BECB;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-side: var(--side);
+  --color-side-hover: var(--side-hover);
+  --color-side-text: var(--side-text);
+  --color-green-ink: var(--green-ink);
+  --color-mint-2: var(--mint-2);
+  --color-sky: var(--sky);       --color-sky-ink: var(--sky-ink);
+  --color-amber: var(--amber);   --color-amber-ink: var(--amber-ink);
+  --color-violet: var(--violet); --color-violet-ink: var(--violet-ink);
+  --color-coral: var(--coral);   --color-coral-ink: var(--coral-ink);
+  --color-teal: var(--teal);     --color-teal-ink: var(--teal-ink);
+  --color-slate: var(--slate);   --color-slate-ink: var(--slate-ink);
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-jetbrains);
+  --radius-lg: var(--radius);
+  --radius-xl: 1.375rem;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground text-sm antialiased; }
+}
