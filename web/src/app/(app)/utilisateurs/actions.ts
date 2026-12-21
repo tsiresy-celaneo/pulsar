@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { session, user } from "@/db/schema";
+import { setManager } from "@/domain/scope";
+import { formResult } from "@/lib/action";
 import { PRIMARY_ACCOUNT, roleChangeError } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
 import { createUser, passwordError } from "@/lib/users";
@@ -36,4 +38,11 @@ export async function setActive(form: FormData) {
   // Fermeture immédiate des sessions ouvertes.
   if (!active) await db.delete(session).where(eq(session.userId, id));
   revalidatePath("/utilisateurs");
+}
+
+export async function assignManager(_: string, form: FormData): Promise<string> {
+  const actor = await requireAccess("utilisateurs", "write");
+  const error = await formResult(() => setManager(actor, String(form.get("id")), String(form.get("managerId")) || null));
+  revalidatePath("/utilisateurs");
+  return error;
 }

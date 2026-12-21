@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { createUser } from "@/lib/users";
 import { db } from "./index";
-import { user } from "./schema";
+import { reporting, user } from "./schema";
 
 /** Comptes de démonstration. Mot de passe de démonstration, données fictives seulement. */
 export const DEMO_PASSWORD = "Pulsar-Demo-2026!";
@@ -13,11 +13,30 @@ export const DEMO_USERS = [
   { email: "camille.marois@celaneo.test", name: "Camille MAROIS", roles: ["DL"] },
   { email: "isabelle.marchal@celaneo.test", name: "Isabelle MARCHAL", roles: ["ADV"] },
   { email: "lea.moreau@celaneo.test", name: "Léa MOREAU", roles: ["SAL"] },
+  { email: "sophie.giraud@celaneo.test", name: "Sophie GIRAUD", roles: ["BU"] },
+  { email: "jessica.vasseur@celaneo.test", name: "Jessica VASSEUR", roles: ["MGR"] },
+  { email: "karim.bensalem@celaneo.test", name: "Karim BENSALEM", roles: ["CO"] },
 ];
 
 export async function seedUsers() {
   for (const demo of DEMO_USERS) {
     const [existing] = await db.select({ id: user.id }).from(user).where(eq(user.email, demo.email));
     if (!existing) await createUser({ ...demo, password: DEMO_PASSWORD });
+  }
+  await seedOrgChart();
+}
+
+/** Organigramme de démonstration : [personne, responsable]. */
+const REPORTS = [
+  ["selim.bouaila@celaneo.test", "sophie.giraud@celaneo.test"],
+  ["lea.moreau@celaneo.test", "jessica.vasseur@celaneo.test"],
+];
+
+export async function seedOrgChart() {
+  const byEmail = new Map((await db.select().from(user)).map((u) => [u.email, u.id]));
+  for (const [person, manager] of REPORTS) {
+    const userId = byEmail.get(person)!;
+    const [existing] = await db.select().from(reporting).where(eq(reporting.userId, userId));
+    if (!existing) await db.insert(reporting).values({ userId, managerId: byEmail.get(manager)!, startDate: "2026-01-01" });
   }
 }

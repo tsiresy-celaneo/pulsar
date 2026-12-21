@@ -159,3 +159,12 @@ export const adjustment = pgTable("adjustment", {
   amount: integer("amount").notNull(),
   appliedTo: integer("applied_to").references(() => preInvoice.id),
 });
+
+/** Organigramme daté (RG-SEC-02, RG-SEC-04) : qui dépend de qui, sur quelle période. */
+export const reporting = pgTable("reporting", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  managerId: text("manager_id").notNull(),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"),
+});

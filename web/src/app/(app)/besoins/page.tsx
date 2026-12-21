@@ -9,6 +9,7 @@ import { company, contact } from "@/db/schema";
 import { listNeeds } from "@/domain/need-list";
 import { needRef } from "@/domain/needs";
 import { CHANNELS } from "@/domain/pipeline";
+import { scopeOf, seesNeed } from "@/domain/scope";
 import { now } from "@/lib/clock";
 import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
@@ -22,7 +23,8 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 
 export default async function NeedsPage() {
   const user = await requireAccess("besoins");
-  const needs = await listNeeds();
+  const scope = await scopeOf(user);
+  const needs = (await listNeeds()).filter((n) => seesNeed(scope, n));
   const money = seesAmounts(user);
   const open = needs.filter((n) => n.stage !== "perdu" && n.stage !== "signe");
   const contacts = await db

@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Block, DataTable } from "@/components/data-table";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listContracts } from "@/domain/contract-list";
+import { scopeOf, seesContract } from "@/domain/scope";
 import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { requireAccess } from "@/lib/session";
 
 export default async function ContractsPage() {
   const user = await requireAccess("contrats");
-  const rows = await listContracts();
+  const scope = await scopeOf(user);
+  const rows = (await listContracts()).filter((c) => seesContract(scope, c));
   const money = seesAmounts(user);
   return (
     <>

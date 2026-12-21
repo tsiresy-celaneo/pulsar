@@ -7,6 +7,7 @@ import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
 import { user as users } from "@/db/schema";
 import { listContracts } from "@/domain/contract-list";
+import { scopeOf, seesContract } from "@/domain/scope";
 import { amendmentNumber } from "@/domain/contract-terms";
 import { activationBlockers } from "@/domain/contracts";
 import { formatDate, formatEuros } from "@/lib/format";
@@ -20,7 +21,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const [c] = await listContracts(id);
-  if (!c) notFound();
+  if (!c || !seesContract(await scopeOf(user), c)) notFound();
 
   const write = can(user, "contrats", "write");
   const draft = c.status === "brouillon";
