@@ -106,6 +106,13 @@
       "when": 1797871026000,
       "tag": "0014_yellow_the_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797871379258,
+      "tag": "0015_rich_prism",
+      "breakpoints": true
     }
   ]
 }

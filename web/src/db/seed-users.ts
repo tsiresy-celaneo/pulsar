@@ -16,6 +16,7 @@ export const DEMO_USERS = [
   { email: "sophie.giraud@celaneo.test", name: "Sophie GIRAUD", roles: ["BU"] },
   { email: "jessica.vasseur@celaneo.test", name: "Jessica VASSEUR", roles: ["MGR"] },
   { email: "karim.bensalem@celaneo.test", name: "Karim BENSALEM", roles: ["CO"] },
+  { email: "julie.leroy@celaneo.test", name: "Julie LEROY", roles: ["COS"] },
   { email: "romain.duval@celaneo.test", name: "Romain DUVAL", roles: ["FRL"] },
 ];
 

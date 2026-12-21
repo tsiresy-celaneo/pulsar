@@ -14,7 +14,7 @@ test("un administrateur invite une personne, qui choisit son mot de passe, puis 
   await page.goto("/utilisateurs");
   await page.getByLabel("Nom").fill("Paul TEST");
   await page.getByLabel("Email").fill("paul.test@celaneo.test");
-  await page.getByLabel("Commercial").check();
+  await page.getByLabel("Commercial", { exact: true }).check();
   await page.getByRole("button", { name: "Créer et inviter" }).click();
   const row = page.getByRole("row", { name: /Paul TEST/ });
   await expect(row).toContainText("Invité");

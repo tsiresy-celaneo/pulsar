@@ -331,3 +331,30 @@ export const purchaseOrder = pgTable(
   },
   (t) => [uniqueIndex("purchase_order_uq").on(t.contractId, t.month)],
 );
+
+/** Activité Solution (forfait). Aucune marge n'y est calculée (D18). */
+export const offer = pgTable("offer", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  floorPrice: integer("floor_price").notNull(),
+  targetPrice: integer("target_price").notNull(),
+});
+
+export const deal = pgTable("deal", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  companyId: integer("company_id").notNull().references(() => company.id),
+  contactId: integer("contact_id").notNull().references(() => contact.id),
+  ownerId: text("owner_id").notNull(),
+  offerId: integer("offer_id").references(() => offer.id),
+  amount: integer("amount").notNull(),
+  discount: integer("discount").default(0).notNull(),
+  discountApprovedBy: text("discount_approved_by"),
+  pain: text("pain"),
+  stage: text("stage").default("rdv").notNull(),
+  lossReason: text("loss_reason"),
+  /** Code affaire SOL-AAAA-NNNN, rappelé dans Pennylane. */
+  code: text("code").unique(),
+  signedOn: date("signed_on"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
