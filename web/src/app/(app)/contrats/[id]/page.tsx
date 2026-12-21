@@ -66,6 +66,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                     <input type="checkbox" name="questionnaireOk" defaultChecked={c.questionnaireOk} className="size-4 accent-primary" />
                     Questionnaire de mission complété, sans risque
                   </label>
+                  <label className="col-span-full flex items-center gap-2">
+                    <input type="checkbox" name="expensesBillable" defaultChecked={c.expensesBillable} className="size-4 accent-primary" />
+                    Frais refacturés au client
+                  </label>
                 </ActionForm>
                 <ActionForm action={activate} submit="Activer le contrat" className="flex flex-col gap-2">
                   <input type="hidden" name="contractId" value={c.id} />

@@ -5,7 +5,8 @@ import { Field } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
 import { company, contract, preInvoice } from "@/db/schema";
-import { formatEuros } from "@/lib/format";
+import { expectedCents } from "@/domain/billing";
+import { formatCents, formatEuros } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
 import { readPennylane } from "./actions";
@@ -36,7 +37,7 @@ export default async function BillingPage() {
                 <span className="font-mono text-xs">{number}</span>
                 <Pill tone={STATUS[p.status as keyof typeof STATUS].tone}>{STATUS[p.status as keyof typeof STATUS].label}</Pill>
                 {p.lostDays > 0 && <Pill tone="coral">{p.lostDays.toLocaleString("fr-FR")} j non facturables (plafond)</Pill>}
-                {p.pennylaneNumber && <span className="text-muted-foreground">{p.pennylaneNumber} · {formatEuros(p.pennylaneAmount!)} HT</span>}
+                {p.pennylaneNumber && <span className="text-muted-foreground">{p.pennylaneNumber} · {formatCents(Math.round(p.pennylaneAmount! * 100))} HT</span>}
               </div>
               <ul className="divide-y">
                 {p.lines.map((line, i) => (
@@ -47,13 +48,14 @@ export default async function BillingPage() {
                 ))}
               </ul>
               <p className="border-t pt-2 text-right text-base font-extrabold">Total {formatEuros(p.total)} HT</p>
+              {p.expensesCents > 0 && <p className="text-right">Frais refacturés (hors chiffre d’affaires) : <b>{formatCents(p.expensesCents)}</b></p>}
               {p.status !== "facturee" && (
                 <details className="mt-2">
                   <summary className="cursor-pointer font-bold text-green-ink">Simuler la lecture de la facture Pennylane</summary>
                   <ActionForm action={readPennylane} submit="Rapprocher" className="mt-3 grid gap-3 md:max-w-md md:grid-cols-2">
                     <input type="hidden" name="id" value={p.id} />
                     <Field label="Numéro Pennylane" name="number" required />
-                    <Field label="Montant HT (€)" name="amount" type="number" defaultValue={p.total} required />
+                    <Field label="Montant HT (€)" name="amount" type="number" step="0.01" defaultValue={expectedCents(p) / 100} required />
                   </ActionForm>
                 </details>
               )}

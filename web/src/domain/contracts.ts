@@ -52,7 +52,7 @@ async function findContract(id: number) {
   return row;
 }
 
-export type DraftInput = { consultantId: string; startDate: string; endDate: string; rate: number; capDays: number | null; signedOn: string; questionnaireOk: boolean };
+export type DraftInput = { consultantId: string; startDate: string; endDate: string; rate: number; capDays: number | null; signedOn: string; questionnaireOk: boolean; expensesBillable?: boolean };
 
 export async function updateDraft(actorId: string, id: number, input: DraftInput) {
   const row = await findContract(id);

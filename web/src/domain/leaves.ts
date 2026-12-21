@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { db } from "@/db";
-import { contract, leave, need, positioning, user } from "@/db/schema";
+import { leave, user } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { businessDays } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
@@ -9,7 +9,7 @@ import { absences as payrollAbsences } from "@/sim/payfit";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
 import { LEAVE_TYPES, type LeaveType } from "./leave-types";
-import { scopeOf, type Viewer } from "./scope";
+import { supervises, type Viewer } from "./scope";
 
 export type LeaveInput = { type: string; startDate: string; endDate: string; proof?: Uint8Array };
 
@@ -33,18 +33,7 @@ export async function requestLeave(userId: string, input: LeaveInput) {
   return created;
 }
 
-/** D56 : ADV et direction pour tous ; manager et BU pour leur équipe ; commercial pour ses consultants. */
-async function canDecideFor(viewer: Viewer, userId: string) {
-  if (viewer.id === userId || !can(viewer, "conges", "write")) return false;
-  if (viewer.roles.some((r) => ["SA", "AD", "ADV"].includes(r))) return true;
-  const scope = await scopeOf(viewer);
-  if (scope.all || scope.ids.has(userId)) return true;
-  const missions = await db.select({ ownerId: need.ownerId }).from(contract)
-    .innerJoin(positioning, eq(contract.positioningId, positioning.id))
-    .innerJoin(need, eq(positioning.needId, need.id))
-    .where(eq(contract.consultantId, userId));
-  return missions.some((m) => m.ownerId === viewer.id);
-}
+const canDecideFor = async (viewer: Viewer, userId: string) => can(viewer, "conges", "write") && supervises(viewer, userId);
 
 export async function decideLeave(viewer: Viewer, id: number, accept: boolean, reason = "") {
   const [row] = await db.select().from(leave).where(eq(leave.id, id));

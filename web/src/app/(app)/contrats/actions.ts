@@ -21,7 +21,7 @@ export async function saveDraft(_: string, form: FormData) {
   return run(form, (id) => updateDraft(user.id, id, {
     consultantId: text(form, "consultantId"), startDate: text(form, "startDate"), endDate: text(form, "endDate"),
     rate: Number(form.get("rate")), capDays: optional(form, "capDays"), signedOn: text(form, "signedOn"),
-    questionnaireOk: !!form.get("questionnaireOk"),
+    questionnaireOk: !!form.get("questionnaireOk"), expensesBillable: !!form.get("expensesBillable"),
   }));
 }
 

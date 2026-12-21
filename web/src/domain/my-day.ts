@@ -5,9 +5,11 @@ import { preInvoice, timesheet } from "@/db/schema";
 import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { monthLabel, shiftMonth } from "@/lib/timesheet-status";
+import { expectedCents } from "./billing";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { teamLeaves } from "./leaves";
+import { expensesToReview } from "./expenses";
 import { listNeeds } from "./need-list";
 import { needRef } from "./needs";
 import { scopeOf, seesContract, seesNeed, type Viewer } from "./scope";
@@ -18,6 +20,9 @@ export type Task = { key: string; title: string; detail: string; href: string; a
 
 /** D377 : alerte au-delà de 85 % du plafond de jours. */
 const CAP_ALERT = 0.85;
+
+const gap = (p: { pennylaneAmount: number | null; total: number; expensesCents: number }) =>
+  (Math.round(p.pennylaneAmount! * 100) - expectedCents(p)) / 100;
 
 export async function myDay(user: Viewer) {
   const tasks: Task[] = [];
@@ -60,6 +65,11 @@ export async function myDay(user: Viewer) {
     }
   }
 
+  if (can(user, "frais", "write")) {
+    const pending = (await expensesToReview(user)).filter((e) => e.status === "soumise");
+    if (pending.length) tasks.push({ key: "expenses", title: `${pending.length} dépense(s) à valider`, detail: [...new Set(pending.map((e) => e.name))].join(", "), href: "/frais", action: "Valider", tone: "sky" });
+  }
+
   if (can(user, "contrats", "write")) {
     for (const c of contracts) {
       if (c.status === "brouillon") tasks.push({ key: `draft-${c.id}`, title: "Contrat à activer", detail: `${c.number} · ${c.person} · ${c.company}`, href: `/contrats/${c.id}`, action: "Compléter", tone: "amber" });
@@ -78,7 +88,7 @@ export async function myDay(user: Viewer) {
 
   const invoices = can(user, "facturation") ? await db.select().from(preInvoice).where(inArray(preInvoice.status, ["prete", "ecart"])) : [];
   for (const p of invoices.filter((p) => p.status === "ecart")) {
-    tasks.push({ key: `invoice-${p.id}`, title: `Écart de facturation : ${monthLabel(p.month)}`, detail: `${p.pennylaneNumber} · ${p.pennylaneAmount! - p.total > 0 ? "+" : ""}${p.pennylaneAmount! - p.total} € HT`, href: "/facturation", action: "Vérifier", tone: "coral" });
+    tasks.push({ key: `invoice-${p.id}`, title: `Écart de facturation : ${monthLabel(p.month)}`, detail: `${p.pennylaneNumber} · ${gap(p) > 0 ? "+" : ""}${gap(p)} € HT`, href: "/facturation", action: "Vérifier", tone: "coral" });
   }
 
   const open = needs.filter((n) => n.stage !== "perdu" && n.stage !== "signe");

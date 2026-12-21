@@ -7,7 +7,7 @@ import { requireAccess } from "@/lib/session";
 
 export async function readPennylane(_: string, form: FormData) {
   const user = await requireAccess("facturation", "write");
-  const error = await formResult(() => reconcile(user.id, Number(form.get("id")), text(form, "number"), Math.round(Number(form.get("amount")))));
+  const error = await formResult(() => reconcile(user.id, Number(form.get("id")), text(form, "number"), Number(form.get("amount") || Number.NaN)));
   revalidatePath("/facturation");
   return error;
 }
