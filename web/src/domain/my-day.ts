@@ -1,0 +1,85 @@
+/** « Ma journée » : tâches en tête, chacune avec son action (CA-206), puis indicateurs. */
+import { inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { preInvoice, timesheet } from "@/db/schema";
+import { can } from "@/lib/permissions";
+import { monthLabel, shiftMonth } from "@/lib/timesheet-status";
+import { listContracts } from "./contract-list";
+import { today } from "./contracts";
+import { listNeeds } from "./need-list";
+import { needRef } from "./needs";
+import { scopeOf, seesContract, seesNeed, type Viewer } from "./scope";
+import { expectedDays } from "./timesheet-rules";
+import { consumedBefore, latestSheet } from "./timesheets";
+
+export type Task = { key: string; title: string; detail: string; href: string; action: string; tone: "coral" | "amber" | "sky" };
+
+/** D377 : alerte au-delà de 85 % du plafond de jours. */
+const CAP_ALERT = 0.85;
+
+export async function myDay(user: Viewer) {
+  const tasks: Task[] = [];
+  const scope = await scopeOf(user);
+  const month = today().slice(0, 7);
+  const needs = can(user, "besoins") ? (await listNeeds()).filter((n) => seesNeed(scope, n)) : [];
+  const all = await listContracts();
+  const contracts = all.filter((c) => can(user, "contrats") && seesContract(scope, c));
+  const active = contracts.filter((c) => c.status === "actif");
+
+  if (can(user, "besoins", "write")) {
+    for (const n of needs.filter((n) => n.late && n.stage !== "perdu" && (n.stage === "recu" || n.stage === "qualifie"))) {
+      tasks.push({ key: `need-${n.id}`, title: `Besoin sans CV depuis ${n.delayHours} h ouvrées`, detail: `${n.title} · ${n.company} · ${needRef(n.id)}`, href: `/besoins/${n.id}`, action: "Positionner", tone: "coral" });
+    }
+  }
+
+  // Mon propre CRA : mois précédent puis mois en cours.
+  for (const c of all.filter((c) => c.status === "actif" && c.consultantId === user.id)) {
+    for (const m of [shiftMonth(month, -1), month]) {
+      if (expectedDays(m, c.startDate, c.current.endDate).length === 0) continue;
+      const sheet = await latestSheet(c.id, m);
+      if (sheet && sheet.status !== "brouillon") continue;
+      tasks.push({ key: `cra-${c.id}-${m}`, title: `${sheet?.note ? "CRA à corriger" : "CRA à remplir"} : ${monthLabel(m)}`, detail: sheet?.note ?? c.company, href: `/mon-cra?mois=${m}`, action: "Remplir", tone: sheet?.note || m < month ? "coral" : "sky" });
+    }
+  }
+
+  if (can(user, "cra-admin", "write") && all.length) {
+    const sheets = await db.select().from(timesheet).where(inArray(timesheet.status, ["soumis", "controle"]));
+    for (const s of sheets) {
+      const c = all.find((c) => c.id === s.contractId);
+      if (!c) continue;
+      const check = s.status === "soumis";
+      tasks.push({ key: `sheet-${s.id}`, title: `${check ? "CRA à contrôler" : "CRA à verrouiller"} : ${monthLabel(s.month)}`, detail: `${c.person} · ${c.number}${s.anomalies.length ? ` · ${s.anomalies.join(", ")}` : ""}`, href: `/cra?mois=${s.month}`, action: check ? "Contrôler" : "Verrouiller", tone: s.anomalies.length ? "amber" : "sky" });
+    }
+  }
+
+  if (can(user, "contrats", "write")) {
+    for (const c of contracts) {
+      if (c.status === "brouillon") tasks.push({ key: `draft-${c.id}`, title: "Contrat à activer", detail: `${c.number} · ${c.person} · ${c.company}`, href: `/contrats/${c.id}`, action: "Compléter", tone: "amber" });
+      for (const a of c.amendments.filter((a) => a.status === "prevu")) {
+        tasks.push({ key: `amendment-${a.id}`, title: "Avenant à faire signer", detail: `${c.number} · ${c.person}`, href: `/contrats/${c.id}`, action: "Ouvrir", tone: "amber" });
+      }
+    }
+  }
+
+  for (const c of active) {
+    if (!c.current.capDays) continue;
+    const used = await consumedBefore(c.id, shiftMonth(month, 1));
+    const ratio = used / c.current.capDays;
+    if (ratio >= CAP_ALERT) tasks.push({ key: `cap-${c.id}`, title: `Plafond de jours atteint à ${Math.round(ratio * 100)} %`, detail: `${c.number} · ${c.person} · ${used} j sur ${c.current.capDays}`, href: `/contrats/${c.id}`, action: "Arbitrer", tone: ratio >= 1 ? "coral" : "amber" });
+  }
+
+  const invoices = can(user, "facturation") ? await db.select().from(preInvoice).where(inArray(preInvoice.status, ["prete", "ecart"])) : [];
+  for (const p of invoices.filter((p) => p.status === "ecart")) {
+    tasks.push({ key: `invoice-${p.id}`, title: `Écart de facturation : ${monthLabel(p.month)}`, detail: `${p.pennylaneNumber} · ${p.pennylaneAmount! - p.total > 0 ? "+" : ""}${p.pennylaneAmount! - p.total} € HT`, href: "/facturation", action: "Vérifier", tone: "coral" });
+  }
+
+  const open = needs.filter((n) => n.stage !== "perdu" && n.stage !== "signe");
+  const order = { coral: 0, amber: 1, sky: 2 };
+  return {
+    tasks: tasks.sort((a, b) => order[a.tone] - order[b.tone]),
+    openNeeds: can(user, "besoins") ? open.length : null,
+    weighted: can(user, "besoins") ? open.reduce((s, n) => s + n.weighted, 0) : null,
+    activeContracts: can(user, "contrats") ? active.length : null,
+    toInvoice: can(user, "facturation") ? invoices.filter((p) => p.status === "prete").reduce((s, p) => s + p.total, 0) : null,
+  };
+}

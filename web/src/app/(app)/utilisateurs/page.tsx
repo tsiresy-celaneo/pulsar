@@ -25,13 +25,12 @@ export default async function UsersPage() {
         <Card>
           <CardContent>
             <Table>
-              <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Email</TableHead><TableHead>Rôles</TableHead><TableHead>Responsable</TableHead><TableHead>Statut</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Rôles</TableHead><TableHead>Responsable</TableHead><TableHead>Statut</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {users.map((u) => (
                   <TableRow key={u.id}>
-                    <TableCell className="font-bold">{u.name}</TableCell>
-                    <TableCell>{u.email}</TableCell>
-                    <TableCell>{u.roles.map((r) => ROLES[r as Role] ?? r).join(", ")}</TableCell>
+                    <TableCell><b className="block">{u.name}</b><span className="text-muted-foreground">{u.email}</span></TableCell>
+                    <TableCell className="whitespace-normal">{u.roles.map((r) => ROLES[r as Role] ?? r).join(", ")}</TableCell>
                     <TableCell>
                       <ActionForm key={managerOf.get(u.id) ?? "none"} action={assignManager} submit="Rattacher" className="flex items-end gap-2">
                         <input type="hidden" name="id" value={u.id} />
