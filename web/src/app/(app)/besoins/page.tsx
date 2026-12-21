@@ -1,5 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Pipeline } from "./pipeline";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
@@ -21,8 +23,9 @@ import { Delay, StagePill } from "./need-badges";
 /** Valeur d'un champ datetime-local, en heure de Paris. */
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
-export default async function NeedsPage() {
+export default async function NeedsPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const user = await requireAccess("besoins");
+  const board = (await searchParams).vue === "pipeline";
   const scope = await scopeOf(user);
   const needs = (await listNeeds()).filter((n) => seesNeed(scope, n));
   const money = seesAmounts(user);
@@ -39,9 +42,11 @@ export default async function NeedsPage() {
         eyebrow="Commercial ESN"
         title="Besoins ESN"
         sub={money ? `Pipeline ouvert : ${formatEuros(open.reduce((s, n) => s + n.amount, 0))} · pondéré ${formatEuros(open.reduce((s, n) => s + n.weighted, 0))} HT` : `${open.length} besoin(s) ouvert(s)`}
-      />
+      >
+        <Button asChild variant="outline" size="sm"><Link href={board ? "/besoins" : "/besoins?vue=pipeline"}>{board ? "Vue liste" : "Vue pipeline"}</Link></Button>
+      </PageHeader>
       <div className="grid gap-4">
-        <Block>
+        {board ? <Pipeline needs={needs} money={money} /> : <Block>
           <DataTable
             head={["Besoin", "Client", "Reçu le", "Étape", "1er CV", ...(money ? ["TJM HT", "Montant HT", "Pondéré HT"] : [])]}
             empty="Aucun besoin pour le moment."
@@ -57,7 +62,7 @@ export default async function NeedsPage() {
               ],
             }))}
           />
-        </Block>
+        </Block>}
         {can(user, "besoins", "write") && (
           <Block title="Nouveau besoin">
             {contacts.length === 0 ? (
