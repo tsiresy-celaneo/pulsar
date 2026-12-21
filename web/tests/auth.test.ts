@@ -103,6 +103,7 @@ describe("authentication (RG-SEC-01)", () => {
     await call("/sign-in/email", { email: "lock@celaneo.test", password: PASSWORD });
     const res = await call("/two-factor/verify-totp", { code: code(account.totpURI) });
     expect(res.status).toBe(429);
+    expect(res.body.code).toBe("ACCOUNT_TEMPORARILY_LOCKED");
   });
 
   it("refuses a deactivated account", async () => {

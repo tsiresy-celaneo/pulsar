@@ -33,8 +33,10 @@ export default function LoginPage() {
     if (result.error) {
       setPending(false);
       setError(
-        result.error.status === 429
+        result.error.code === "ACCOUNT_TEMPORARILY_LOCKED"
           ? "Compte verrouillé 15 minutes après trop de codes faux."
+          : result.error.status === 429
+            ? "Trop de tentatives. Patientez quelques secondes."
           : result.error.status === 403
             ? "Accès fermé."
             : step === "password" ? "Email ou mot de passe incorrect." : "Code incorrect.",

@@ -1,0 +1,73 @@
+/** Droits repris des « Rôles autorisés » de chaque écran de la maquette (mode Dév). */
+export const ROLES = {
+  SA: "Super administrateur",
+  AD: "Administrateur",
+  DD: "Directeur du développement",
+  BU: "Responsable de BU",
+  MGR: "Manager",
+  CO: "Commercial",
+  SDR: "SDR",
+  DL: "Delivery",
+  ADV: "ADV",
+  AV: "Avant-vente",
+  SAL: "Salarié",
+  CSE: "Élu CSE",
+} as const;
+export type Role = keyof typeof ROLES;
+
+type Level = "read" | "write";
+type Rule = { read: Role[]; write: Role[] };
+
+/** SA n'est pas listé : il a tout (RG-SEC-03). */
+const RULES = {
+  societes: {
+    read: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV"],
+    write: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV"],
+  },
+  besoins: { read: ["AD", "DD", "BU", "CO", "DL", "AV"], write: ["AD", "DD", "BU", "CO"] },
+  candidats: { read: ["AD", "DD", "BU", "CO", "DL", "AV"], write: ["AD", "DD", "BU", "CO", "DL"] },
+  contrats: { read: ["AD", "DD", "BU", "CO", "DL", "ADV"], write: ["AD", "ADV"] },
+  avenants: { read: ["AD", "DD", "BU", "CO", "DL", "ADV"], write: ["AD", "ADV", "CO", "BU"] },
+  "mon-cra": {
+    read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE"],
+    write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE"],
+  },
+  "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
+  facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
+  utilisateurs: { read: ["AD"], write: ["AD"] },
+} satisfies Record<string, Rule>;
+
+export type Feature = keyof typeof RULES;
+type WithRoles = { roles: readonly string[] };
+
+export function can(user: WithRoles, feature: Feature, level: Level = "read") {
+  const allowed: readonly string[] = RULES[feature][level];
+  return user.roles.includes("SA") || user.roles.some((r) => allowed.includes(r));
+}
+
+const NAV: { href: string; label: string; feature?: Feature }[] = [
+  { href: "/", label: "Ma journée" },
+  { href: "/societes", label: "Sociétés", feature: "societes" },
+  { href: "/besoins", label: "Besoins ESN", feature: "besoins" },
+  { href: "/candidats", label: "CVthèque", feature: "candidats" },
+  { href: "/contrats", label: "Contrats", feature: "contrats" },
+  { href: "/mon-cra", label: "Mon CRA", feature: "mon-cra" },
+  { href: "/cra", label: "Tableau de bord CRA", feature: "cra-admin" },
+  { href: "/facturation", label: "Facturation", feature: "facturation" },
+  { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
+];
+
+export const navFor = (user: WithRoles) => NAV.filter((n) => !n.feature || can(user, n.feature));
+
+export const PRIMARY_ACCOUNT = "admin-pulsar@celaneo.com";
+
+/** RG-SEC-06 : qui peut donner quels rôles. Retourne le motif du refus, ou null. */
+export function roleChangeError(actor: WithRoles, target: WithRoles & { email: string }, next: string[]): string | null {
+  if (!can(actor, "utilisateurs", "write")) return "Action réservée aux administrateurs.";
+  if (next.some((r) => !(r in ROLES))) return "Rôle inconnu.";
+  if (!actor.roles.includes("SA") && (next.includes("SA") || target.roles.includes("SA"))) {
+    return "Seul un Super administrateur peut attribuer ou retirer ce rôle.";
+  }
+  if (target.email === PRIMARY_ACCOUNT && !next.includes("SA")) return "Compte primaire : rôle non retirable.";
+  return null;
+}
