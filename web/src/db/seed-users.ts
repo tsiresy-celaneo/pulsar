@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { createUser } from "@/lib/users";
 import { db } from "./index";
-import { reporting, user } from "./schema";
+import { document, reporting, user } from "./schema";
 
 /** Comptes de démonstration. Mot de passe de démonstration, données fictives seulement. */
 export const DEMO_PASSWORD = "Pulsar-Demo-2026!";
@@ -24,6 +24,7 @@ export async function seedUsers() {
     if (!existing) await createUser({ ...demo, password: DEMO_PASSWORD });
   }
   await seedOrgChart();
+  await seedDossier("lea.moreau@celaneo.test");
 }
 
 /** Organigramme de démonstration : [personne, responsable]. */
@@ -39,4 +40,13 @@ export async function seedOrgChart() {
     const [existing] = await db.select().from(reporting).where(eq(reporting.userId, userId));
     if (!existing) await db.insert(reporting).values({ userId, managerId: byEmail.get(manager)!, startDate: "2026-01-01" });
   }
+}
+
+async function seedDossier(email: string) {
+  const [person] = await db.select().from(user).where(eq(user.email, email));
+  const [existing] = await db.select().from(document).where(eq(document.userId, person.id));
+  if (existing) return;
+  await db.insert(document).values(["identite", "rib", "securite_sociale"].map((type) => ({
+    userId: person.id, type, issuedOn: "2026-01-05", fileName: `${type}.pdf`, storedName: "demo-absent.pdf", status: "validee",
+  })));
 }

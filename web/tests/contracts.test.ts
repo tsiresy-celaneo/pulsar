@@ -3,11 +3,12 @@ import { db } from "@/db";
 import { contract, user } from "@/db/schema";
 import { amendmentNumber, consolidated } from "@/domain/contract-terms";
 import { activateContract, createAmendment, signAmendment, updateDraft } from "@/domain/contracts";
-import { resetBusinessTables, signedMission } from "./helpers";
+import { completeDossier, resetBusinessTables, signedMission } from "./helpers";
 
 beforeAll(async () => {
   await resetBusinessTables();
   await db.insert(user).values({ id: "sal-1", name: "Léa MOREAU", email: "lea@contracts.test", roles: ["SAL"] }).onConflictDoNothing();
+  await completeDossier("sal-1");
 });
 
 describe("consolidated version (RG-CTR-01, CA-010)", () => {

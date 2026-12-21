@@ -7,6 +7,7 @@ import { audit } from "./audit";
 import { billableLines, createPreInvoice, recordAdjustment } from "./billing";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
+import { dossierOf } from "./dossiers";
 import { DomainError } from "./errors";
 import { daysError, expectedDays, splitAtCap, totalDays, type Days } from "./timesheet-rules";
 
@@ -53,6 +54,9 @@ export async function saveTimesheet(userId: string, contractId: number, month: s
   let status = "brouillon";
   let anomalies: string[] = [];
   if (submit) {
+    // RG-CRA-01 : dossier complet ou dérogation en cours.
+    const dossier = await dossierOf(userId);
+    if (dossier.missing.length && !dossier.waiverUntil) throw new DomainError(`Soumission bloquée : ${dossier.missing.join(" ")}`);
     if (!attested) throw new DomainError("Cochez l’attestation avant de soumettre.");
     const missing = expected.filter((d) => (off[d] ?? 0) < 1 && !(d in days));
     if (missing.length) throw new DomainError(`${missing.length} jour(s) non renseigné(s).`);

@@ -4,7 +4,7 @@ import { user } from "@/db/schema";
 import { activateContract, updateDraft } from "@/domain/contracts";
 import { daysError, expectedDays, splitAtCap, totalDays } from "@/domain/timesheet-rules";
 import { controlTimesheet, correctTimesheet, latestSheet, lockTimesheet, refuseTimesheet, saveTimesheet } from "@/domain/timesheets";
-import { resetBusinessTables, signedMission } from "./helpers";
+import { completeDossier, resetBusinessTables, signedMission } from "./helpers";
 
 const october = expectedDays("2026-10", "2026-10-01", "2027-03-31");
 /** Mois complet en tenant compte des absences simulées de Léa (14 entière, 23 demie). */
@@ -20,6 +20,7 @@ beforeAll(async () => {
   await resetBusinessTables();
   await db.insert(user).values({ id: "lea", name: "Léa MOREAU", email: "lea.moreau@celaneo.test", roles: ["SAL"] })
     .onConflictDoUpdate({ target: user.email, set: { id: "lea" } });
+  await completeDossier("lea");
   const c = await signedMission("Lea");
   contractId = c.id;
   await updateDraft("adv", c.id, { consultantId: "lea", startDate: "2026-10-01", endDate: "2027-03-31", rate: 600, capDays: 30, signedOn: "2026-09-25", questionnaireOk: true });

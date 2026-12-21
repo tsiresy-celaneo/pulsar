@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { amendment, contract, need, positioning, user } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
+import { dossierOf, permitError } from "./dossiers";
 import { amendmentNumber } from "./contract-terms";
 import { DomainError } from "./errors";
 
@@ -71,6 +72,11 @@ export async function activationBlockers(id: number): Promise<string[]> {
   else {
     const [person] = await db.select().from(user).where(eq(user.id, row.consultantId));
     if (!person?.active || !person.roles.some((r) => r === "SAL" || r === "CSE")) blockers.push("La ressource doit être un salarié actif.");
+    // RG-CTR-03 : autorisation de travail à la date de début et dossier complet.
+    const permit = await permitError(row.consultantId, row.startDate);
+    if (permit) blockers.push(permit);
+    const { missing } = await dossierOf(row.consultantId);
+    if (missing.length) blockers.push(`Dossier salarié incomplet : ${missing.join(" ")}`);
   }
   if (!row.questionnaireOk) blockers.push("Questionnaire de mission non complété (RG-CONF-17).");
   return blockers;
@@ -96,6 +102,10 @@ export async function createAmendment(actorId: string, contractId: number, input
   if (rateOnly && (!input.rate || input.endDate || input.capDays)) throw new DomainError("Vous ne pouvez créer qu’un avenant de TJM.");
   if (!input.rate && !input.endDate && !input.capDays) throw new DomainError("Indiquez au moins un changement.");
   if ((input.rate ?? 1) <= 0 || (input.capDays ?? 1) <= 0) throw new DomainError("Les montants doivent être positifs.");
+  // RG-ETR-03 : pas de prolongation sans titre de séjour valide.
+  if (input.endDate && row.consultantId && (await permitError(row.consultantId, today()))) {
+    throw new DomainError("Prolongation refusée : titre de séjour non valide.");
+  }
   const [{ last }] = await db.select({ last: max(amendment.rank) }).from(amendment).where(eq(amendment.contractId, contractId));
   const rank = (last ?? 0) + 1;
   const [created] = await db.insert(amendment).values({ ...input, contractId, rank, createdBy: actorId }).returning();

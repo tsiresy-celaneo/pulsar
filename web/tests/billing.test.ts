@@ -6,7 +6,7 @@ import { serviceLines } from "@/domain/billing-rules";
 import { activateContract, createAmendment, signAmendment, updateDraft } from "@/domain/contracts";
 import { expectedDays } from "@/domain/timesheet-rules";
 import { correctTimesheet, latestSheet, lockTimesheet, saveTimesheet, controlTimesheet } from "@/domain/timesheets";
-import { resetBusinessTables, signedMission } from "./helpers";
+import { completeDossier, resetBusinessTables, signedMission } from "./helpers";
 
 let contractId: number;
 
@@ -27,6 +27,7 @@ async function lockedMonth(month: string, count: number) {
 beforeAll(async () => {
   await resetBusinessTables();
   await db.insert(user).values({ id: "sal", name: "Paul GIRARD", email: "paul.billing@celaneo.test", roles: ["SAL"] }).onConflictDoNothing();
+  await completeDossier("sal");
   contractId = (await signedMission("Bill")).id;
   await updateDraft("adv", contractId, { consultantId: "sal", startDate: "2026-09-01", endDate: "2027-03-31", rate: 600, capDays: 40, signedOn: "2026-08-20", questionnaireOk: true });
   await activateContract("adv", contractId);
