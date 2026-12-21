@@ -1,10 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, isNull } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
 import { Field } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
-import { company, contract, preInvoice } from "@/db/schema";
+import { adjustment, company, contract, preInvoice } from "@/db/schema";
 import { expectedCents } from "@/domain/billing";
 import { formatCents, formatEuros } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
@@ -25,10 +25,18 @@ export default async function BillingPage() {
     .innerJoin(contract, eq(preInvoice.contractId, contract.id))
     .innerJoin(company, eq(contract.companyId, company.id))
     .orderBy(desc(preInvoice.month), contract.number);
+  // Sans pré-facture suivante (fin de mission), l'ADV doit les facturer à la main.
+  const pending = await db.select({ a: adjustment, number: contract.number }).from(adjustment)
+    .innerJoin(contract, eq(adjustment.contractId, contract.id)).where(isNull(adjustment.appliedTo));
   return (
     <>
       <PageHeader eyebrow="Finance" title="Facturation" sub="Pré-factures issues des CRA verrouillés. La facture est créée dans Pennylane, Pulsar n’en émet aucune." />
       <div className="grid gap-4">
+        {pending.length > 0 && (
+          <Block title="Rattrapages en attente de la prochaine pré-facture">
+            <ul>{pending.map(({ a, number }) => <li key={a.id}>{number} · {monthLabel(a.sourceMonth)} : {a.days > 0 ? "+" : ""}{a.days.toLocaleString("fr-FR")} j · {formatEuros(a.amount)} HT</li>)}</ul>
+          </Block>
+        )}
         {rows.length === 0 && <Block><p className="py-4 text-center text-muted-foreground">Aucune pré-facture : verrouillez un CRA.</p></Block>}
         {rows.map(({ invoice: p, number, company }) => (
           <section key={p.id} aria-label={`${company} ${monthLabel(p.month)}`}>

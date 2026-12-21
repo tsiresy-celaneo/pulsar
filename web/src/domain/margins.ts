@@ -1,7 +1,7 @@
 /** Marges par mission et par mois (RG-COUT-05 à 08, 10). */
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { preInvoice, supplierContract, user } from "@/db/schema";
+import { adjustment, preInvoice, supplierContract, user } from "@/db/schema";
 import { monthlyEmployerCost } from "@/sim/payfit";
 import { listContracts } from "./contract-list";
 import { netCents } from "./expense-rules";
@@ -33,6 +33,7 @@ async function marginRows(contracts: Awaited<ReturnType<typeof listContracts>>) 
   const ids = contracts.map((c) => c.id);
   const invoices = await db.select().from(preInvoice).where(inArray(preInvoice.contractId, ids));
   const expenses = await db.query.expense.findMany({ where: (e, { and, inArray }) => and(inArray(e.contractId, ids), inArray(e.status, ["validee", "remboursee"])) });
+  const adjustments = await db.select().from(adjustment).where(inArray(adjustment.contractId, ids));
   const rows = [];
   for (const invoice of invoices) {
     const c = contracts.find((x) => x.id === invoice.contractId)!;
@@ -47,7 +48,10 @@ async function marginRows(contracts: Awaited<ReturnType<typeof listContracts>>) 
       cost = Math.round((await monthlyEmployerCost(person.email)) * 100);
     }
     cost += expenses.filter((e) => e.contractId === c.id && !e.billable && e.spentOn.startsWith(invoice.month)).reduce((s, e) => s + netCents(e), 0);
-    const revenue = invoice.total * 100;
+    // CA du mois : ses lignes propres et ses corrections, pas les rattrapages d'autres mois.
+    const own = invoice.lines.filter((l) => !l.label.startsWith("Rattrapage")).reduce((s, l) => s + l.amount, 0);
+    const corrections = adjustments.filter((a) => a.contractId === c.id && a.sourceMonth === invoice.month).reduce((s, a) => s + a.amount, 0);
+    const revenue = (own + corrections) * 100;
     rows.push({ key: invoice.id, month: invoice.month, person: c.person, company: c.company, contract: c.number, days, revenueCents: revenue, costCents: cost, ...margin(revenue, cost, days) });
   }
   return rows.sort((a, b) => b.month.localeCompare(a.month) || a.person.localeCompare(b.person));

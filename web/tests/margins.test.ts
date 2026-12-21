@@ -4,7 +4,7 @@ import { user } from "@/db/schema";
 import { activateContract, updateDraft } from "@/domain/contracts";
 import { margin, marginsFor } from "@/domain/margins";
 import { expectedDays } from "@/domain/timesheet-rules";
-import { latestSheet, lockTimesheet, saveTimesheet } from "@/domain/timesheets";
+import { correctTimesheet, latestSheet, lockTimesheet, saveTimesheet } from "@/domain/timesheets";
 import { completeDossier, resetBusinessTables, signedMission } from "./helpers";
 
 beforeAll(async () => {
@@ -28,5 +28,11 @@ describe("margins (RG-COUT-05..07, 10)", () => {
     const [row] = await marginsFor({ id: "u", roles: ["CO"] });
     expect(row).toMatchObject({ days: 20, revenueCents: 1_200_000, costCents: 600_000, rate: 50 });
     expect(await marginsFor({ id: "other", roles: ["CO"] })).toEqual([]);
+  });
+  it("books a correction on its own month", async () => {
+    const sheet = (await db.query.timesheet.findFirst())!;
+    const worked = Object.keys(sheet.days).find((d) => sheet.days[d] === 1)!;
+    await correctTimesheet("adv", sheet.id, { ...sheet.days, [worked]: 0 }, "Erreur");
+    expect((await marginsFor({ id: "u", roles: ["CO"] }))[0]).toMatchObject({ days: 19, revenueCents: 1_140_000 });
   });
 });

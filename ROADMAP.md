@@ -20,4 +20,18 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Activité Solution : catalogue, pipeline, code affaire (reste : jalons, factures, incidents)
 - [x] Prospection : listes d’appels, mode appels, leads
 - [x] Variable commerciale : plans, primes, report en paie
-- [ ] Restant de la maquette : planning, assistant IA, portails, extension Chrome, statistiques, conformité sociale
+- [x] Suivi : incidents qualité, matériel, échéances RH
+
+## Reste à faire (maquette non couverte)
+- [ ] Planning (agenda et Gantt des ressources)
+- [ ] Solution : jalons, factures Pennylane, incidents, contrats détaillés
+- [ ] Sourcing avancé : tags à niveaux, CV et format CELANEO, lien candidat, matching
+- [ ] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend
+- [ ] Assistant IA et fonctions IA
+- [ ] Extension Chrome
+- [ ] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle
+- [ ] Trésorerie, compte de résultat et budget
+- [ ] Documents réglementaires de la société, messagerie, onboarding en 15 étapes
+- [ ] Paramètres et référentiels administrables
+- [ ] Statistiques
+- [ ] Design complet de la maquette (onglets, calques, tableaux triables et paginés)

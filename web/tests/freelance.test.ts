@@ -4,7 +4,7 @@ import { user } from "@/db/schema";
 import { activateContract, activationBlockers, updateDraft } from "@/domain/contracts";
 import { addVigilance, createSupplier, depositInvoice, listPurchaseOrders, payBatch, setSupplierContract, validIban } from "@/domain/suppliers";
 import { expectedDays } from "@/domain/timesheet-rules";
-import { controlTimesheet, latestSheet, lockTimesheet, saveTimesheet } from "@/domain/timesheets";
+import { controlTimesheet, correctTimesheet, latestSheet, lockTimesheet, saveTimesheet } from "@/domain/timesheets";
 import { sepaXml } from "@/lib/sepa";
 import { resetBusinessTables, signedMission } from "./helpers";
 
@@ -65,6 +65,21 @@ describe("activity report to payment (RG-REL, RG-CONF-03)", () => {
   it("pays once", async () => {
     expect((await payBatch("admin")).map((o) => o.amountCents)).toEqual([810_000]);
     await expect(payBatch("admin")).rejects.toThrow("Aucune ligne payable");
+  });
+  it("carries a correction of a paid month onto the next order (RG-REL-01)", async () => {
+    const october = await latestSheet(contractId, "2026-10");
+    const free = Object.keys(october.days).filter((d) => !october.days[d]).slice(0, 2);
+    await correctTimesheet("adv", october.id, { ...october.days, [free[0]]: 1, [free[1]]: 1 }, "Oubli");
+    const days = Object.fromEntries(expectedDays("2026-11", "2026-10-01", "2027-03-31").map((d, i) => [d, i < 10 ? 1 : 0]));
+    await saveTimesheet(frl, contractId, "2026-11", days, { submit: true });
+    const sheet = await latestSheet(contractId, "2026-11");
+    await controlTimesheet("adv", sheet.id);
+    await lockTimesheet("adv", sheet.id);
+    const [november, paid] = await listPurchaseOrders(frl);
+    expect([november.days, november.amountCents, paid.days]).toEqual([12, 540_000, 18]);
+    // Un bon sans facture est simplement mis à jour.
+    await correctTimesheet("adv", sheet.id, { ...sheet.days, [Object.keys(sheet.days)[0]]: 0 }, "Erreur");
+    expect((await listPurchaseOrders(frl))[0].days).toBe(11);
   });
   it("escapes the SEPA file", () => {
     const xml = sepaXml(new Date("2026-11-10T00:00:00Z"), [{ id: 1, supplier: "A & <B>", iban: "FR76", invoiceNumber: "x", cents: 100 }]);

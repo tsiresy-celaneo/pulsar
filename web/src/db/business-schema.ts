@@ -326,6 +326,8 @@ export const purchaseOrder = pgTable(
     month: text("month").notNull(),
     days: real("days").notNull(),
     amountCents: integer("amount_cents").notNull(),
+    /** RG-REL-01 : écart de correction à reporter sur le bon suivant. */
+    pendingDays: real("pending_days").default(0).notNull(),
     invoiceNumber: text("invoice_number"),
     invoiceCents: integer("invoice_cents"),
     paidOn: date("paid_on"),
