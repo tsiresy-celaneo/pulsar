@@ -9,3 +9,7 @@ export async function absences(email: string, month: string): Promise<Record<str
 
 /** RG-SEC-08 : au-delà de 24 h sans synchronisation, le contrôle automatique est suspendu. */
 export const payfitIsStale = () => process.env.PAYFIT_STALE === "1";
+
+/** Coût employeur mensuel simulé, en euros (RG-COUT-01). Valeurs fictives. */
+const MONTHLY_COST: Record<string, number> = { "lea.moreau@celaneo.test": 6_200 };
+export const monthlyEmployerCost = async (email: string) => MONTHLY_COST[email] ?? 6_000;
