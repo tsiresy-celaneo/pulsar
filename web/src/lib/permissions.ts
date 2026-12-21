@@ -34,6 +34,7 @@ const RULES = {
   },
   conges: { read: ["AD", "ADV", "CO", "MGR", "BU"], write: ["AD", "ADV", "CO", "MGR", "BU"] },
   frais: { read: ["AD", "DD", "ADV", "CO", "MGR", "BU"], write: ["AD", "DD", "ADV", "CO", "MGR", "BU"] },
+  paie: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -62,6 +63,7 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
   { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
   { href: "/cra", label: "Tableau de bord CRA", feature: "cra-admin" },
+  { href: "/paie", label: "Éléments de paie", feature: "paie" },
   { href: "/facturation", label: "Facturation", feature: "facturation" },
   { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
 ];
