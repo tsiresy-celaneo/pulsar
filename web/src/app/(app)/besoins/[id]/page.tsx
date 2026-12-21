@@ -102,7 +102,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
         </Block>
         {write && !closed && (
           <Block title="Marquer perdu">
-            <ActionForm action={lose} submit="Marquer perdu" className="grid gap-3 md:max-w-sm">
+            <ActionForm action={lose} submit="Marquer perdu" confirm="Marquer ce besoin comme perdu ? Cette action clôt le besoin." className="grid gap-3 md:max-w-sm">
               <input type="hidden" name="id" value={need.id} />
               <SelectField label="Motif" name="reason" required empty="Choisir…" options={LOSS_REASONS.map((r) => [r, r])} />
             </ActionForm>

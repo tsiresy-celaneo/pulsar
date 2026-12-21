@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, navFor, roleChangeError } from "@/lib/permissions";
+import { can, navFor, navGroups, roleChangeError } from "@/lib/permissions";
 
 const as = (...roles: string[]) => ({ roles });
 
@@ -40,5 +40,14 @@ describe("role assignment (RG-SEC-06, CA-298, CA-299)", () => {
   it("refuses unknown roles and non administrators", () => {
     expect(roleChangeError(as("SA"), target("a@b.test"), ["XX"])).toBeTruthy();
     expect(roleChangeError(as("CO"), target("a@b.test"), ["CO"])).toBeTruthy();
+  });
+});
+
+describe("navigation groups", () => {
+  it("groups the entries and drops the empty groups", () => {
+    expect(navGroups(as("SAL")).map((g) => g.group)).toEqual(["", "Mon espace"]);
+    const admin = navGroups(as("SA")).map((g) => g.group);
+    expect(admin).toEqual(["", "Commercial", "Missions", "RH", "Finance", "Pilotage", "Mon espace", "Administration"]);
+    expect(navGroups(as("FRL")).flatMap((g) => g.items.map((i) => i.href))).toEqual(["/", "/mon-releve", "/mes-bons"]);
   });
 });
