@@ -1,13 +1,13 @@
 "use client";
 
-import { Banknote, Briefcase, Building2, CalendarCheck, FileSignature, House, IdCard, LogOut, Table2, UsersRound, type LucideIcon } from "lucide-react";
+import { Banknote, FolderCheck, FolderOpen, Briefcase, Building2, CalendarCheck, FileSignature, House, IdCard, LogOut, Table2, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const ICONS: Record<string, LucideIcon> = {
   "/": House, "/societes": Building2, "/besoins": Briefcase, "/candidats": IdCard, "/contrats": FileSignature,
-  "/mon-cra": CalendarCheck, "/cra": Table2, "/facturation": Banknote, "/utilisateurs": UsersRound,
+  "/mon-cra": CalendarCheck, "/mon-dossier": FolderOpen, "/dossiers": FolderCheck, "/cra": Table2, "/facturation": Banknote, "/utilisateurs": UsersRound,
 };
 
 export function SideNav({ items, user }: { items: { href: string; label: string }[]; user: { name: string; role: string } }) {

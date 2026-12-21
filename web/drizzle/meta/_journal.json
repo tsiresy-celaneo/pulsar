@@ -64,6 +64,13 @@
       "when": 1797852649570,
       "tag": "0008_round_the_hood",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797870373396,
+      "tag": "0009_certain_gunslinger",
+      "breakpoints": true
     }
   ]
 }

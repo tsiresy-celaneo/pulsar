@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { document } from "@/db/schema";
 import { createCandidate, positionCandidate, setPositioningStatus } from "@/domain/candidates";
 import { createCompany, createContact } from "@/domain/companies";
 import { createNeed } from "@/domain/needs";
@@ -26,3 +27,10 @@ export async function signedMission(candidateName: string) {
   return (await db.query.contract.findMany({ orderBy: (c, { desc }) => desc(c.id), limit: 1 }))[0];
 }
 
+
+/** Dossier complet et validé, sans passer par le dépôt de fichiers. */
+export async function completeDossier(userId: string) {
+  await db.insert(document).values(["identite", "rib", "securite_sociale"].map((type) => ({
+    userId, type, issuedOn: "2026-01-01", expiresOn: null, fileName: "piece.pdf", storedName: "absent.pdf", status: "validee",
+  })));
+}

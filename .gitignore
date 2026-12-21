@@ -7,3 +7,4 @@ mq/preview/
 mq/design-system/node_modules/
 test-results/
 playwright-report/
+web/storage/

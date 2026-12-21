@@ -178,3 +178,25 @@ export const email = pgTable("email", {
   body: text("body").notNull(),
   link: text("link").notNull(),
 });
+
+export const employee = pgTable("employee", {
+  userId: text("user_id").primaryKey(),
+  nationality: text("nationality").default("France").notNull(),
+  /** Dérogation ADV datée à un dossier incomplet (60 jours maximum). */
+  waiverUntil: date("waiver_until"),
+  waiverReason: text("waiver_reason"),
+});
+
+/** RG-DOC-07 : chaque dépôt est une nouvelle version, rien n'est supprimé. */
+export const document = pgTable("document", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  type: text("type").notNull(),
+  issuedOn: date("issued_on").notNull(),
+  expiresOn: date("expires_on"),
+  fileName: text("file_name").notNull(),
+  storedName: text("stored_name").notNull(),
+  status: text("status").default("recue").notNull(),
+  refusalReason: text("refusal_reason"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});

@@ -6,7 +6,7 @@ import { myDay } from "@/domain/my-day";
 import { createNeed } from "@/domain/needs";
 import { expectedDays } from "@/domain/timesheet-rules";
 import { saveTimesheet } from "@/domain/timesheets";
-import { resetBusinessTables, signedMission } from "./helpers";
+import { completeDossier, resetBusinessTables, signedMission } from "./helpers";
 
 const adv = { id: "adv", roles: ["ADV"] };
 const employee = { id: "day-emp", roles: ["SAL"] };
@@ -18,6 +18,7 @@ let contractId: number;
 beforeAll(async () => {
   await resetBusinessTables();
   await db.insert(user).values({ id: "day-emp", name: "Emma DAY", email: "emma.day@celaneo.test", roles: ["SAL"] }).onConflictDoNothing();
+  await completeDossier("day-emp");
   contractId = (await signedMission("Day")).id;
   const need = (await db.query.need.findFirst())!;
   await createNeed("u", { title: "Sans CV", companyId: need.companyId, contactId: need.contactId, receivedAt: new Date("2026-11-02T09:00:00"), channel: "Salon", targetRate: 500, months: 3, positions: 1 });
