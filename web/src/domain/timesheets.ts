@@ -9,6 +9,8 @@ import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { mealDays, vouchers } from "./payroll";
 import { dossierOf } from "./dossiers";
+import { isFreelance } from "./employees";
+import { issuePurchaseOrder } from "./suppliers";
 import { absencesOf } from "./leaves";
 import { DomainError } from "./errors";
 import { daysError, expectedDays, splitAtCap, totalDays, type Days } from "./timesheet-rules";
@@ -32,7 +34,8 @@ export async function sheetContext(contractId: number, month: string) {
   const [person] = await db.select().from(user).where(eq(user.id, c.consultantId));
   const expected = expectedDays(month, c.startDate, c.current.endDate);
   if (expected.length === 0) throw new DomainError("La mission ne couvre pas ce mois.");
-  return { contract: c, person, expected, absences: await absencesOf(person.id, person.email, month), sheet: await latestSheet(contractId, month) };
+  return { contract: c, person, expected, freelance: isFreelance(person),
+    absences: isFreelance(person) ? {} : await absencesOf(person.id, person.email, month), sheet: await latestSheet(contractId, month) };
 }
 
 async function ownContext(userId: string, contractId: number, month: string) {
@@ -47,7 +50,7 @@ async function capAnomalies(contractId: number, month: string, days: Days, capDa
 }
 
 export async function saveTimesheet(userId: string, contractId: number, month: string, days: Days, { submit = false, attested = false } = {}) {
-  const { contract: c, expected, absences: off, sheet } = await ownContext(userId, contractId, month);
+  const { contract: c, expected, absences: off, sheet, freelance } = await ownContext(userId, contractId, month);
   // RG-CRA-02 : seul un brouillon est modifiable par le salarié.
   if (sheet && sheet.status !== "brouillon") throw new DomainError("Ce CRA est soumis : il n’est plus modifiable.");
   const error = daysError(days, expected, off);
@@ -56,15 +59,18 @@ export async function saveTimesheet(userId: string, contractId: number, month: s
   let status = "brouillon";
   let anomalies: string[] = [];
   if (submit) {
-    // RG-CRA-01 : dossier complet ou dérogation en cours.
-    const dossier = await dossierOf(userId);
-    if (dossier.missing.length && !dossier.waiverUntil) throw new DomainError(`Soumission bloquée : ${dossier.missing.join(" ")}`);
-    if (!attested) throw new DomainError("Cochez l’attestation avant de soumettre.");
+    // Un freelance déclare un relevé de prestation : ni dossier salarié, ni attestation (RG-REL-01).
+    if (!freelance) {
+      // RG-CRA-01 : dossier complet ou dérogation en cours.
+      const dossier = await dossierOf(userId);
+      if (dossier.missing.length && !dossier.waiverUntil) throw new DomainError(`Soumission bloquée : ${dossier.missing.join(" ")}`);
+      if (!attested) throw new DomainError("Cochez l’attestation avant de soumettre.");
+    }
     const missing = expected.filter((d) => (off[d] ?? 0) < 1 && !(d in days));
     if (missing.length) throw new DomainError(`${missing.length} jour(s) non renseigné(s).`);
     anomalies = await capAnomalies(contractId, month, days, c.current.capDays);
     // RG-CRA-07 : sans anomalie et avec une paie à jour, contrôle automatique.
-    status = anomalies.length === 0 && !payfitIsStale() ? "controle" : "soumis";
+    status = !freelance && anomalies.length === 0 && !payfitIsStale() ? "controle" : "soumis";
   }
   const values = { days, status, anomalies, submittedAt: submit ? now() : null };
   if (sheet) await db.update(timesheet).set({ ...values, note: submit ? null : sheet.note }).where(eq(timesheet.id, sheet.id));
@@ -102,6 +108,7 @@ export async function lockTimesheet(actorId: string, id: number) {
     await tx.update(timesheet).set({ status: "verrouille" }).where(eq(timesheet.id, id));
     await createPreInvoice(tx, row.contractId, row.month, lines, excess);
   });
+  await issuePurchaseOrder(row.contractId, row.month, totalDays(row.days));
   await audit(actorId, "lock", `timesheet:${id}`);
 }
 
@@ -118,11 +125,12 @@ export async function correctTimesheet(actorId: string, id: number, days: Days, 
   const { lines } = await billableLines(row.contractId, days, await consumedBefore(row.contractId, row.month));
   // RG-RECT-01 : écart de paie et de titres-restaurant à régulariser à la main.
   const consultant = c.consultantId!;
+  const { freelance } = await sheetContext(row.contractId, row.month);
   const meals = await mealDays(consultant);
   const deltas = [
     { kind: "paie", delta: totalDays(days) - totalDays(row.days) },
     { kind: "titres", delta: vouchers(days, meals) - vouchers(row.days, meals) },
-  ].filter((d) => d.delta !== 0);
+  ].filter((d) => !freelance && d.delta !== 0);
   const created = await db.transaction(async (tx) => {
     for (const d of deltas) await tx.insert(rectification).values({ userId: consultant, month: row.month, ...d });
     const [version] = await tx.insert(timesheet).values({

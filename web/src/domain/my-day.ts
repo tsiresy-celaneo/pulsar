@@ -47,7 +47,7 @@ export async function myDay(user: Viewer) {
       if (expectedDays(m, c.startDate, c.current.endDate).length === 0) continue;
       const sheet = await latestSheet(c.id, m);
       if (sheet && sheet.status !== "brouillon") continue;
-      tasks.push({ key: `cra-${c.id}-${m}`, title: `${sheet?.note ? "CRA à corriger" : "CRA à remplir"} : ${monthLabel(m)}`, detail: sheet?.note ?? c.company, href: `/mon-cra?mois=${m}`, action: "Remplir", tone: sheet?.note || m < month ? "coral" : "sky" });
+      tasks.push({ key: `cra-${c.id}-${m}`, title: `${user.roles.includes("FRL") ? "Relevé" : "CRA"} à ${sheet?.note ? "corriger" : "remplir"} : ${monthLabel(m)}`, detail: sheet?.note ?? c.company, href: `${user.roles.includes("FRL") ? "/mon-releve" : "/mon-cra"}?mois=${m}`, action: "Remplir", tone: sheet?.note || m < month ? "coral" : "sky" });
     }
   }
 

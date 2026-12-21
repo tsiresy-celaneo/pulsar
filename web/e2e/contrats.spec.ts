@@ -11,7 +11,7 @@ test("l’ADV complète le brouillon, lève les blocages et active le contrat", 
   await page.getByRole("button", { name: "Activer le contrat" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Activation refusée" })).toBeVisible();
 
-  await page.getByLabel("Ressource (salarié)").selectOption({ label: "Léa MOREAU" });
+  await page.getByLabel("Ressource (salarié ou freelance)").selectOption({ label: "Léa MOREAU" });
   await page.getByLabel("Début").fill("2026-10-01");
   await page.getByLabel("Fin").fill("2027-03-31");
   await page.getByLabel("Signé le").fill("2026-09-25");

@@ -5,7 +5,7 @@ import path from "node:path";
 import { DomainError } from "@/domain/errors";
 
 export const MAX_FILE = 15 * 1024 * 1024;
-const directory = () => path.resolve(process.env.STORAGE_DIR ?? "storage");
+const directory = () => path.resolve(/* turbopackIgnore: true */ process.env.STORAGE_DIR ?? "storage");
 
 const TYPES = [
   { ext: "pdf", mime: "application/pdf", magic: [0x25, 0x50, 0x44, 0x46] },

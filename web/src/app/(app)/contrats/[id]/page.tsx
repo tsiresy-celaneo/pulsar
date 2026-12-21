@@ -28,7 +28,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const money = seesAmounts(user);
   const blockers = draft ? await activationBlockers(id) : [];
   const employees = write && draft
-    ? (await db.select().from(users).orderBy(asc(users.name))).filter((u) => u.active && u.roles.some((r) => r === "SAL" || r === "CSE"))
+    ? (await db.select().from(users).orderBy(asc(users.name))).filter((u) => u.active && u.roles.some((r) => r === "SAL" || r === "CSE" || r === "FRL"))
     : [];
 
   return (
@@ -56,7 +56,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               <div className="grid gap-4">
                 <ActionForm action={saveDraft} submit="Enregistrer">
                   <input type="hidden" name="contractId" value={c.id} />
-                  <SelectField label="Ressource (salarié)" name="consultantId" empty="Choisir…" defaultValue={c.consultantId ?? ""} options={employees.map((u) => [u.id, u.name])} />
+                  <SelectField label="Ressource (salarié ou freelance)" name="consultantId" empty="Choisir…" defaultValue={c.consultantId ?? ""} options={employees.map((u) => [u.id, u.name])} />
                   <Field label="TJM (€ HT)" name="rate" type="number" min={1} defaultValue={c.rate} required />
                   <Field label="Début" name="startDate" type="date" defaultValue={c.startDate} required />
                   <Field label="Fin" name="endDate" type="date" defaultValue={c.endDate} required />
