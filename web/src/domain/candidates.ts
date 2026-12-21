@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { candidate, contact, need, positioning } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
+import { createDraftContract } from "./contracts";
 import { personName } from "./companies";
 import { DomainError } from "./errors";
 import { POSITIONING_STATUS, type PositioningStatus } from "./pipeline";
@@ -60,4 +61,5 @@ export async function setPositioningStatus(actorId: string, id: number, status: 
     .set({ status, presentedAt: row.presentedAt ?? (reached ? now() : null) })
     .where(eq(positioning.id, id));
   await audit(actorId, "status", `positioning:${id}`, { status });
+  if (status === "signe") await createDraftContract(actorId, id);
 }

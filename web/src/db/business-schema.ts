@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
@@ -79,4 +79,36 @@ export const positioning = pgTable(
   },
   // RG-CRM-03 : un couple besoin + candidat est unique.
   (t) => [uniqueIndex("positioning_need_candidate_uq").on(t.needId, t.candidateId)],
+);
+
+export const contract = pgTable("contract", {
+  id: serial("id").primaryKey(),
+  number: text("number").notNull().unique(),
+  positioningId: integer("positioning_id").notNull().unique().references(() => positioning.id),
+  companyId: integer("company_id").notNull().references(() => company.id),
+  /** Compte du consultant : c'est lui qui saisit le CRA. */
+  consultantId: text("consultant_id"),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  rate: integer("rate").notNull(),
+  capDays: integer("cap_days"),
+  status: text("status").default("brouillon").notNull(),
+  signedOn: date("signed_on"),
+  questionnaireOk: boolean("questionnaire_ok").default(false).notNull(),
+});
+
+export const amendment = pgTable(
+  "amendment",
+  {
+    id: serial("id").primaryKey(),
+    contractId: integer("contract_id").notNull().references(() => contract.id),
+    rank: integer("rank").notNull(),
+    effectiveDate: date("effective_date").notNull(),
+    rate: integer("rate"),
+    endDate: date("end_date"),
+    capDays: integer("cap_days"),
+    status: text("status").default("prevu").notNull(),
+    createdBy: text("created_by").notNull(),
+  },
+  (t) => [uniqueIndex("amendment_rank_uq").on(t.contractId, t.rank)],
 );
