@@ -69,3 +69,15 @@ export async function setManager(actor: Viewer, userId: string, managerId: strin
   });
   await audit(actor.id, "reporting", `user:${userId}`, { managerId });
 }
+
+/** ADV et direction pour tous ; manager et BU pour leur équipe ; commercial pour ses consultants. Jamais soi-même. */
+export async function supervises(viewer: Viewer, userId: string) {
+  if (viewer.id === userId) return false;
+  if (viewer.roles.some((r) => ["SA", "AD", "DD", "ADV"].includes(r))) return true;
+  if ((await team(viewer.id)).has(userId)) return true;
+  const missions = await db.select({ ownerId: need.ownerId }).from(contract)
+    .innerJoin(positioning, eq(contract.positioningId, positioning.id))
+    .innerJoin(need, eq(positioning.needId, need.id))
+    .where(eq(contract.consultantId, userId));
+  return missions.some((m) => m.ownerId === viewer.id);
+}

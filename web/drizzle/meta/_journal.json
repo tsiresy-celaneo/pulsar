@@ -78,6 +78,13 @@
       "when": 1797870469254,
       "tag": "0010_tiny_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797870685679,
+      "tag": "0011_tough_random",
+      "breakpoints": true
     }
   ]
 }

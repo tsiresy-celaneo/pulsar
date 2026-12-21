@@ -1,6 +1,8 @@
-import { and, eq, isNull, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { adjustment, preInvoice, type InvoiceLine } from "@/db/schema";
+import { adjustment, expense, preInvoice, type InvoiceLine } from "@/db/schema";
+import { netCents } from "./expense-rules";
+import { monthDays } from "@/lib/calendar";
 import { audit } from "./audit";
 import { serviceLines, sumLines } from "./billing-rules";
 import { listContracts } from "./contract-list";
@@ -32,7 +34,14 @@ export async function createPreInvoice(tx: Tx, contractId: number, month: string
     amount: a.amount,
   }));
   const all = [...lines, ...catchUp];
-  const [created] = await tx.insert(preInvoice).values({ contractId, month, lines: all, total: sumLines(all).total, lostDays }).returning();
+  // RG-NDF-02 : frais refacturables validés, en sus du chiffre d'affaires.
+  const billable = await tx.select().from(expense).where(and(
+    eq(expense.contractId, contractId), eq(expense.billable, true), eq(expense.status, "validee"),
+    isNull(expense.preInvoiceId), lte(expense.spentOn, monthDays(month).at(-1)!),
+  ));
+  const expensesCents = billable.reduce((s, e) => s + netCents(e), 0);
+  const [created] = await tx.insert(preInvoice).values({ contractId, month, lines: all, total: sumLines(all).total, lostDays, expensesCents }).returning();
+  if (billable.length) await tx.update(expense).set({ preInvoiceId: created.id }).where(inArray(expense.id, billable.map((e) => e.id)));
   for (const a of pending) await tx.update(adjustment).set({ appliedTo: created.id }).where(eq(adjustment.id, a.id));
   return created;
 }
@@ -52,11 +61,14 @@ export async function recordAdjustment(tx: Tx, contractId: number, month: string
 
 /** Rapprochement avec la facture lue dans Pennylane (simulée). */
 export async function reconcile(actorId: string, id: number, number: string, amount: number) {
-  if (!number.trim() || !Number.isInteger(amount)) throw new DomainError("Numéro et montant de la facture obligatoires.");
+  if (!number.trim() || !Number.isFinite(amount)) throw new DomainError("Numéro et montant de la facture obligatoires.");
   const [row] = await db.select().from(preInvoice).where(eq(preInvoice.id, id));
   if (!row) throw new DomainError("Pré-facture introuvable.");
-  const status = amount === row.total ? "facturee" : "ecart";
+  const status = Math.round(amount * 100) === expectedCents(row) ? "facturee" : "ecart";
   await db.update(preInvoice).set({ status, pennylaneNumber: number.trim(), pennylaneAmount: amount }).where(eq(preInvoice.id, id));
   await audit(actorId, "reconcile", `pre_invoice:${id}`, { number, amount, status });
   return status;
 }
+
+/** Montant attendu dans Pennylane : prestation et frais refacturés. */
+export const expectedCents = (p: { total: number; expensesCents: number }) => p.total * 100 + p.expensesCents;

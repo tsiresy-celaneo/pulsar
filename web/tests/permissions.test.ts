@@ -15,7 +15,7 @@ describe("permissions", () => {
     expect(can(as("CO"), "facturation", "read")).toBe(false);
   });
   it("gives an employee only their own CRA", () => {
-    expect(navFor(as("SAL")).map((n) => n.href)).toEqual(["/", "/mon-cra", "/mes-conges", "/mon-dossier"]);
+    expect(navFor(as("SAL")).map((n) => n.href)).toEqual(["/", "/mon-cra", "/mes-conges", "/mes-frais", "/mon-dossier"]);
   });
   it("cumulates roles", () => {
     expect(can(as("DL", "ADV"), "facturation", "read")).toBe(true);

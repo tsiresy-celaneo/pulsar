@@ -1,4 +1,4 @@
-import { boolean, date, integer, jsonb, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, doublePrecision, integer, jsonb, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
@@ -95,6 +95,8 @@ export const contract = pgTable("contract", {
   status: text("status").default("brouillon").notNull(),
   signedOn: date("signed_on"),
   questionnaireOk: boolean("questionnaire_ok").default(false).notNull(),
+  /** Clause de frais : les dépenses sont-elles refacturées au client ? */
+  expensesBillable: boolean("expenses_billable").default(false).notNull(),
 });
 
 export const amendment = pgTable(
@@ -145,7 +147,9 @@ export const preInvoice = pgTable(
     lostDays: real("lost_days").default(0).notNull(),
     status: text("status").default("prete").notNull(),
     pennylaneNumber: text("pennylane_number"),
-    pennylaneAmount: integer("pennylane_amount"),
+    pennylaneAmount: doublePrecision("pennylane_amount"),
+    /** Frais refacturés, en centimes, hors chiffre d'affaires. */
+    expensesCents: integer("expenses_cents").default(0).notNull(),
   },
   (t) => [uniqueIndex("pre_invoice_month_uq").on(t.contractId, t.month)],
 );
@@ -215,4 +219,22 @@ export const leave = pgTable("leave", {
   storedName: text("stored_name"),
   /** D61 : saisi à la main dans PayFit par l'ADV. */
   reportedAt: timestamp("reported_at"),
+});
+
+export const expense = pgTable("expense", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  contractId: integer("contract_id"),
+  spentOn: date("spent_on").notNull(),
+  category: text("category").notNull(),
+  /** Montants en centimes. */
+  ttcCents: integer("ttc_cents").notNull(),
+  vatCents: integer("vat_cents").notNull(),
+  km: integer("km"),
+  storedName: text("stored_name"),
+  billable: boolean("billable").default(false).notNull(),
+  status: text("status").default("soumise").notNull(),
+  refusalReason: text("refusal_reason"),
+  decidedBy: text("decided_by"),
+  preInvoiceId: integer("pre_invoice_id"),
 });
