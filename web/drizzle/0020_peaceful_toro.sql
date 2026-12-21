@@ -1,0 +1,1 @@
+ALTER TABLE "purchase_order" ADD COLUMN "pending_days" real DEFAULT 0 NOT NULL;

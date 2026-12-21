@@ -10,7 +10,7 @@ import { today } from "./contracts";
 import { mealDays, vouchers } from "./payroll";
 import { dossierOf } from "./dossiers";
 import { isFreelance } from "./employees";
-import { issuePurchaseOrder } from "./suppliers";
+import { correctPurchaseOrder, issuePurchaseOrder } from "./suppliers";
 import { absencesOf } from "./leaves";
 import { DomainError } from "./errors";
 import { daysError, expectedDays, splitAtCap, totalDays, type Days } from "./timesheet-rules";
@@ -140,6 +140,7 @@ export async function correctTimesheet(actorId: string, id: number, days: Days, 
     await recordAdjustment(tx, row.contractId, row.month, lines);
     return version;
   });
+  if (freelance) await correctPurchaseOrder(row.contractId, row.month, totalDays(row.days), totalDays(days));
   await audit(actorId, "correct", `timesheet:${created.id}`, { previous: id, note });
   return created;
 }

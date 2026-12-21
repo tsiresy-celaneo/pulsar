@@ -18,7 +18,8 @@ pnpm dev                     # http://localhost:3100
 Comptes de démonstration (mot de passe `Pulsar-Demo-2026!`) :
 `nicolas.rolland@celaneo.test` (super administrateur), `selim.bouaila@` (commercial),
 `camille.marois@` (delivery), `isabelle.marchal@` (ADV), `lea.moreau@` (salariée), `sophie.giraud@` (responsable de BU), `jessica.vasseur@` (manager),
-`karim.bensalem@` (second commercial).
+`karim.bensalem@` (second commercial),
+`julie.leroy@` (commerciale Solution), `romain.duval@` (freelance).
 La première connexion demande d’activer la double authentification avec une application TOTP.
 
 ## Tests
@@ -45,10 +46,22 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
   puis le périmètre du dossier (`src/domain/scope.ts`).
 - `drizzle/` : migrations (`pnpm db:generate` après un changement de schéma).
 
-## Pas encore fait
+## Périmètre
 
-- Périmètre de l’avant-vente : il voit tous les dossiers (sans montants) au lieu de ses seules contributions (RG-SEC-05).
-- Envoi réel des emails (Resend) ; réinitialisation de la double authentification par un administrateur (UC-02) ;
-  limite de débit partagée entre plusieurs instances.
-- Dossier salarié complet à l’activation (RG-DOC-04), contrats freelances, rectificatifs de paie.
-- Activité Solution et les autres modules de la maquette.
+Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
+
+## Avant une mise en production
+
+- Héberger avec `TZ=Europe/Paris`, sans `PULSAR_NOW`, `EMAIL_MODE`, `AUTH_RATE_LIMIT` ni `PAYFIT_STALE`.
+- Brancher un fournisseur d’email (`src/sim/mail.ts`) : sans lui, invitations et relances échouent.
+- Remplacer les simulateurs PayFit (absences, coûts), Pennylane (saisie manuelle) et INSEE.
+- Déplacer les fichiers déposés (`STORAGE_DIR`) vers un stockage durable et sauvegardé.
+- Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
+- Remplacer les valeurs d’exemple : barème kilométrique, plafond hôtel, coûts employeur.
+
+## Limites connues
+
+- Avant-vente : voit tous les dossiers ESN (sans montants) au lieu de ses seules contributions (RG-SEC-05).
+- Un congé validé après verrouillage du CRA ne crée pas de rectificatif.
+- Deux encaissements saisis au même instant sur une facture ne sont pas sérialisés.
+- La boîte `/boite-simulee` est ouverte à tous quand la simulation est active.

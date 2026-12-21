@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { company, contract, preInvoice, purchaseOrder, supplier, supplierContract, user, vigilance } from "@/db/schema";
 import { formatCents } from "@/lib/format";
@@ -77,13 +77,20 @@ export async function issuePurchaseOrder(contractId: number, month: string, days
     .innerJoin(user, eq(supplier.userId, user.id))
     .where(eq(supplierContract.contractId, contractId));
   if (!row) return;
-  const amountCents = Math.round(days * row.terms.buyRate * 100);
-  const [created] = await db.insert(purchaseOrder).values({ contractId, month, days, amountCents }).onConflictDoNothing().returning();
+  const earlier = and(eq(purchaseOrder.contractId, contractId), lt(purchaseOrder.month, month), ne(purchaseOrder.pendingDays, 0));
+  const created = await db.transaction(async (tx) => {
+    const carried = (await tx.select().from(purchaseOrder).where(earlier)).reduce((s, o) => s + o.pendingDays, 0);
+    const total = days + carried;
+    const [order] = await tx.insert(purchaseOrder).values({ contractId, month, days: total, amountCents: Math.round(total * row.terms.buyRate * 100) }).onConflictDoNothing().returning();
+    if (order && carried) await tx.update(purchaseOrder).set({ pendingDays: 0 }).where(earlier);
+    return order;
+  });
   if (!created) return;
+  const { amountCents } = created;
   await sendMail({
     recipient: row.email,
     subject: `Bon à facturer ${month}`,
-    body: `${days} jour(s), ${formatCents(amountCents)} HT. Document non fiscal : ceci n’est pas une facture.`,
+    body: `${created.days} jour(s), ${formatCents(amountCents)} HT. Document non fiscal : ceci n’est pas une facture.`,
     link: `${process.env.BETTER_AUTH_URL}/mes-bons`,
   });
 }
@@ -133,4 +140,17 @@ export async function payBatch(actorId: string) {
   }
   await audit(actorId, "sepa", "purchase_order", { ids: paid.map((o) => o.id) });
   return paid;
+}
+
+/** Correction d'un relevé verrouillé : bon encore sans facture → mis à jour ; sinon rattrapage sur le suivant. */
+export async function correctPurchaseOrder(contractId: number, month: string, previousDays: number, days: number) {
+  const [order] = await db.select().from(purchaseOrder).where(and(eq(purchaseOrder.contractId, contractId), eq(purchaseOrder.month, month)));
+  const delta = days - previousDays;
+  if (!order || !delta) return;
+  if (order.invoiceNumber === null && !order.paidOn) {
+    const total = order.days + delta;
+    await db.update(purchaseOrder).set({ days: total, amountCents: Math.round((order.amountCents / order.days) * total) }).where(eq(purchaseOrder.id, order.id));
+  } else {
+    await db.update(purchaseOrder).set({ pendingDays: order.pendingDays + delta }).where(eq(purchaseOrder.id, order.id));
+  }
 }
