@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthCard, FormError } from "@/components/auth-card";
@@ -80,6 +81,9 @@ export default function LoginPage() {
         )}
         <FormError message={error} />
         <Button type="submit" disabled={pending}>{step === "password" ? "Se connecter" : "Vérifier"}</Button>
+        {step === "password" && (
+          <Button asChild variant="link"><Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link></Button>
+        )}
         {step !== "password" && (
           <Button type="button" variant="link" onClick={() => { setError(""); setStep(step === "totp" ? "backup" : "totp"); }}>
             {step === "totp" ? "Utiliser un code de secours" : "Utiliser l’application"}

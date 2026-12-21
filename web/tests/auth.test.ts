@@ -1,7 +1,9 @@
 import { TOTP, URI } from "otpauth";
 import { beforeAll, describe, expect, it } from "vitest";
 import { auth } from "@/lib/auth";
-import { createUser, passwordError } from "@/lib/users";
+import { createUser, invite, passwordError } from "@/lib/users";
+import { db } from "@/db";
+import { email as outbox, verification } from "@/db/schema";
 
 const PASSWORD = "Pulsar-Test-2026!";
 let ipSuffix = 1;
@@ -117,5 +119,51 @@ describe("authentication (RG-SEC-01)", () => {
     await createUser({ email: "gone@celaneo.test", name: "Gone", roles: ["CO"], password: PASSWORD, active: false });
     const res = await client()("/sign-in/email", { email: "gone@celaneo.test", password: PASSWORD });
     expect(res.status).toBe(403);
+  });
+});
+
+const mailsTo = async (to: string) => (await db.select().from(outbox)).filter((m) => m.recipient === to);
+const lastToken = async (to: string) => new URL((await mailsTo(to)).at(-1)!.link).searchParams.get("token")!;
+const signInStatus = async (to: string, password: string) => (await client()("/sign-in/email", { email: to, password })).status;
+
+describe("invitation and forgotten password (UC-01, F-001)", () => {
+  it("lets the invited person choose a password once, within the policy", async () => {
+    const user = await createUser({ email: "new@celaneo.test", name: "New", roles: ["CO"] });
+    expect(await signInStatus("new@celaneo.test", PASSWORD)).toBe(401);
+    await invite(user);
+    const token = await lastToken("new@celaneo.test");
+    const call = client();
+    expect((await call("/reset-password", { token, newPassword: "trop-simple-mais-long" })).body.code).toBe("WEAK_PASSWORD");
+    expect((await call("/reset-password", { token, newPassword: PASSWORD })).status).toBe(200);
+    expect(await signInStatus("new@celaneo.test", PASSWORD)).toBe(200);
+    expect((await call("/reset-password", { token, newPassword: PASSWORD })).status).toBe(400);
+  });
+
+  it("refuses an expired link", async () => {
+    await invite(await createUser({ email: "late@celaneo.test", name: "Late", roles: ["CO"] }));
+    const token = await lastToken("late@celaneo.test");
+    await db.update(verification).set({ expiresAt: new Date(Date.now() - 1000) });
+    expect((await client()("/reset-password", { token, newPassword: PASSWORD })).status).toBe(400);
+  });
+
+  it("answers the same for unknown or closed accounts, and sends nothing", async () => {
+    await createUser({ email: "closed@celaneo.test", name: "Closed", roles: ["CO"], password: PASSWORD, active: false });
+    const answers = [];
+    for (const to of ["nobody@celaneo.test", "closed@celaneo.test"]) {
+      answers.push(await client()("/request-password-reset", { email: to }));
+      expect(await mailsTo(to)).toHaveLength(0);
+    }
+    expect(answers[0]).toEqual(answers[1]);
+  });
+
+  it("closes open sessions and still asks for the second factor", async () => {
+    const { call, totpURI } = await enrolled("reset@celaneo.test");
+    expect((await client()("/request-password-reset", { email: "reset@celaneo.test" })).status).toBe(200);
+    const next = "Nouveau-Secret-2026!";
+    await client()("/reset-password", { token: await lastToken("reset@celaneo.test"), newPassword: next });
+    expect((await call("/get-session")).body).toBeNull();
+    const again = client();
+    expect((await again("/sign-in/email", { email: "reset@celaneo.test", password: next })).body.twoFactorRedirect).toBe(true);
+    expect((await again("/two-factor/verify-totp", { code: code(totpURI) })).status).toBe(200);
   });
 });

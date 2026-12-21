@@ -10,6 +10,7 @@ const env = {
   BETTER_AUTH_URL: "http://localhost:3101",
   PULSAR_NOW: "2026-11-10T09:00:00",
   AUTH_RATE_LIMIT: "off",
+  EMAIL_MODE: "simulation",
 };
 
 export default defineConfig({

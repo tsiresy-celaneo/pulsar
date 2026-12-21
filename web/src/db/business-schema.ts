@@ -168,3 +168,13 @@ export const reporting = pgTable("reporting", {
   startDate: date("start_date").notNull(),
   endDate: date("end_date"),
 });
+
+/** RG-MAIL-01 : tout email est enregistré avant envoi. */
+export const email = pgTable("email", {
+  id: serial("id").primaryKey(),
+  at: timestamp("at").defaultNow().notNull(),
+  recipient: text("recipient").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  link: text("link").notNull(),
+});

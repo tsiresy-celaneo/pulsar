@@ -12,6 +12,7 @@ export default defineConfig({
     fileParallelism: false,
     env: {
       TZ: "Europe/Paris",
+      EMAIL_MODE: "simulation",
       DATABASE_URL: TEST_DATABASE_URL,
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret",
       BETTER_AUTH_URL: "http://localhost:3100",
