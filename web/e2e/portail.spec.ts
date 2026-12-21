@@ -86,6 +86,7 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
   // L'administrateur génère les virements.
   await signIn(page, "nicolas.rolland@celaneo.test");
   await page.goto("/fournisseurs");
+  page.once("dialog", (d) => d.accept());
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Générer les virements SEPA" }).click();
   expect((await download).suggestedFilename()).toBe("virements-sepa.xml");

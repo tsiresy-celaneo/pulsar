@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/confirm-button";
 import { db } from "@/db";
 import { contract, supplier, user as users } from "@/db/schema";
 import { listPurchaseOrders, vigilanceIssues } from "@/domain/suppliers";
@@ -25,7 +25,7 @@ export default async function SuppliersPage() {
       <PageHeader eyebrow="Finance" title="Fournisseurs" sub="Une vigilance expirée ne bloque que le virement.">
         {admin && orders.some((o) => o.payable) && (
           // Formulaire natif : la réponse est le fichier à télécharger.
-          <form method="post" action="/api/sepa"><Button type="submit">Générer les virements SEPA</Button></form>
+          <form method="post" action="/api/sepa"><ConfirmButton type="submit" message="Générer le fichier et marquer les factures payables comme payées ?">Générer les virements SEPA</ConfirmButton></form>
         )}
       </PageHeader>
       <div className="grid gap-4">

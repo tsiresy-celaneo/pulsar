@@ -17,6 +17,7 @@ test("un administrateur invite une personne, qui choisit son mot de passe, puis 
   await page.getByLabel("Commercial", { exact: true }).check();
   await page.getByRole("button", { name: "Créer et inviter" }).click();
   const row = page.getByRole("row", { name: /Paul TEST/ });
+  await expect(page.getByRole("status")).toHaveText("Enregistré.");
   await expect(row).toContainText("Invité");
 
   // La personne invitée ouvre son email, sans être connectée.
@@ -32,6 +33,7 @@ test("un administrateur invite une personne, qui choisit son mot de passe, puis 
   await expect(guest.getByRole("heading", { name: "Bonjour Paul" })).toBeVisible();
   await page.reload();
   await expect(row).toContainText("Actif");
+  page.once("dialog", (d) => d.accept());
   await row.getByRole("button", { name: "Désactiver" }).click();
   await expect(row).toContainText("Désactivé");
 });

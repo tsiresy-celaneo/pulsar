@@ -36,7 +36,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
               <ActionForm action={saveDeal} submit="Enregistrer"><input type="hidden" name="id" value={d.id} /><DealFields deal={d} /></ActionForm>
             </Block>
             <Block title="Marquer perdue">
-              <ActionForm action={lose} submit="Marquer perdue" className="grid gap-3 md:max-w-sm"><input type="hidden" name="id" value={d.id} /><Field label="Motif" name="reason" required /></ActionForm>
+              <ActionForm action={lose} submit="Marquer perdue" confirm="Marquer cette affaire comme perdue ?" className="grid gap-3 md:max-w-sm"><input type="hidden" name="id" value={d.id} /><Field label="Motif" name="reason" required /></ActionForm>
             </Block>
           </>
         ) : (

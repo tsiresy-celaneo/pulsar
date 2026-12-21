@@ -1,5 +1,6 @@
 import { asc, isNull } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
+import { ConfirmButton } from "@/components/confirm-button";
 import { PageHeader, Pill } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,7 @@ export default async function UsersPage() {
       <div className="grid gap-4">
         <Card>
           <CardContent>
-            <Table>
+            <Table className="[&_td]:whitespace-normal">
               <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Rôles</TableHead><TableHead>Responsable</TableHead><TableHead>Statut</TableHead><TableHead>Double authentification</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {users.map((u) => (
@@ -33,7 +34,7 @@ export default async function UsersPage() {
                     <TableCell><b className="block">{u.name}</b><span className="text-muted-foreground">{u.email}</span></TableCell>
                     <TableCell className="whitespace-normal">{u.roles.map((r) => ROLES[r as Role] ?? r).join(", ")}</TableCell>
                     <TableCell>
-                      <ActionForm key={managerOf.get(u.id) ?? "none"} action={assignManager} submit="Rattacher" className="flex items-end gap-2">
+                      <ActionForm key={managerOf.get(u.id) ?? "none"} action={assignManager} submit="Rattacher" className="grid gap-1">
                         <input type="hidden" name="id" value={u.id} />
                         <select name="managerId" aria-label={`Responsable de ${u.name}`} defaultValue={managerOf.get(u.id) ?? ""} className="h-8 rounded-lg border border-input bg-card px-2 text-sm">
                           <option value="">Aucun</option>
@@ -64,7 +65,7 @@ export default async function UsersPage() {
                         <form action={setActive}>
                           <input type="hidden" name="id" value={u.id} />
                           <input type="hidden" name="active" value={String(!u.active)} />
-                          <Button variant="outline" size="sm">{u.active ? "Désactiver" : "Réactiver"}</Button>
+                          <ConfirmButton variant="outline" size="sm" message={u.active ? `Désactiver ${u.name} ? Ses sessions seront fermées.` : `Réactiver ${u.name} ?`}>{u.active ? "Désactiver" : "Réactiver"}</ConfirmButton>
                         </form>
                       )}
                     </TableCell>

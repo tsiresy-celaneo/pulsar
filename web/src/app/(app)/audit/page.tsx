@@ -20,7 +20,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           empty="Aucune action."
           rows={rows.map((r) => ({
             key: r.id,
-            cells: [when.format(r.at), r.actor ?? "Système", r.action, <span key="o" className="font-mono text-xs">{r.object}</span>, <span key="d" className="font-mono text-xs whitespace-normal">{r.detail ? JSON.stringify(r.detail) : "—"}</span>],
+            cells: [when.format(r.at), r.actor ?? "Système", r.action, <span key="o" className="font-mono text-xs break-all">{r.object}</span>, <span key="d" className="font-mono text-xs break-all whitespace-normal">{r.detail ? JSON.stringify(r.detail) : "—"}</span>],
           }))}
         />
       </Block>

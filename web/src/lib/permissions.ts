@@ -64,43 +64,60 @@ export function can(user: WithRoles, feature: Feature, level: Level = "read") {
   return (user.roles.includes("SA") && feature !== "portail") || user.roles.some((r) => allowed.includes(r));
 }
 
-const NAV: { href: string; label: string; feature?: Feature }[] = [
-  { href: "/", label: "Ma journée" },
-  { href: "/societes", label: "Sociétés", feature: "societes" },
-  { href: "/prospection", label: "Listes d’appels", feature: "prospection" },
-  { href: "/leads", label: "Leads entrants", feature: "prospection" },
-  { href: "/besoins", label: "Besoins ESN", feature: "besoins" },
-  { href: "/forecast", label: "Forecast", feature: "marges" },
-  { href: "/marges", label: "Marges", feature: "marges" },
-  { href: "/solution", label: "Affaires Solution", feature: "solution" },
-  { href: "/offres", label: "Catalogue d’offres", feature: "solution" },
-  { href: "/ma-variable", label: "Ma variable", feature: "ma-variable" },
-  { href: "/plans-variable", label: "Plans et primes", feature: "plans-variable" },
-  { href: "/incidents", label: "Incidents qualité", feature: "incidents" },
-  { href: "/materiel", label: "Matériel", feature: "materiel" },
-  { href: "/echeances", label: "Échéances RH", feature: "echeances" },
-  { href: "/candidats", label: "CVthèque", feature: "candidats" },
-  { href: "/contrats", label: "Contrats", feature: "contrats" },
-  { href: "/mon-cra", label: "Mon CRA", feature: "mon-cra" },
-  { href: "/mon-releve", label: "Mon relevé d’activité", feature: "portail" },
-  { href: "/mes-bons", label: "Mes bons à facturer", feature: "portail" },
-  { href: "/mes-conges", label: "Mes congés", feature: "mon-cra" },
-  { href: "/conges", label: "Congés de l’équipe", feature: "conges" },
-  { href: "/mes-frais", label: "Mes frais", feature: "mon-cra" },
-  { href: "/frais", label: "Validation des frais", feature: "frais" },
-  { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
-  { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
-  { href: "/cra", label: "Tableau de bord CRA", feature: "cra-admin" },
-  { href: "/paie", label: "Éléments de paie", feature: "paie" },
-  { href: "/facturation", label: "Facturation", feature: "facturation" },
-  { href: "/factures", label: "Encaissements", feature: "facturation" },
-  { href: "/fournisseurs", label: "Fournisseurs", feature: "fournisseurs" },
-  { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
-  { href: "/audit", label: "Journal d’audit", feature: "journaux" },
-  { href: "/emails", label: "Journal des emails", feature: "journaux" },
+type NavItem = { href: string; label: string; feature?: Feature };
+const NAV: { group: string; items: NavItem[] }[] = [
+  { group: "", items: [{ href: "/", label: "Ma journée" }] },
+  { group: "Commercial", items: [
+    { href: "/societes", label: "Sociétés", feature: "societes" },
+    { href: "/prospection", label: "Listes d’appels", feature: "prospection" },
+    { href: "/leads", label: "Leads entrants", feature: "prospection" },
+    { href: "/besoins", label: "Besoins ESN", feature: "besoins" },
+    { href: "/forecast", label: "Forecast", feature: "marges" },
+    { href: "/candidats", label: "CVthèque", feature: "candidats" },
+    { href: "/solution", label: "Affaires Solution", feature: "solution" },
+    { href: "/offres", label: "Catalogue d’offres", feature: "solution" },
+  ] },
+  { group: "Missions", items: [
+    { href: "/contrats", label: "Contrats", feature: "contrats" },
+    { href: "/incidents", label: "Incidents qualité", feature: "incidents" },
+  ] },
+  { group: "RH", items: [
+    { href: "/cra", label: "Tableau de bord CRA", feature: "cra-admin" },
+    { href: "/conges", label: "Congés de l’équipe", feature: "conges" },
+    { href: "/frais", label: "Validation des frais", feature: "frais" },
+    { href: "/paie", label: "Éléments de paie", feature: "paie" },
+    { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
+    { href: "/echeances", label: "Échéances RH", feature: "echeances" },
+    { href: "/materiel", label: "Matériel", feature: "materiel" },
+  ] },
+  { group: "Finance", items: [
+    { href: "/facturation", label: "Facturation", feature: "facturation" },
+    { href: "/factures", label: "Encaissements", feature: "facturation" },
+    { href: "/fournisseurs", label: "Fournisseurs", feature: "fournisseurs" },
+  ] },
+  { group: "Pilotage", items: [
+    { href: "/marges", label: "Marges", feature: "marges" },
+    { href: "/plans-variable", label: "Plans et primes", feature: "plans-variable" },
+  ] },
+  { group: "Mon espace", items: [
+    { href: "/mon-cra", label: "Mon CRA", feature: "mon-cra" },
+    { href: "/mon-releve", label: "Mon relevé d’activité", feature: "portail" },
+    { href: "/mes-bons", label: "Mes bons à facturer", feature: "portail" },
+    { href: "/mes-conges", label: "Mes congés", feature: "mon-cra" },
+    { href: "/mes-frais", label: "Mes frais", feature: "mon-cra" },
+    { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
+    { href: "/ma-variable", label: "Ma variable", feature: "ma-variable" },
+  ] },
+  { group: "Administration", items: [
+    { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
+    { href: "/audit", label: "Journal d’audit", feature: "journaux" },
+    { href: "/emails", label: "Journal des emails", feature: "journaux" },
+  ] },
 ];
 
-export const navFor = (user: WithRoles) => NAV.filter((n) => !n.feature || can(user, n.feature));
+export const navGroups = (user: WithRoles) =>
+  NAV.map((g) => ({ group: g.group, items: g.items.filter((n) => !n.feature || can(user, n.feature)) })).filter((g) => g.items.length);
+export const navFor = (user: WithRoles) => navGroups(user).flatMap((g) => g.items);
 
 export const PRIMARY_ACCOUNT = "admin-pulsar@celaneo.com";
 
