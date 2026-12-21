@@ -86,6 +86,13 @@ describe("authentication (RG-SEC-01)", () => {
     expect(await attempt()).toBeGreaterThanOrEqual(400);
   });
 
+  it("lets nobody give themselves a role or reactivate themselves", async () => {
+    const { call } = await enrolled("climb@celaneo.test");
+    await call("/update-user", { roles: ["SA"] });
+    await call("/update-user", { name: "Autre", active: true, roles: ["SA"] });
+    expect((await call("/get-session")).body.user.roles).toEqual(["CO"]);
+  });
+
   it("cannot be disabled", async () => {
     const { call } = await enrolled("nodisable@celaneo.test");
     expect((await call("/two-factor/disable", { password: PASSWORD })).status).toBe(404);
