@@ -13,6 +13,9 @@ export const ROLES = {
   SAL: "Salarié",
   CSE: "Élu CSE",
   FRL: "Freelance",
+  COS: "Commercial Solution",
+  AVS: "Avant-vente Solution",
+  DLS: "Delivery Solution",
 } as const;
 export type Role = keyof typeof ROLES;
 
@@ -22,8 +25,8 @@ type Rule = { read: Role[]; write: Role[] };
 /** SA n'est pas listé : il a tout (RG-SEC-03). */
 const RULES = {
   societes: {
-    read: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV"],
-    write: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV"],
+    read: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV", "COS", "AVS", "DLS"],
+    write: ["AD", "DD", "BU", "CO", "SDR", "DL", "AV", "COS"],
   },
   besoins: { read: ["AD", "DD", "BU", "CO", "DL", "AV"], write: ["AD", "DD", "BU", "CO"] },
   candidats: { read: ["AD", "DD", "BU", "CO", "DL", "AV"], write: ["AD", "DD", "BU", "CO", "DL"] },
@@ -40,6 +43,7 @@ const RULES = {
   fournisseurs: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   journaux: { read: ["AD"], write: [] },
   marges: { read: ["AD", "DD", "BU", "CO"], write: [] },
+  solution: { read: ["AD", "DD", "COS", "AVS", "DLS"], write: ["AD", "DD", "COS"] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -60,6 +64,8 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/besoins", label: "Besoins ESN", feature: "besoins" },
   { href: "/forecast", label: "Forecast", feature: "marges" },
   { href: "/marges", label: "Marges", feature: "marges" },
+  { href: "/solution", label: "Affaires Solution", feature: "solution" },
+  { href: "/offres", label: "Catalogue d’offres", feature: "solution" },
   { href: "/candidats", label: "CVthèque", feature: "candidats" },
   { href: "/contrats", label: "Contrats", feature: "contrats" },
   { href: "/mon-cra", label: "Mon CRA", feature: "mon-cra" },

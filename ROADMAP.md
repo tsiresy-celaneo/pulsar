@@ -15,9 +15,9 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Éléments variables de paie et titres-restaurant
 - [x] Encaissements et relances
 - [x] Freelances : contrats fournisseurs, relevés, vigilance, bons à facturer
-- [ ] Coûts, marges et forecast
-- [ ] Journal d'audit, journal des emails, alertes
-- [ ] Activité Solution
+- [x] Coûts, marges et forecast
+- [x] Journal d’audit, journal des emails, alertes (via Ma journée)
+- [x] Activité Solution : catalogue, pipeline, code affaire (reste : jalons, factures, incidents)
 - [ ] Prospection : listes d'appels, leads
 - [ ] Variable commerciale
 - [ ] Restant de la maquette : planning, assistant IA, portails, extension Chrome, statistiques, conformité sociale
