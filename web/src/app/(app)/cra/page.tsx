@@ -3,6 +3,7 @@ import { MonthNav } from "@/components/month-nav";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listContracts } from "@/domain/contract-list";
 import { today } from "@/domain/contracts";
+import { scopeOf, seesContract } from "@/domain/scope";
 import { expectedDays, totalDays } from "@/domain/timesheet-rules";
 import { latestSheet } from "@/domain/timesheets";
 import { can } from "@/lib/permissions";
@@ -16,7 +17,8 @@ export default async function TimesheetBoard({ searchParams }: { searchParams: P
   const current = today().slice(0, 7);
   const asked = (await searchParams).mois ?? "";
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) && asked <= current ? asked : current;
-  const active = (await listContracts()).filter((c) => c.status === "actif" && expectedDays(month, c.startDate, c.current.endDate).length > 0);
+  const scope = await scopeOf(user);
+  const active = (await listContracts()).filter((c) => seesContract(scope, c) && c.status === "actif" && expectedDays(month, c.startDate, c.current.endDate).length > 0);
   const rows = await Promise.all(active.map(async (c) => ({ c, sheet: await latestSheet(c.id, month) })));
   const write = can(user, "cra-admin", "write");
 

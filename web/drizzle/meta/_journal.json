@@ -50,6 +50,13 @@
       "when": 1797846292504,
       "tag": "0006_keen_power_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797852172250,
+      "tag": "0007_cooing_thundra",
+      "breakpoints": true
     }
   ]
 }

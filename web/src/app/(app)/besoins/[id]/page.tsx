@@ -6,6 +6,7 @@ import { Block, DataTable } from "@/components/data-table";
 import { SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
+import { scopeOf, seesNeed } from "@/domain/scope";
 import { candidate, positioning } from "@/db/schema";
 import { listNeeds } from "@/domain/need-list";
 import { needRef } from "@/domain/needs";
@@ -22,7 +23,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const [need] = await listNeeds(id);
-  if (!need) notFound();
+  if (!need || !seesNeed(await scopeOf(user), need)) notFound();
   const write = can(user, "besoins", "write");
   const closed = need.stage === "perdu" || need.stage === "signe";
   const writePositioning = can(user, "candidats", "write");

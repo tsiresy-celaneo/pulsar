@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { activateContract, createAmendment, signAmendment, updateDraft } from "@/domain/contracts";
+import { assertContract } from "@/domain/scope";
 import { formResult, text } from "@/lib/action";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
@@ -31,10 +32,13 @@ export async function activate(_: string, form: FormData) {
 
 export async function addAmendment(_: string, form: FormData) {
   const user = await requireAccess("avenants", "write");
-  return run(form, (id) => createAmendment(user.id, id, {
-    effectiveDate: text(form, "effectiveDate"), rate: optional(form, "rate"),
-    endDate: text(form, "endDate") || null, capDays: optional(form, "capDays"),
-  }, { rateOnly: !can(user, "contrats", "write") }));
+  return run(form, async (id) => {
+    await assertContract(user, id); // UC-48 : une mission de son périmètre
+    await createAmendment(user.id, id, {
+      effectiveDate: text(form, "effectiveDate"), rate: optional(form, "rate"),
+      endDate: text(form, "endDate") || null, capDays: optional(form, "capDays"),
+    }, { rateOnly: !can(user, "contrats", "write") });
+  });
 }
 
 export async function sign(_: string, form: FormData) {
