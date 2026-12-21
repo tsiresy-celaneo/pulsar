@@ -200,3 +200,19 @@ export const document = pgTable("document", {
   refusalReason: text("refusal_reason"),
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
+
+export const leave = pgTable("leave", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  type: text("type").notNull(),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  status: text("status").default("demande").notNull(),
+  refusalReason: text("refusal_reason"),
+  decidedBy: text("decided_by"),
+  decidedAt: timestamp("decided_at"),
+  /** Justificatif (arrêt de travail). */
+  storedName: text("stored_name"),
+  /** D61 : saisi à la main dans PayFit par l'ADV. */
+  reportedAt: timestamp("reported_at"),
+});

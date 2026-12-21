@@ -1,13 +1,14 @@
 import { and, desc, eq, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { timesheet, user } from "@/db/schema";
-import { absences, payfitIsStale } from "@/sim/payfit";
+import { payfitIsStale } from "@/sim/payfit";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { billableLines, createPreInvoice, recordAdjustment } from "./billing";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { dossierOf } from "./dossiers";
+import { absencesOf } from "./leaves";
 import { DomainError } from "./errors";
 import { daysError, expectedDays, splitAtCap, totalDays, type Days } from "./timesheet-rules";
 
@@ -30,7 +31,7 @@ export async function sheetContext(contractId: number, month: string) {
   const [person] = await db.select().from(user).where(eq(user.id, c.consultantId));
   const expected = expectedDays(month, c.startDate, c.current.endDate);
   if (expected.length === 0) throw new DomainError("La mission ne couvre pas ce mois.");
-  return { contract: c, person, expected, absences: await absences(person.email, month), sheet: await latestSheet(contractId, month) };
+  return { contract: c, person, expected, absences: await absencesOf(person.id, person.email, month), sheet: await latestSheet(contractId, month) };
 }
 
 async function ownContext(userId: string, contractId: number, month: string) {

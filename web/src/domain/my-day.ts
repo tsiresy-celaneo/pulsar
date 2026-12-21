@@ -2,10 +2,12 @@
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { preInvoice, timesheet } from "@/db/schema";
+import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { monthLabel, shiftMonth } from "@/lib/timesheet-status";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
+import { teamLeaves } from "./leaves";
 import { listNeeds } from "./need-list";
 import { needRef } from "./needs";
 import { scopeOf, seesContract, seesNeed, type Viewer } from "./scope";
@@ -49,6 +51,12 @@ export async function myDay(user: Viewer) {
       if (!c) continue;
       const check = s.status === "soumis";
       tasks.push({ key: `sheet-${s.id}`, title: `${check ? "CRA à contrôler" : "CRA à verrouiller"} : ${monthLabel(s.month)}`, detail: `${c.person} · ${c.number}${s.anomalies.length ? ` · ${s.anomalies.join(", ")}` : ""}`, href: `/cra?mois=${s.month}`, action: check ? "Contrôler" : "Verrouiller", tone: s.anomalies.length ? "amber" : "sky" });
+    }
+  }
+
+  if (can(user, "conges", "write")) {
+    for (const l of (await teamLeaves(user)).filter((l) => l.status === "demande")) {
+      tasks.push({ key: `leave-${l.id}`, title: "Absence à valider", detail: `${l.name} · ${l.typeLabel} · du ${formatDate(l.startDate)} au ${formatDate(l.endDate)}`, href: "/conges", action: "Décider", tone: "sky" });
     }
   }
 
