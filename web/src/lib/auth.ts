@@ -33,6 +33,8 @@ export const auth = betterAuth({
       },
     },
   },
+  // Limite de débit active en production ; coupée seulement pour les parcours automatisés.
+  rateLimit: process.env.AUTH_RATE_LIMIT === "off" ? { enabled: false } : undefined,
   // La double authentification est obligatoire : personne ne peut la désactiver.
   disabledPaths: ["/two-factor/disable"],
   plugins: [

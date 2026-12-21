@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { can, navFor, roleChangeError } from "@/lib/permissions";
+
+const as = (...roles: string[]) => ({ roles });
+
+describe("permissions", () => {
+  it("gives the super administrator everything (RG-SEC-03)", () => {
+    expect(can(as("SA"), "cra-admin", "write")).toBe(true);
+    expect(can(as("SA"), "facturation", "write")).toBe(true);
+  });
+  it("lets only the back office write contracts and billing", () => {
+    expect(can(as("CO"), "contrats", "read")).toBe(true);
+    expect(can(as("CO"), "contrats", "write")).toBe(false);
+    expect(can(as("ADV"), "contrats", "write")).toBe(true);
+    expect(can(as("CO"), "facturation", "read")).toBe(false);
+  });
+  it("gives an employee only their own CRA", () => {
+    expect(navFor(as("SAL")).map((n) => n.href)).toEqual(["/", "/mon-cra"]);
+  });
+  it("cumulates roles", () => {
+    expect(can(as("DL", "ADV"), "facturation", "read")).toBe(true);
+    expect(can(as("DL", "ADV"), "candidats", "write")).toBe(true);
+  });
+  it("gives an unknown or missing role nothing", () => {
+    expect(can(as(), "societes", "read")).toBe(false);
+    expect(can(as("XX"), "societes", "read")).toBe(false);
+  });
+});
+
+describe("role assignment (RG-SEC-06, CA-298, CA-299)", () => {
+  const target = (email: string, ...roles: string[]) => ({ email, roles });
+  it("keeps the super administrator role for super administrators", () => {
+    expect(roleChangeError(as("AD"), target("a@b.test", "CO"), ["SA"])).toBeTruthy();
+    expect(roleChangeError(as("AD"), target("a@b.test", "SA"), ["CO"])).toBeTruthy();
+    expect(roleChangeError(as("SA"), target("a@b.test", "CO"), ["SA"])).toBeNull();
+  });
+  it("protects the primary account", () => {
+    expect(roleChangeError(as("SA"), target("admin-pulsar@celaneo.com", "SA"), ["CO"])).toBeTruthy();
+  });
+  it("refuses unknown roles and non administrators", () => {
+    expect(roleChangeError(as("SA"), target("a@b.test"), ["XX"])).toBeTruthy();
+    expect(roleChangeError(as("CO"), target("a@b.test"), ["CO"])).toBeTruthy();
+  });
+});
