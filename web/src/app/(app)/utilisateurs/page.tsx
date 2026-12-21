@@ -8,7 +8,7 @@ import { db } from "@/db";
 import { account, reporting, user } from "@/db/schema";
 import { ROLES, type Role } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { assignManager, resendInvitation, setActive } from "./actions";
+import { assignManager, resendInvitation, resetTotp, setActive } from "./actions";
 import { NewUser } from "./new-user";
 
 export default async function UsersPage() {
@@ -26,7 +26,7 @@ export default async function UsersPage() {
         <Card>
           <CardContent>
             <Table>
-              <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Rôles</TableHead><TableHead>Responsable</TableHead><TableHead>Statut</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Rôles</TableHead><TableHead>Responsable</TableHead><TableHead>Statut</TableHead><TableHead>Double authentification</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {users.map((u) => (
                   <TableRow key={u.id}>
@@ -48,6 +48,17 @@ export default async function UsersPage() {
                           <Button variant="link" size="sm" className="h-auto p-0">Renvoyer l’invitation</Button>
                         </form>
                       )}</TableCell>
+                    <TableCell>
+                      {actor.roles.includes("SA") && u.id !== actor.id && u.twoFactorEnabled ? (
+                        <details>
+                          <summary className="cursor-pointer font-bold text-green-ink">Réinitialiser</summary>
+                          <ActionForm action={resetTotp} submit="Confirmer" className="mt-2 grid gap-2">
+                            <input type="hidden" name="id" value={u.id} />
+                            <input name="reason" required aria-label={`Motif pour ${u.name}`} placeholder="Motif" className="h-8 w-36 rounded-lg border border-input bg-card px-2 text-sm" />
+                          </ActionForm>
+                        </details>
+                      ) : u.twoFactorEnabled ? "Active" : "À activer"}
+                    </TableCell>
                     <TableCell className="text-right">
                       {u.id !== actor.id && (
                         <form action={setActive}>
