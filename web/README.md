@@ -33,6 +33,8 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 ## Simulation
 
 - `PULSAR_NOW` fige la date (laisser vide en production).
+- `EMAIL_MODE=simulation` : invitations et liens de mot de passe lisibles sur `/boite-simulee`, **sans connexion**.
+  Ne jamais l’activer en production.
 - `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
   la facture Pennylane se saisit à la main sur l’écran Facturation.
 
@@ -46,6 +48,7 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 ## Pas encore fait
 
 - Périmètre de l’avant-vente : il voit tous les dossiers (sans montants) au lieu de ses seules contributions (RG-SEC-05).
-- Invitation par email, mot de passe oublié, limite de débit partagée entre plusieurs instances.
+- Envoi réel des emails (Resend) ; réinitialisation de la double authentification par un administrateur (UC-02) ;
+  limite de débit partagée entre plusieurs instances.
 - Dossier salarié complet à l’activation (RG-DOC-04), contrats freelances, rectificatifs de paie.
 - Activité Solution et les autres modules de la maquette.

@@ -1,13 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { auth } from "@/lib/auth";
+import { passwordError } from "@/lib/password";
+import { sendMail } from "@/sim/mail";
 
-/** UC-01 : 12 caractères minimum, majuscule, chiffre, caractère spécial. */
-export function passwordError(password: string): string | null {
-  const ok = password.length >= 12 && /[A-Z]/.test(password) && /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
-  return ok ? null : "12 caractères minimum, avec une majuscule, un chiffre et un caractère spécial.";
-}
+export { passwordError };
 
-export async function createUser(input: { email: string; name: string; roles: string[]; password: string; active?: boolean }) {
-  const error = passwordError(input.password);
+/** Sans mot de passe, le compte attend que la personne le choisisse par son lien d'invitation. */
+export async function createUser(input: { email: string; name: string; roles: string[]; password?: string; active?: boolean }) {
+  const error = input.password === undefined ? null : passwordError(input.password);
   if (error) throw new Error(error);
   const ctx = await auth.$context;
   const user = await ctx.internalAdapter.createUser({
@@ -17,11 +17,34 @@ export async function createUser(input: { email: string; name: string; roles: st
     roles: input.roles,
     active: input.active ?? true,
   }, { method: "admin" } as never);
-  await ctx.internalAdapter.linkAccount({
-    userId: user.id,
-    providerId: "credential",
-    accountId: user.id,
-    password: await ctx.password.hash(input.password),
-  });
+  if (input.password !== undefined) {
+    await ctx.internalAdapter.linkAccount({
+      userId: user.id,
+      providerId: "credential",
+      accountId: user.id,
+      password: await ctx.password.hash(input.password),
+    });
+  }
   return user;
+}
+
+const WEEK = 7 * 86_400_000;
+
+export const passwordLink = (token: string) => `${process.env.BETTER_AUTH_URL}/nouveau-mot-de-passe?token=${token}`;
+
+/** UC-01 : lien d'invitation valable 7 jours, à usage unique. */
+export async function invite(user: { id: string; email: string; name: string }) {
+  const ctx = await auth.$context;
+  const token = randomBytes(24).toString("base64url");
+  await ctx.internalAdapter.createVerificationValue({
+    identifier: `reset-password:${token}`,
+    value: user.id,
+    expiresAt: new Date(Date.now() + WEEK),
+  });
+  await sendMail({
+    recipient: user.email,
+    subject: "Bienvenue sur Pulsar : activez votre espace",
+    body: `Bonjour ${user.name}, choisissez votre mot de passe. Ce lien est valable 7 jours.`,
+    link: passwordLink(token),
+  });
 }

@@ -5,15 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/db";
-import { reporting, user } from "@/db/schema";
+import { account, reporting, user } from "@/db/schema";
 import { ROLES, type Role } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { assignManager, setActive } from "./actions";
+import { assignManager, resendInvitation, setActive } from "./actions";
 import { NewUser } from "./new-user";
 
 export default async function UsersPage() {
   const actor = await requireAccess("utilisateurs");
   const users = await db.select().from(user).orderBy(asc(user.name));
+  const activated = new Set((await db.select({ userId: account.userId }).from(account)).map((a) => a.userId));
   const links = await db.select().from(reporting).where(isNull(reporting.endDate));
   const managerOf = new Map(links.map((l) => [l.userId, l.managerId]));
   // CA-298 : le rôle Super administrateur n'est proposé qu'à un Super administrateur.
@@ -40,7 +41,13 @@ export default async function UsersPage() {
                         </select>
                       </ActionForm>
                     </TableCell>
-                    <TableCell><Pill tone={u.active ? "green" : "slate"}>{u.active ? "Actif" : "Désactivé"}</Pill></TableCell>
+                    <TableCell>{!u.active ? <Pill tone="slate">Désactivé</Pill> : activated.has(u.id) ? <Pill tone="green">Actif</Pill> : (
+                        <form action={resendInvitation} className="grid justify-items-start gap-1">
+                          <input type="hidden" name="id" value={u.id} />
+                          <Pill tone="amber">Invité</Pill>
+                          <Button variant="link" size="sm" className="h-auto p-0">Renvoyer l’invitation</Button>
+                        </form>
+                      )}</TableCell>
                     <TableCell className="text-right">
                       {u.id !== actor.id && (
                         <form action={setActive}>

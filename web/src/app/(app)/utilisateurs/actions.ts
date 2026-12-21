@@ -3,26 +3,25 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { session, user } from "@/db/schema";
+import { account, session, user } from "@/db/schema";
 import { setManager } from "@/domain/scope";
 import { formResult } from "@/lib/action";
 import { PRIMARY_ACCOUNT, roleChangeError } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { createUser, passwordError } from "@/lib/users";
+import { createUser, invite } from "@/lib/users";
 
 export async function addUser(_: string, form: FormData): Promise<string> {
   const actor = await requireAccess("utilisateurs", "write");
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const name = String(form.get("name") ?? "").trim();
-  const password = String(form.get("password") ?? "");
   const roles = form.getAll("roles").map(String);
   if (!email.includes("@") || !name) return "Nom et email obligatoires.";
   if (roles.length === 0) return "Choisissez au moins un rôle.";
-  const refused = roleChangeError(actor, { email, roles: [] }, roles) ?? passwordError(password);
+  const refused = roleChangeError(actor, { email, roles: [] }, roles);
   if (refused) return refused;
   const [existing] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
   if (existing) return "Cet email est déjà utilisé.";
-  await createUser({ email, name, roles, password });
+  await invite(await createUser({ email, name, roles }));
   revalidatePath("/utilisateurs");
   return "";
 }
@@ -45,4 +44,14 @@ export async function assignManager(_: string, form: FormData): Promise<string> 
   const error = await formResult(() => setManager(actor, String(form.get("id")), String(form.get("managerId")) || null));
   revalidatePath("/utilisateurs");
   return error;
+}
+
+export async function resendInvitation(form: FormData) {
+  await requireAccess("utilisateurs", "write");
+  const [target] = await db.select().from(user).where(eq(user.id, String(form.get("id"))));
+  if (!target?.active) return;
+  // Seulement tant que la personne n'a pas choisi son mot de passe.
+  const [credential] = await db.select({ id: account.id }).from(account).where(eq(account.userId, target.id));
+  if (!credential) await invite(target);
+  revalidatePath("/utilisateurs");
 }
