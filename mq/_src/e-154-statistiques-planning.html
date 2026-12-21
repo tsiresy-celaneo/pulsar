@@ -1,0 +1,26 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-154', titre:'Statistiques planning', url:'/planning/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS'],
+  etats:[['stats','Statistiques planning']],
+  refs:['Demande du 30/11/2026'],
+  notes:['Rendez-vous du planning agrégés par type (catalogue fixe), par personne et par BU, sur une période (mêmes choix que les statistiques du sourcing, avec comparaison de deux périodes). Seuls les rendez-vous « Fait » sont comptés comme réalisés ; les « Non fait » sont comptés à part.'],
+  annotations:{
+    'sp-filtres':{t:'Filtres',d:'Période (prédéfinie ou dates personnalisées), BU, personnes (cases à cocher avec avatars), rappel de la période et du périmètre ; comparaison avec une autre période en dates personnalisées.'},
+    'sp-ensemble':{t:'Vue d’ensemble',d:'Taux de rendez-vous faits, rendez-vous planifiés, faits, non faits et rythme par personne et par jour ouvré ; calques au survol.'},
+    'sp-esn':{t:'RDV Besoin ESN',d:'Entretiens clients, préparations candidat et RDV client ; anneau : part des entretiens préparés.'},
+    'sp-sol':{t:'RDV Solution',d:'Premiers RDV, ateliers, présentations de proposition et points de suivi ; anneau : premier RDV → atelier.'},
+    'sp-src':{t:'Sourcing',d:'Entretiens de qualification des candidats.'},
+    'sp-crm':{t:'CRM et interne',d:'RDV commerciaux et réunions internes.'},
+    'sp-types':{t:'Répartition par type',d:'Faits (couleur du type) et non faits (rose) pour chaque type ; P2 et évolution en comparaison.'},
+    'sp-personnes':{t:'Par personne',d:'Barres empilées par catégorie, non faits et P2 ; calque détaillé au survol.'}
+  },
+  doc:{but:'Mesurer l’activité de rendez-vous des équipes.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.spPage(); });
+})();

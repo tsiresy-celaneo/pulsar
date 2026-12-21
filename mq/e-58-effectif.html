@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Effectif et obligations · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-58', titre:'Effectif et obligations', url:'/conformite/effectif', lot:8, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['effectif','Effectif et seuils'],['seuil50','Seuil de 50 en approche'],['obligations','Obligations activées']],
+  refs:['F-152','RG-EFF-01','RG-EFF-02','RG-EFF-03','RG-EFF-04','JOB-22','EM-40'],
+  annotations:{
+    calc:{t:'Effectif',d:'Mensuel = somme des ETP (temps partiel au prorata), hors exclusions ; annuel = moyenne des 12 effectifs mensuels de N-1.',refs:['RG-EFF-01']},
+    act:{t:'Activation des obligations',d:'« 12 mois consécutifs » : effectif mensuel ≥ seuil 12 mois de suite ; « 5 ans » : effectif annuel ≥ seuil 5 années civiles de suite ; compteur remis à zéro sous le seuil.',refs:['RG-EFF-02']},
+    proj:{t:'Alerte anticipée',d:'Quand la projection (plan de recrutement) atteint un seuil dans les 6 mois.',refs:['RG-EFF-03','EM-40','JOB-22']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const m = ['Déc.','Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.*','Janv.*','Févr.*','Mars*','Avr.*'];
+  const v = [38,39,39.5,40,41,41.8,42,42.5,43,44.2,45.6,46.4,47.4,48.4,49.4,50.4,51.4];
+  const ob = [['11 salariés','CSE, règlement intérieur (20)…','Active','green','depuis 2023'],['20 salariés','Règlement intérieur, obligation d’emploi des travailleurs handicapés','Active (5 ans)','green','depuis le 1er janv. 2026'],['50 salariés','Attributions étendues du CSE, canal de signalement, BDESE, participation','Prévue','amber','12 mois consécutifs à partir de mars 2027 (projection)'],['250 salariés','Index et rapports complémentaires','Non concernée','slate','']];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Conformité'],['Effectif et obligations']]) + K.ph({eyebrow:'Conformité · CELANEO TECH',title:'Effectif et obligations',sub:'Pulsar suit l’effectif au sens du droit du travail et prévient avant chaque seuil.'}) +
+    (etat==='seuil50'||etat==='effectif'?K.banner('warn','Seuil de 50 salariés atteint en mars 2027 selon le plan de recrutement','Les obligations s’activeront après 12 mois consécutifs au-dessus du seuil. Préparez dès maintenant le canal de signalement et la BDESE.',K.btn('Voir les obligations',{cls:'sm dark',on:"PULSAR.setEtat('obligations')"}),'proj'):'') +
+    K.kpis([['Effectif mensuel (nov.)','46,4','ETP','▲ 0,8','up','Somme des ETP, hors exclusions','RG-EFF-01'],['Effectif annuel 2025','36,1','ETP','moyenne des 12 mois','','Moyenne des effectifs mensuels de N-1','RG-EFF-01'],['Mois consécutifs ≥ 50','0','/ 12','projection : mars 2027','','','RG-EFF-02','','amber'],['Exclusions','3','','apprentis, CDD de remplacement','','','RG-EFF-01']]) +
+    (etat==='obligations'? K.table({spec:'act',title:'Seuils et obligations',cols:[{l:'Seuil',f:r=>`<b>${r[0]}</b>`},{l:'Obligations',f:r=>r[1]},{l:'Statut',f:r=>`<span class="pill t-${r[3]} c-${r[3]}">${r[2]}</span>`},{l:'Depuis / prévision',f:r=>r[4]}],rows:ob})
+    : K.card('Effectif mensuel (ETP) · * projection du plan de recrutement',K.chartLine(m,[{n:'Effectif',v,c:'var(--green)'}],{zero:50,min:30,max:55,every:2,fmt:v=>Math.round(v)})+`<p class="muted" style="font-size:12px;margin-top:6px">Pointillé rouge : seuil de 50 salariés.</p>`,{ic:'users',tone:'green',spec:'calc'}));
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

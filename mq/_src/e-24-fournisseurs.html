@@ -1,0 +1,31 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-24', titre:'Fournisseurs', url:'/missions/fournisseurs', lot:4, lotDev:1,
+  roles:['SA','AD','ADV','DD'],
+  etats:[['liste','Liste des fournisseurs'],['fiche','Vigilance d’un fournisseur'],['verifier','Vérifier l’authenticité d’une attestation'],['commissions','Commissions tiers']],
+  refs:['F-026','F-157','F-162','RG-CONF-02','RG-CONF-03','RG-CONF-10','RG-CONF-11','RG-DOC-06','RG-DOC-08','JOB-39'],
+  annotations:{
+    vig:{t:'Pièces de vigilance',d:'Dès 5 000 € HT cumulés : attestation URSSAF vérifiée (code, résultat « authentique », preuve), Kbis ou avis INSEE, liste des salariés étrangers. Attestation valable 3 mois. Version en vigueur + Historique (n).',refs:['RG-CONF-02','RG-DOC-06','RG-DOC-08']},
+    warn:{t:'Ne pas faire le virement',d:'Pièce expirée à la date du paiement : avertissement sur la facture fournisseur et exclusion du fichier SEPA ; jamais de blocage de la facturation ni de l’activation.',refs:['RG-CONF-03','JOB-39']},
+    auth:{t:'Vérification d’authenticité',d:'Code de sécurité de l’attestation saisi et vérifié sur le site de l’URSSAF ; preuve archivée.',refs:['F-157']},
+    com:{t:'Commissions tiers',d:'Activables et payables seulement avec contrat d’apport signé, preuve d’intervention et déclaration de conflit d’intérêts ; bénéficiaire refusé s’il correspond au client. DAS2 au-delà de 1 200 € par an.',refs:['RG-CONF-10','RG-CONF-11','F-162']}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const pc = p => `<span class="due ${p[3]}">${P.icon(p[3]==='r'?'alert':'calendar','s14')}${p[0]} · jusqu’au ${p[2]}</span>`;
+  let body;
+  if (etat==='commissions') body = K.table({spec:'com',title:'Commissions tiers',cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b>`},{l:'Contrat',f:r=>r[1]},{l:'Mode',f:r=>r[2]},{l:'Pièces',f:r=>r[3]},{l:'Cumul 2026 (DAS2)',r:1,f:r=>r[4]},{l:'Statut',f:r=>r[5]}],rows:[['Axe Capital','CA-2026-002','8 % de la marge des 12 premiers mois','<span class="pill t-green c-green nd">Contrat · preuve · conflit d’intérêts ✓</span>','4 820 € · DAS2 oui','<span class="pill t-green c-green">Payable</span>']]});
+  else body = P.frsList();
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Fournisseurs'],['Fournisseurs']]) +
+    K.ph({eyebrow:'Fournisseurs',title:'Fournisseurs',sub:'Auto-entrepreneurs, freelances et sociétés (portage, sous-traitance, apporteurs) : identité, pièces de vigilance, contrats et commissions.',actions:K.btn('Règles de vigilance',{ic:'info',cls:'frs-help',on:'PULSAR.frsHelp()',spec:'frs-aide'})+K.btn('Contrats fournisseurs',{ic:'file',e:'E-165'})+K.btn('Nouveau fournisseur',{cls:'pri',ic:'plus',on:'PULSAR.frsNew()',spec:'frs-creer'})}) +
+    K.banner('crit','DUVAL CONSEIL : attestation URSSAF expirée le 6 novembre','Les factures de DUVAL CONSEIL sont marquées « Ne pas faire le virement » et exclues du fichier SEPA jusqu’au dépôt d’une attestation valide. La facturation du client continue normalement.',K.btn('Relancer le fournisseur',{cls:'sm dark',on:"PULSAR.frsReclam('FRN-0001','urs')"}),'warn') +
+    `<div style="margin-bottom:14px">${K.chips([['liste','Fournisseurs'],['commissions','Commissions tiers']],etat==='commissions'?'commissions':'liste','PULSAR.setEtat')}</div>` + body;
+  K.clear('vf');
+  if (etat==='fiche'||etat==='verifier') K.drawer('vf','DUVAL CONSEIL · vigilance',`${etat==='verifier'?`<div data-spec="auth">${K.field('cs','Code de sécurité de l’attestation','URS-7H2K-4P9X',{help:'Vérifié sur le site de l’URSSAF'})}<div class="banner ok" style="margin:0 0 14px">${P.icon('check')}<div class="bt"><b>Attestation authentique</b><span>Preuve de vérification archivée le 10 nov. à 10 h 32.</span></div></div></div>`:''}<div class="lbl" style="margin-bottom:6px">Historique · attestation URSSAF</div><div class="tw"><table class="tbl"><thead><tr><th>Version</th><th>Émise le</th><th>Valide jusqu’au</th><th>Statut</th></tr></thead><tbody>${[['v05','5 nov. 2026','5 févr. 2027','Reçue (à vérifier)'],['v04','6 août 2026','6 nov. 2026','Expirée'],['v03','6 mai 2026','6 août 2026','Remplacée'],['v02','6 févr. 2026','6 mai 2026','Remplacée']].map(r=>`<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`,etat==='verifier'?K.btn('Valider la pièce v05',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('Attestation validée : virements de nouveau autorisés')"}):K.btn('Vérifier la v05',{cls:'pri',on:"PULSAR.setEtat('verifier')"}),{spec:'vig',close:"PULSAR.setEtat('liste')"});
+});
+})();

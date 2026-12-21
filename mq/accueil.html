@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquette Pulsar · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'INDEX', titre:'Maquette Pulsar', url:'accueil.html', lot:0, lotDev:'—', shell:false, generic:false,
+  etats:[['carte','Carte des parcours']],
+  refs:['20261110_Pulsar_Cadrage-maquettes-par-lots_v02.docx'],
+  notes:['Point d’entrée de la maquette pour l’équipe projet : lots, parcours de démonstration par rôle, extension Chrome et inventaire des écrans (v03 : V2 Solution et évolutions).']
+};
+</script>
+</head>
+<body>
+<div id="page">
+<style>
+.ix{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.ix-top{background:var(--side);color:#fff}
+.ix-top .in{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}
+.ix-top h1{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;max-width:18ch;margin-top:40px}
+.ix-top h1 em{font-style:normal;color:var(--green)}
+.ix-top p{color:var(--side-text);max-width:62ch;margin-top:12px;font-size:15px}
+.ix-top .btn.ghost{background:transparent;color:#fff;border-color:#2A3846}
+.ix h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:40px 0 6px}
+.ix .lead{color:var(--muted);max-width:72ch;margin-bottom:16px}
+.lots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.lot{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lot.on{border:2px solid var(--green);box-shadow:var(--shadow-pri)}
+.lot .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.lot b{font-size:13.5px;line-height:1.3}
+.lot .pill{align-self:flex-start}
+.journey{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 14px}
+.journey a{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.journey a:hover{border-color:var(--green);text-decoration:none;color:var(--green-ink)}
+.journey .ar{color:var(--line-2)}
+@media (max-width:900px){.lots{grid-template-columns:repeat(2,minmax(0,1fr))}.ix-top h1{font-size:30px}}
+</style>
+<header class="ix-top"><div class="in">
+  <svg viewBox="0 0 600 140" preserveAspectRatio="none" style="position:absolute;right:-40px;top:40px;width:55%;height:160px;opacity:.5" aria-hidden="true"><path d="M0 90 H170 L200 30 L240 120 L270 60 L300 90 H600" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <div class="brand" style="padding:0;position:relative"><img class="brand-logo" src="assets/logo-64.png" alt="Pulsar" width="34" height="34"><span><b>Pulsar</b><small>Maquette navigable · CELANEO TECH</small></span></div>
+  <h1 style="position:relative">Toute votre activité pilotée au jour près, <em>écran par écran</em>.</h1>
+  <p style="position:relative">Maquette de Pulsar, l’outil de pilotage de CELANEO TECH. Version v06 : les 10 lots d’origine plus le lot V2 (activité Solution, congés, Aircall, planning, listes d’appels, leads, intégrations) : <b style="color:#fff">91 écrans et l’extension Chrome</b>, 18 rôles, chaque état métier relié au cahier des charges et à l’analyse d’impact V2.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:relative"><a class="btn pri" href="e-02-ma-journee.html">Ouvrir Ma journée</a><a class="btn ghost" href="design-system.html">Voir le design system</a><a class="btn ghost" href="e-01-connexion.html">Écran de connexion</a></div>
+</div></header>
+<main class="ix" id="ix"></main>
+</div>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.goAs = (role, file, id, etat) => { P.state.role = role; P.state.role2 = ''; if (id && etat) P.state.etats[id] = etat; try { localStorage.setItem('pulsar-maquette-v1', JSON.stringify(P.state)); } catch(e){} P.nav(file, etat ? {role, etat} : {role}); };
+const J = (label, role, steps, why) => `<div class="card" style="padding:18px"><div style="display:flex;gap:10px;align-items:center"><span class="av ${P.ROLES[role].p.c}">${P.ROLES[role].p.i}</span><div style="flex:1;min-width:0"><b style="font-size:14.5px">${label}</b><div class="muted" style="font-size:12.5px">${P.ROLES[role].p.n} · ${P.ROLES[role].nom}</div></div></div><div class="journey">${steps.map((s,i)=>`${i?'<span class="ar">›</span>':''}<a href="#" onclick="event.preventDefault();PULSAR.goAs('${role}','${s[1]}','${s[2]}','${s[3]}')">${s[0]}</a>`).join('')}</div><p class="muted" style="font-size:12.5px">${why}</p></div>`;
+P.renderers.push(function(){
+  const CUR = P.LOTS.filter(l=>l.s).length-1;
+  const byLot = {}; Object.entries(P.SCREENS).forEach(([e,s]) => (byLot[s[1]] = byLot[s[1]] || []).push([e,s]));
+  (document.getElementById('ix')||{}).innerHTML = `
+  <a href="recette.html?role=SA" class="card rec-cta" style="display:flex;gap:16px;align-items:center;padding:18px 20px;margin:22px 0 4px;text-decoration:none;color:inherit;border:1.5px solid #30CB88;background:linear-gradient(120deg,var(--surface) 60%,var(--mint))"><span class="pi t-green c-green" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none">${P.icon('check')}</span><div style="flex:1"><b style="font-size:16px">Recette guidée des ${(P.RECETTE||[]).length} cas d’usage (V2)</b><div class="muted" style="font-size:13px;margin-top:2px">Chaque cas du document « Cas d’usage par rôle » v2.2 déroulé écran par écran (${(P.RECETTE||[]).filter(u=>u.v2).length} nouveaux ou modifiés en V2), avec les changements de rôle automatiques : un seul testeur, aucun compte à ouvrir, résultats exportables.</div></div><span class="btn pri">Ouvrir la recette ${P.icon('arrow-right','s14')}</span></a>
+  <h2>Nouveautés V2 · Solution (forfait) et évolutions</h2><p class="lead">Deux activités cloisonnées, Solution et ESN, avec l’interrupteur du header (violet / bleu). Chaque étape ouvre l’écran dans le bon rôle et le bon état.</p>
+  <a href="ext-chrome.html?role=COS&etat=gmail-connu" class="card" style="display:flex;gap:16px;align-items:center;padding:18px 20px;margin:0 0 14px;text-decoration:none;color:inherit;border:1.5px solid var(--violet-ink);background:linear-gradient(120deg,var(--surface) 60%,var(--violet))" data-spec="ext"><span class="pi t-violet c-violet" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none">${P.icon('globe')}</span><div style="flex:1"><b style="font-size:16px">Extension Chrome Pulsar · Gmail et LinkedIn</b><div class="muted" style="font-size:13px;margin-top:2px">Maquette à part : panneau Pulsar dans Gmail (contact connu ou inconnu, affaire, relance, rattachement, domaine exclu) et sur LinkedIn (mise à jour de la fonction, création, relance), installation et session expirée. Cas d’usage EXT-01 à EXT-13.</div></div><span class="btn pri">Ouvrir la simulation ${P.icon('arrow-right','s14')}</span></a>
+  <div class="grid g2" style="margin-bottom:8px">
+    ${J('Vendre un forfait · Commercial Solution','COS',[['Ma journée','e-02-ma-journee.html','E-02','nominal'],['Pipeline Solution','e-13-pipeline.html','E-13','sol-kanban'],['Douleur à documenter','e-14-fiche-affaire.html','E-14','sol-bloque'],['Chiffrage','e-111-chiffrage.html','E-111','chiffrage'],['Remise','e-111-chiffrage.html','E-111','remise'],['Signature Zoho','e-111-chiffrage.html','E-111','signature'],['Signée','e-14-fiche-affaire.html','E-14','sol-signee']],'Pipeline Solution à 7 étapes, aucun chiffre ESN, aucune marge, remise validée par le DD, signature électronique.')}
+    ${J('Livrer et facturer · Delivery Solution','DLS',[['Passation','e-115-projets.html','E-115','passation'],['Projet','e-116-fiche-projet.html','E-116','synthese'],['Freelances','e-116-fiche-projet.html','E-116','freelances'],['Factures à traiter','e-117-factures-solution.html','E-117','frl'],['À affecter','e-117-factures-solution.html','E-117','affecter'],['Carnet','e-113-carnet-commandes.html','E-113','carnet']],'Code affaire SOL-AAAA-NNNN, factures et règlements remontés de Pennylane, factures des freelances validées puis envoyées.')}
+    ${J('Piloter les deux activités · DD','DD',[['Consolidé','e-50-tableaux-de-bord.html','E-50','v2-conso'],['Validations','e-04-alertes.html','E-04','v2-validations'],['Marge plancher ESN','e-14-fiche-affaire.html','E-14','esn-plancher'],['Catalogue','e-110-catalogue-offres.html','E-110','liste'],['Sociétés cibles','e-10-comptes.html','E-10','v2-cibles'],['Automatisations','e-90-parametres.html','E-90','v2-auto']],'Interrupteur Solution | ESN | Consolidé, objectifs paramétrés (le 7 M€ n’apparaît plus), validations et paramétrage.')}
+    ${J('Profil mixte · Commercial ESN + Solution','CO',[['Pipeline ESN','e-13-pipeline.html','E-13','kanban'],['Client commun','e-11-fiche-compte.html','E-11','v2-onglets'],['Doublon évité','e-10c-creer-compte.html','E-10C','v2-doublon'],['Chat','e-118-chat.html','E-118','canal'],['Séquence','e-121-sequences.html','E-121','sequence']],'Pour tester la bascule, cumulez Commercial ESN et Commercial Solution dans la barre de maquette.')}
+    ${J('Prospecter · SDR','SDR',[['RDV typé','e-15-rdv.html','E-15','v2-type'],['Mode appels','e-119-mode-appels.html','E-119','session'],['Lead du site','e-122-leads.html','E-122','qualifier'],['Enrichir','e-12-fiche-contact.html','E-12','v2-enrichir']],'Type Solution ou ESN à la qualification, RDV écrit dans l’agenda du commercial, Lusha, sortie automatique des campagnes.')}
+    ${J('Congés et paie · ADV','ADV',[['Calendrier','e-124-calendrier-conges.html','E-124','mois'],['À valider','e-124-calendrier-conges.html','E-124','valider'],['À reporter dans PayFit','e-125-report-payfit.html','E-125','areporter'],['Comparatif','e-125-report-payfit.html','E-125','comparatif'],['Titres-restaurant','e-35-titres-restaurant.html','E-35','v2-attribuer'],['Messagerie','e-76-messages-salaries.html','E-76','v2-tous']],'Congés demandés dans Pulsar et reportés à la main dans PayFit, titres depuis PayFit, messagerie ouverte à tous les comptes.')}
+    ${J('Salarié · congés et absences','SAL',[['Demander','e-126-mes-conges.html','E-126','demande'],['Absence','e-126-mes-conges.html','E-126','absence'],['Calendrier','e-124-calendrier-conges.html','E-124','mois'],['CRA (ESN)','e-30-mon-cra.html','E-30','v2-conges'],['Modifier un congé','e-75-messages.html','E-75','v2-annulation']],'Congés validés visibles dans le CRA avec leur valideur ; maladie avec arrêt obligatoire, affichée « Absent ».')}
+    ${J('Freelance · Mathieu LEFÈVRE','FRLS',[['Déposer une facture','e-81-portail-freelance.html','E-81','sol-factures'],['Demander une affectation','e-81-portail-freelance.html','E-81','sol-affectation'],['Messagerie','e-75-messages.html','E-75','v2-fil']],'Freelance mixte : relevé et bon à facturer pour la régie (Banque Arcadia), factures imputées au projet Solution.')}
+  </div>
+
+  <h2>Comment relire la maquette</h2><p class="lead">Trois outils, présents en bas à gauche de chaque écran, qui n’existeront pas dans l’application développée.</p>
+  <div class="grid g3">
+    <div class="card" style="padding:18px"><span class="pi t-yellow c-yellow" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px">${P.icon('users','s16')}</span><b>Changer de type d’utilisateur</b><p class="muted" style="font-size:13px;margin-top:4px">18 rôles (dont Commercial, Delivery et Avant-vente Solution), l’interrupteur Solution | ESN | Consolidé dans le header, et le cumul de deux rôles. Le menu, les actions, les colonnes et les données changent réellement ; une page hors périmètre affiche « accès refusé ».</p></div>
+    <div class="card" style="padding:18px"><span class="pi t-sky c-sky" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px">${P.icon('layers','s16')}</span><b>Changer l’état de la page</b><p class="muted" style="font-size:13px;margin-top:4px">États métier propres à chaque écran, plus chargement, erreur, accès refusé et lecture seule. La date simulée (le 25, fin de mois) révèle les tâches de paie.</p></div>
+    <div class="card" style="padding:18px"><span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px;background:var(--spec-bg);color:var(--spec-ink)">${P.icon('book','s16')}</span><b>Afficher les spécifications</b><p class="muted" style="font-size:13px;margin-top:4px">Pour les développeurs : pastilles magenta sur chaque élément, avec la règle, le calcul, les droits et les références. Éteint, l’écran est celui de l’application finale.</p></div>
+  </div>
+
+  <h2>Les lots</h2><p class="lead">Chaque lot reprend les données du précédent : prospection, contrat, activité, facturation, puis pilotage, conformité et administration.</p>
+  <div class="lots">${P.LOTS.map(l=>`<div class="lot"><span class="n">LOT ${l.n}</span><b>${l.t}</b><span class="muted" style="font-size:12px">${(byLot[l.n]||[]).length} écrans${l.n===0?' + design system':''}</span>${l.s?'<span class="pill t-teal c-teal">Livré</span>':'<span class="pill t-slate c-slate">À venir</span>'}</div>`).join('')}</div>
+
+  <h2>Parcours de bout en bout</h2><p class="lead">De la prospection au paiement, puis au pilotage : chaque étape ouvre l’écran dans le bon rôle et le bon état.</p>
+  <div class="grid g2" style="margin-bottom:8px">
+    ${J('Prospecter et signer · lot 2','CO',[['Pipeline','e-13-pipeline.html','E-13','kanban'],['Affaire','e-14-fiche-affaire.html','E-14','positionnements'],['Double présentation','e-14-fiche-affaire.html','E-14','double'],['Simulateur','e-53-simulateur.html','E-53','salarie'],['Signée','e-14-fiche-affaire.html','E-14','signee']],'Du kanban à la signature : positionnements, règle anti-double présentation, marge simulée.')}
+    ${J('Qualifier un RDV · SDR et partenaire','SDR',[['RDV importés','e-15-rdv.html','E-15','liste'],['Qualification','e-15-rdv.html','E-15','fiche'],['Portail partenaire','e-82-portail-partenaire.html','E-82','verifier'],['Ma variable','e-45-ma-variable.html','E-45','trimestre']],'RDV saisi sous 48 h, qualifié sous 5 jours, prime par affaire à la 1re facture soldée.')}
+    ${J('Trouver le consultant · lot 3','DL',[['Besoins','e-16-besoins.html','E-16','ouverts'],['Matching','e-17-fiche-besoin.html','E-17','matching'],['Candidat','e-19-fiche-candidat.html','E-19','profil'],['Dossier de compétences','e-17-fiche-besoin.html','E-17','dossier']],'Matching classé, CVthèque, consentement RGPD, dossier de compétences.')}
+    ${J('Contractualiser · lot 4','ADV',[['Contrats','e-20-pilotage-contractuel.html','E-20','fins'],['Contrat','e-21-fiche-contrat.html','E-21','conditions'],['Avenant','e-23-avenant.html','E-23','comparaison'],['Vigilance fournisseur','e-24-fournisseurs.html','E-24','fiche']],'Version consolidée à une date, avenants, bons de commande, vigilance des freelances.')}
+    ${J('Clôturer le mois · lot 5','ADV',[['CRA en anomalie','e-31-tableau-cra.html','E-31','anomalies'],['Frais','e-34-validation-frais.html','E-34','a-valider'],['Titres-restaurant','e-35-titres-restaurant.html','E-35','controle'],['Variables de paie','e-36-elements-variables.html','E-36','recap'],['Rectificatifs','e-100-rectificatifs.html','E-100','afaire']],'L’ADV ne traite que les exceptions ; tout le reste est contrôlé automatiquement.')}
+    ${J('Facturer et encaisser · lot 6','ADV',[['Pré-factures','e-40-facturation.html','E-40','prefactures'],['Écart Pennylane','e-40-facturation.html','E-40','ecart'],['Relance','e-41-factures.html','E-41','relance'],['Lot SEPA','e-42-fournisseurs-a-payer.html','E-42','sepa']],'Pulsar n’émet aucune facture : il prépare, rapproche, relance et paie quand le client a payé.')}
+    ${J('Le freelance · lot 5','FRL',[['Relevé','e-81-portail-freelance.html','E-81','releve'],['Bon à facturer','e-81-portail-freelance.html','E-81','bon'],['Facture','e-81-portail-freelance.html','E-81','facture'],['Vigilance expirée','e-81-portail-freelance.html','E-81','vigilance']],'Portail d’un seul niveau : relevé, bon à facturer non fiscal, facture, paiement.')}
+    ${J('Piloter · lots 6 et 7','AD',[['Tableau de bord','e-50-tableaux-de-bord.html','E-50','tableau'],['Argent perdu','e-50-tableaux-de-bord.html','E-50','perdu'],['Trésorerie','e-51-tresorerie.html','E-51','seuil'],['Résultat','e-52-resultat-budget.html','E-52','budget'],['Primes','e-47-primes-a-valider.html','E-47','avalider']],'Argent perdu, trajectoire, trésorerie à 13 semaines, réel contre budget, validation des primes.')}
+    ${J('Variable et organisation · lot 7','DD',[['Plans','e-46-plans-variable.html','E-46','plan'],['Nouvelle version','e-46-plans-variable.html','E-46','version'],['Organigramme daté','e-101-organigramme.html','E-101','date'],['Contestation','e-47-primes-a-valider.html','E-47','repondre']],'Plans datés et versionnés, marge minimum par mission, BU datées, contestations.')}
+    ${J('Conformité et administration · lots 8 et 9','SA',[['Documents périmés','e-56-documents-reglementaires.html','E-56','perime'],['Titres de séjour','e-57-titres-sejour.html','E-57','expire'],['Clôture','e-96-conformite.html','E-96','cloture'],['Connecteurs','e-92-connecteurs.html','E-92','erreur'],['Rôles et droits','e-102-roles-droits.html','E-102','matrice']],'Pièces versionnées, blocages légaux, état de clôture figé, supervision et droits.')}
+  </div>
+  <h2>Parcours du lot 1 · espace salarié</h2><p class="lead">Espace salarié et onboarding.</p>
+  <div class="grid g2" style="margin-bottom:8px">
+    ${J('Arriver chez CELANEO TECH','SAL',[['Bienvenue','e-71-onboarding.html','E-71','e1'],['Identité','e-71-onboarding.html','E-71','e2'],['Pièce expirée','e-71-onboarding.html','E-71','e5-expiree'],['Hors UE','e-71-onboarding.html','E-71','e6-hors-ue'],['IBAN invalide','e-71-onboarding.html','E-71','e8-iban'],['Lecture','e-71-onboarding.html','E-71','e10'],['Signature','e-71-onboarding.html','E-71','e14'],['Terminé','e-71-onboarding.html','E-71','e15']],'Les 15 étapes du dossier d’accueil : lire tout, puis signer en une fois.')}
+    ${J('Remplir et soumettre son CRA','SAL',[['Brouillon','e-30-mon-cra.html','E-30','brouillon'],['Prêt à soumettre','e-30-mon-cra.html','E-30','complet'],['Astreinte dépassée','e-30-mon-cra.html','E-30','hors-auto'],['Surcharge','e-30-mon-cra.html','E-30','alerte-charge'],['Soumis','e-30-mon-cra.html','E-30','soumis']],'Calendrier cliquable, astreintes dans l’enveloppe, suivi de charge, attestation.')}
+    ${J('Débloquer son CRA','SAL',[['Mon espace','e-70-mon-espace.html','E-70','incomplet'],['CRA bloqué','e-30-mon-cra.html','E-30','bloque'],['Déposer la pièce','e-72-mon-dossier.html','E-72','depot'],['En attente ADV','e-72-mon-dossier.html','E-72','attente']],'Pièce expirée → dépôt avec ses dates → validation ADV → soumission.')}
+    ${J('Corriger un mois verrouillé','SAL',[['Octobre verrouillé','e-30-mon-cra.html','E-30','verrouille'],['Demande de correction','e-30-mon-cra.html','E-30','correction']],'Motif obligatoire, nouvelle version après accord de l’ADV.')}
+    ${J('Déclarer ses frais','SAL',[['Note du mois','e-33-mes-frais.html','E-33','brouillon'],['Repas','e-33-mes-frais.html','E-33','ajout'],['Plafond dépassé','e-33-mes-frais.html','E-33','ajout-plafond'],['Kilomètres','e-33-mes-frais.html','E-33','ajout-ik'],['Soumise','e-33-mes-frais.html','E-33','soumise']],'Justificatif, refacturable proposé, titre-restaurant, plafond signalé au valideur.')}
+    ${J('Vie administrative','SAL',[['Nouveau document','e-70-mon-espace.html','E-70','a-lire'],['Lire et accuser','e-74-informations-entreprise.html','E-74','lecture'],['Écrire à l’ADV','e-75-messages.html','E-75','nouveau'],['Mes documents','e-73-mes-documents.html','E-73','signes'],['Anniversaire','e-72-mon-dossier.html','E-72','nominal']],'Règlement intérieur v03, messages au service administratif, documents signés et bulletins.')}
+  </div>
+  <h2>Parcours du lot 0</h2><p class="lead">Chaque étape ouvre l’écran dans le bon rôle et le bon état.</p>
+  <div class="grid g2">
+    ${J('Activer son compte','SAL',[['Invitation','e-01-connexion.html','E-01','act-mdp'],['Mot de passe','e-01-connexion.html','E-01','act-mdp'],['Application TOTP','e-01-connexion.html','E-01','act-totp'],['Codes de secours','e-01-connexion.html','E-01','act-codes'],['Ma journée','e-02-ma-journee.html','E-02','premiere']],'Première connexion : mot de passe, double authentification, codes de secours, puis visite guidée.')}
+    ${J('Démarrer sa journée · ADV','ADV',[['Ma journée','e-02-ma-journee.html','E-02','nominal'],['Mode dégradé PayFit','e-02-ma-journee.html','E-02','degrade'],['Alertes','e-04-alertes.html','E-04','nominal']],'Rectificatifs, CRA en anomalie, documents périmés, puis passage au centre d’alertes.')}
+    ${J('Démarrer sa journée · Commercial','CO',[['Ma journée','e-02-ma-journee.html','E-02','nominal'],['Recherche « mor »','e-03-recherche.html','E-03','resultats'],['Assistant : action préparée','e-05-assistant.html','E-05','action']],'Arbitrage d’un plafond, renouvellement, RDV du jour, puis l’assistant prépare la décision.')}
+    ${J('Piloter · Direction','AD',[['Ma journée','e-02-ma-journee.html','E-02','nominal'],['Alertes escaladées','e-04-alertes.html','E-04','nominal'],['Assistant : argent perdu','e-05-assistant.html','E-05','donnees']],'Compteur « argent perdu », alertes critiques et escaladées, décomposition par l’assistant.')}
+    ${J('Sécurité de connexion','CO',[['Code TOTP','e-01-connexion.html','E-01','totp'],['Code faux','e-01-connexion.html','E-01','totp-erreur'],['Verrouillage','e-01-connexion.html','E-01','verrouille'],['Code de secours','e-01-connexion.html','E-01','secours']],'Règle de verrouillage 15 minutes après 5 codes faux, et récupération sans téléphone.')}
+    ${J('Droits et périmètre','AV',[['Ma journée','e-02-ma-journee.html','E-02','nominal'],['Recherche « mor »','e-03-recherche.html','E-03','resultats'],['Assistant : refus','e-05-assistant.html','E-05','refus']],'L’Avant-vente ne voit aucun montant : vérifiez la recherche et la réponse de l’assistant.')}
+  </div>
+
+  <h2>Inventaire des écrans</h2><p class="lead">${Object.keys(P.SCREENS).length} écrans actifs, dont le lot V2 (E-80 supprimé : pas de portail client).</p>
+  <div class="grid g2">${P.LOTS.map(l=>`<div class="card"><div class="ch"><span class="pi t-green c-green" style="font-family:var(--mono);font-weight:800">${l.n}</span><div class="ch-txt"><h3>${l.t}</h3><div class="cs">${(byLot[l.n]||[]).length} écrans</div></div></div><div class="cb"><ul class="list">${(byLot[l.n]||[]).map(([e,s])=>`<li class="row" style="padding:7px 0"><span class="tag mono">${e}</span><span class="rt"><b style="font-weight:600">${s[2]?`<a href="${s[2]}">${s[0]}</a>`:s[0]}</b></span>${s[2]?'<span class="pill t-green c-green">Disponible</span>':''}</li>`).join('')}</ul></div></div>`).join('')}</div>`;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

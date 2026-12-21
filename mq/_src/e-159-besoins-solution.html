@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-159', titre:'Besoins Solution', url:'/commercial-solution/besoins', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS','AVS'],
+  etats:[['liste','Besoins Solution']],
+  refs:['Demande du 02/12/2026'],
+  notes:['Pendant des Besoins ESN pour le forfait : un besoin Solution = une affaire du Pipeline Solution. Pas de candidats ni de TJM ; douleur et enjeu client obligatoire avant « Proposition », offre du catalogue, montant du forfait et jalons de facturation. Signé ou perdu = archivé.'],
+  annotations:{'bs-filtres':{t:'Filtres',d:'Recherche ; client, étape du pipeline (avec probabilité), offre ; période de réception ; « Voir les archives » (signés devenus contrats Solution et perdus).',refs:[]},'bs-table':{t:'Liste',d:'Besoin (étape, intitulé, référence), client et contact, reçu le et canal, offre, douleur documentée ou à documenter, montant du forfait et pondéré (calque du calcul), équipe (commercial, avant-vente), prochaine action. Tri sur besoin, client, reçu le et montant ; clic = fiche.',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.bsList(); }); })();

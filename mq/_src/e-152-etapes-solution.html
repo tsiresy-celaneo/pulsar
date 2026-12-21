@@ -1,0 +1,18 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-152', titre:'Étapes pipeline Solution', url:'/parametres/etapes-sol', lot:9, lotDev:1,
+  roles:['SA'],
+  etats:[['liste','Liste des étapes'],['couleur','Modifier une étape (couleur)']],
+  refs:['D303','CDC §6.2'],
+  annotations:{'stg-liste':{t:'Étapes du pipeline Solution',d:'Ordre, étiquette colorée, probabilité (pondération), critère de sortie et couleur de chaque étape. Le nom est fixé par le cahier des charges ; l’ordre, la couleur, la probabilité (sauf étapes finales), le critère et le retrait automatique se paramètrent. Réservé au super administrateur.',refs:['D303']},'stg-couleur':{t:'Couleur de l’étape',d:'Palette de 10 couleurs du design system (ardoise, bleu, turquoise, vert, jaune, ambre, orange, corail, rouge, violet) ; aperçu immédiat. La couleur s’applique à toutes les étiquettes de cette étape dans l’application : étiquette au fond teinté précédée d’un point de couleur marquée.',refs:['D303']},'stg-ordre':{t:'Ordre des étapes',d:'Poignée en début de ligne : glisser-déposer la ligne à l’endroit voulu (repère vert). L’ordre s’applique aux colonnes du pipeline, aux frises, aux filtres et aux listes.',refs:['D305','D345']},'stg-retrait':{t:'Retrait du pipeline',d:'Pour chaque étape, retrait automatique facultatif après N jours dans l’étape (par défaut 60 jours pour les étapes signée et perdue). Les éléments retirés ne s’affichent plus dans les colonnes du pipeline mais restent consultables dans les listes et les fiches. Le haut de la colonne l’indique.',refs:['D305']},'stg-apercu':{t:'Aperçu',d:'Les étapes dans l’ordre, avec leur couleur.',refs:['D303']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = P.stgAdmin('sol', etat);
+  if (etat === 'couleur') setTimeout(() => P.stgEdit('sol', P.stgList('sol')[2].k), 0); else K.clear('stged');
+});
+})();

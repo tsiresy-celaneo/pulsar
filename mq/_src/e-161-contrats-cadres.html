@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-161', titre:'Contrats cadres ESN', url:'/commercial-esn/contrats-cadres', lot:4, lotDev:'V2',
+  roles:['SA','AD','DD','BU','CO','DL','ADV'],
+  etats:[['liste','Contrats cadres ESN']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Un contrat cadre est lié à une société et un contact du CRM ; il encadre facultativement un ou plusieurs contrats ESN de la même société.'],
+  annotations:{'cc-filtres':{t:'Filtres',d:'Recherche, société (autocomplétion), statut (Actif, Expiré).',refs:[]},'cc-table':{t:'Liste',d:'Référence et intitulé, société, contact, période, nombre de contrats ESN liés, nombre de documents, statut ; clic = fiche.',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(){ const r = document.getElementById('root'); if (r) r.innerHTML = P.ccList(); }); })();

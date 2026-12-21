@@ -1,0 +1,29 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-82', titre:'Portail partenaire SDR', url:'/portail/partenaire', lot:2, lotDev:2, shell:false,
+  roles:['PSDR','SA','AD','DD'],
+  etats:[['verifier','Contrôle d’antériorité'],['libre','Société libre : déposer le RDV'],['deja','Société déjà cliente'],['suivi','Suivi de mes RDV']],
+  refs:['F-150','RG-CRM-04','RG-VAR-13','RG-CONF-10'],
+  notes:['Portail d’un seul niveau, pour les collaborateurs d’Axe Capital (rôle Partenaire SDR). Aucun accès au CRM interne.','Sélectionnez le rôle « PSDR » dans la barre de maquette.'],
+  annotations:{
+    check:{t:'Contrôle d’antériorité',d:'« Déjà client » si CA sur 24 mois (client direct ou final) ; « en négociation » si affaire ouverte ; « déjà prospecté » si activité sur 6 mois ; sinon « libre ». Aucune donnée interne n’est révélée au-delà de ce statut.',refs:['RG-CRM-04']},
+    depot:{t:'Dépôt du RDV',d:'Saisi dans les 48 h de sa prise ; validé « qualifié » par le DD ou un BU sous 5 jours ouvrés après sa tenue.',refs:['RG-VAR-13','F-150']},
+    suivi:{t:'Suivi',d:'Statut de chaque RDV déposé : à valider, qualifié, affaire créée, signée. Base de la commission d’apport du contrat partenaire.',refs:['F-150','RG-CONF-10']}
+  }
+};
+<!--@BODY-->
+<style>.pt-top{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}.pt-top .brand{color:var(--ink);padding:0}.pt-top .brand small{color:var(--muted)}.pt-body{max-width:980px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}</style>
+<header class="pt-top"><a class="brand" href="#"><img class="brand-logo" src="assets/logo-64.png" alt="Pulsar" width="34" height="34"><span><b>Espace partenaire</b><small>CELANEO TECH × Axe Capital</small></span></a><span style="flex:1"></span><span class="av">PR</span><span style="font-size:13px;font-weight:700" class="hide-mob">Pauline ROCHE</span></header>
+<main class="pt-body" id="root"></main>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const tabs = K.tabs([['verifier','Vérifier une société'],['suivi','Mes RDV',4]], etat==='suivi'?'suivi':'verifier', 'PULSAR.setEtat');
+  const res = {libre:['green','Libre','Aucun CA, aucune affaire ouverte ni activité récente : vous pouvez prospecter cette société.'],deja:['coral','Déjà client','Cette société est déjà cliente de CELANEO TECH. Un RDV déposé ne serait pas éligible.']}[etat];
+  const verif = `${K.card('Contrôle d’antériorité',`<p class="muted" style="font-size:13px;margin-bottom:12px">Avant de prospecter, vérifiez que la société est libre. Seul le statut s’affiche.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="ctl" style="flex:1;min-width:220px" value="${etat==='deja'?'Banque Arcadia':'Mutuelle Francilienne des Artisans'}" aria-label="Raison sociale, SIREN ou domaine"><button class="btn pri" onclick="PULSAR.setEtat('${etat==='deja'?'libre':'deja'}')">Vérifier</button></div>${res?`<div class="banner ${etat==='deja'?'crit':'ok'}" style="margin:14px 0 0">${P.icon(etat==='deja'?'lock':'check')}<div class="bt"><b>${res[1]}</b><span>${res[2]}</span></div></div>`:''}`,{ic:'search',tone:'sky',spec:'check'})}
+    ${etat==='libre'?K.card('Déposer le RDV',K.grid(200,K.field('ac','Société','Mutuelle Francilienne des Artisans',{req:1})+K.field('ct','Contact','Marion DELAUNAY, DSI',{req:1})+K.field('dt','Date du RDV','19/11/2026 · 10 h 00',{req:1})+K.field('pr','Pris le','10/11/2026',{help:'Dépôt à faire dans les 48 h de la prise'}))+K.field('cx','Contexte','Refonte du SI de gestion des adhérents, besoin de 2 développeurs Java.',{area:3}),{ic:'calendar',tone:'violet',spec:'depot',action:K.btn('Déposer le RDV',{cls:'pri sm',on:"PULSAR.setEtat('suivi');PULSAR.toast('RDV déposé : en attente de qualification')"})}):''}`;
+  const suivi = K.table({spec:'suivi',title:'Mes RDV déposés',cols:[{l:'Société',f:r=>`<b>${r[0]}</b>`},{l:'Date',f:r=>r[1]},{l:'Statut',f:r=>`<span class="pill t-${r[3]} c-${r[3]}">${r[2]}</span>`},{l:'Suite',f:r=>r[4]}],rows:[['Mutuelle Francilienne des Artisans','19 nov.','Déposé','amber','Qualification attendue après le RDV'],['Mutuelle des Hauts-de-Seine','3 nov.','Affaire signée','green','Commission d’apport à la 1re facture soldée'],['Groupe Vitalis','14 oct.','Non qualifié','coral','Motif : pas de budget en 2026'],['Clinique du Parc','2 oct.','Qualifié','teal','Affaire en Candidat présenté']]});
+  (document.getElementById('root')||{}).innerHTML = `<div class="eyebrow">Partenaire SDR</div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px">Bonjour Pauline</h1><p class="muted" style="margin-bottom:18px">Vérifiez une société avant de prospecter, déposez vos RDV et suivez leur devenir.</p>${tabs}${etat==='suivi'?suivi:verif}`;
+});
+})();

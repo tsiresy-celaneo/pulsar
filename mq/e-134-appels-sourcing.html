@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Appels sourcing · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-134', titre:'Appels sourcing', url:'/appels/sourcing', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','DL','DLS'],
+  etats:[["journal", "Journal des appels sourcing"], ["a-confirmer", "Créations à confirmer"], ["a-rattacher", "Appels à rattacher (numéro inconnu)"], ["confirmes", "Appels confirmés"], ["rattacher", "Rattacher un appel ou créer la fiche"], ["appel-sourcing", "Appel sourcing (candidat)"]],
+  refs:["Demande du 20/11/2026", "Aircall"],
+  notes:['Chaque appel Aircall crée ou complète le contact (reconnu par son numéro) ou le candidat, avec un compte rendu structuré (besoins, budget, informations clés, actions, prochaine étape, préparation). Contact, société, besoin ESN, affaire Solution et tâches sont créés « à confirmer ». Un appel personnel peut être supprimé. Rendu : assets/v2-aircall.js.'],
+  annotations:{
+    'ac-supprimer':{t:'Supprimer un appel',d:'Depuis le détail : pop-in de confirmation (motif), puis suppression définitive et immédiate : appel, compte rendu et créations proposées effacés. Plus de filtre « Supprimés ». Journal d’audit : date, auteur, motif.',refs:['D278']},
+    'ac-personne':{t:'Un appel est toujours relié à une personne',d:'Un numéro de téléphone est unique dans Pulsar (un seul contact ou candidat par numéro). Un numéro de standard est enregistré sur une personne de la société (ex. Pascal VIDAL pour le standard d’Agrinova) ; il n’y a pas de rattachement « société seule ». Un appel non rattaché reste indéfiniment « À rattacher » (journal et Ma journée) ; son détail (numéro, date, durée, enregistrement, transcription) est consultable, avec « Rattacher » et « Créer un contact / un candidat ».',refs:['D278']},
+'ac-sens':{t:'Sens des appels',d:'Colonne Sens (Entrant / Sortant, calque explicatif) et filtre Tous les sens / Sortants / Entrants avec le nombre d’appels.',refs:['D264']},'ac-recherche':{t:'Recherche par contact et par candidat',d:'Deux listes distinctes avec autocomplétion : Contact (contacts du CRM) et Candidat (CVthèque), avec avatar et nombre d’appels ; choisir un nom filtre le journal.',refs:['D264','D265']},'ac-vue':{t:'Vue Liste / Planning',d:'Liste : tableau des appels. Planning : appels par jour et par heure, entrants et sortants, nom et numéro cliquables, clic = détail de l’appel.',refs:['D265']},'ac-rattacher':{t:'Numéro non rattaché',d:'Un appel dont le numéro n’est connu d’aucun contact ni candidat affiche le numéro et « Rattacher ou créer ». Les appels reconnus affichent le nom (lien vers la fiche contact ou candidat) et l’étiquette Contact ou Candidat. Filtre « À rattacher ».',refs:['D264']},'ac-rattacher-fenetre':{t:'Rattacher ou créer',d:'Trois choix : rattacher à une fiche existante (autocomplétion contacts et candidats), créer un candidat (statut À vérifier) ou créer un contact (à confirmer), prérempli avec le numéro. Tous les appels de ce numéro, passés et futurs, sont rattachés à la fiche.',refs:['D264']},meta:{t:'Données de l’appel',d:'Appelant, date, heures de début et de fin, durée : fournis par Aircall.',refs:['20/11']},cr:{t:'Compte rendu',d:'Synthèse courte puis blocs lisibles d’un coup d’œil.',refs:['20/11']},auto:{t:'Créations automatiques',d:'Toutes « à confirmer » : elles n’entrent dans les listes et plannings qu’après confirmation.',refs:['20/11']},histo:{t:'Historique',d:'Tous les appels avec ce numéro, quel que soit l’appelant.',refs:['20/11']},journal:{t:'Journal',d:'Appels commerciaux et sourcing, qualifiés ou non.',refs:['20/11']}},
+  doc:{but:'Retrouver chaque appel et confirmer ce qu’il a créé.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-47', titre:'Primes à valider', url:'/pilotage/primes', lot:7, lotDev:2,
+  roles:['SA','AD','DD','BU'],
+  etats:[['avalider','Primes acquises à valider'],['contestations','Contestations'],['repondre','Répondre à une contestation'],['validees','Validées (vers la paie)']],
+  refs:['F-104','RG-VAR-04','RG-VAR-09','RG-VAR-12','UC-28','EM-49','EM-50','JOB-12','JOB-13','RG-PAIE-01'],
+  notes:['Le DD et le Responsable de BU voient leur équipe et répondent aux contestations ; seul l’Administrateur valide et tranche.'],
+  annotations:{
+    val:{t:'Validation',d:'Acquise → validée par un Administrateur → export vers PayFit avec les éléments variables (E-36) → versée au constat sur bulletin.',refs:['RG-VAR-04','RG-PAIE-01']},
+    contest:{t:'Contestations',d:'Réponse écrite sous 15 jours (rappel J+10) par le DD ou le BU ; décision finale de l’Administrateur : acceptée (régularisation le mois suivant) ou refusée (motif).',refs:['UC-28','EM-49','EM-50']},
+    avoir:{t:'Avoir après prime',d:'Avoir dans les 3 mois suivant l’encaissement : déduction sur les primes de la période suivante, jamais sur le fixe.',refs:['RG-VAR-09']},
+    depart:{t:'Départ',d:'Seuls les faits générateurs datés au plus tard du dernier jour du contrat comptent ; versement au solde de tout compte.',refs:['RG-VAR-12']}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const admin = P.has('AD');
+  let rows = [['Selim BOUAILA','BU ESN','Commission F-2026-0386 · Banque Arcadia','507 €','Soldée le 29 oct.'],['Selim BOUAILA','BU ESN','Commission F-2026-0392 · Groupe Hélios','228 €','Soldée le 5 nov.'],['Lucas BERTRAND','BU ESN','Prime AF-2026-022 · Mutuelle des Hauts-de-Seine','150 €','1re facture soldée le 4 nov.'],['Guillaume PICARD','BU Data & IA','Commission F-2026-0389 · Énergies du Rhône','−212 €','Régularisation : avoir AV-2026-006 du 3 nov.'],['Axe Capital','Partenaire','Commission d’apport · Mutuelle des Hauts-de-Seine','8 % de la marge','Facture fournisseur attendue (E-42)']];
+  if (P.hasStrict('BU') && !P.has('AD','DD')) rows = rows.filter(r=>r[1]==='BU ESN');
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Pilotage'],['Primes à valider']]) + K.ph({eyebrow:'Pilotage · variable commerciale',title:'Primes à valider',sub:'Les primes acquises attendent la validation d’un Administrateur avant de partir en paie.',actions:admin&&etat==='avalider'?K.btn('Valider la sélection (4)',{cls:'pri',ic:'check',on:"PULSAR.setEtat('validees');PULSAR.toast('4 primes validées : ajoutées au récapitulatif de paie')"}):''});
+  const chips = `<div style="margin-bottom:14px">${K.chips([['avalider','À valider',rows.length],['contestations','Contestations',1],['validees','Validées',6]],etat==='repondre'?'contestations':etat,'PULSAR.setEtat')}</div>`;
+  let body;
+  if (etat==='contestations'||etat==='repondre') body = K.table({spec:'contest',title:'Contestations',cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b>`},{l:'Ligne',f:r=>r[1]},{l:'Reçue',f:r=>r[2]},{l:'Réponse attendue',f:r=>K.due('o',r[3])},{l:'Étape',f:r=>`<span class="pill t-amber c-amber">${r[4]}</span>`},{l:'',f:r=>K.btn('Répondre',{cls:'sm soft',on:"PULSAR.setEtat('repondre')"})}],rows:[['Selim BOUAILA','F-2026-0386 · quote-part','6 nov.','avant le 21 nov.','Réponse DD / BU']]});
+  else if (etat==='validees') body = K.table({spec:'val',title:'Validées · novembre',cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b>`},{l:'Prime',f:r=>r[1]},{l:'Montant',r:1,f:r=>r[2]},{l:'Statut',f:r=>`<span class="pill t-violet c-violet">${r[3]}</span>`}],rows:[['Selim BOUAILA','Commission F-2026-0386','507 €','Validée · paie de novembre'],['Selim BOUAILA','Commission F-2026-0392','228 €','Validée · paie de novembre'],['Lucas BERTRAND','Prime AF-2026-022','150 €','Validée · paie de novembre'],['Guillaume PICARD','Régularisation AV-2026-006','−212 €','Validée · paie de novembre']]});
+  else body = K.table({spec:'val',title:'Primes acquises',cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b><div class="muted" style="font-size:12px">${r[1]}</div>`},{l:'Prime',f:r=>r[2]},{l:'Montant',r:1,f:r=>`<b ${r[3].startsWith('−')?'style="color:var(--coral-ink)" data-spec="avoir"':''}>${r[3]}</b>`},{l:'Fait générateur',f:r=>r[4]},{l:'',f:r=>admin?K.btn('Détail',{cls:'sm ghost',e:'E-45'}):'<span class="muted" style="font-size:12px">Lecture</span>'}],rows,select:admin});
+  (document.getElementById('root')||{}).innerHTML = head + (admin?'':K.banner('info','Lecture seule','Seul un Administrateur valide les primes. Vous répondez aux contestations de votre équipe.',null)) + K.steps(['Acquise','Validée (Administrateur)','Saisie PayFit','Versée'],etat==='validees'?2:1) + chips + body;
+  K.clear('rp');
+  if (etat==='repondre') K.drawer('rp','Contestation · Selim BOUAILA',`<div class="msg ai"><span class="av">BF</span><div class="bubble">La quote-part devrait être de 100 % : je suis seul attributaire depuis l’avenant de juillet.<div style="font-size:11px;opacity:.7;margin-top:4px">6 nov. · pièce : avenant-CM-2026-0042-02.pdf</div></div></div>`+K.dl([['Ligne contestée','F-2026-0386 · 507 € (quote-part 100 %)'],['Constat','La quote-part appliquée est déjà de 100 % : l’écart vient du taux (marge de 24,8 %, palier 20–25 % : 15 %), conforme au plan v2.']])+K.field('rr','Réponse',P.has('AD')?'':'Bonjour Selim, la quote-part est bien à 100 %. Avec une marge de 24,8 %, la mission relève du palier 20–25 % (15 %) du plan v2.',{area:4})+(P.has('AD')?K.field('dc','Décision finale','Refusée',{sel:['Acceptée : régularisation le mois suivant','Refusée'],req:1}):''),K.btn('Annuler',{on:"PULSAR.setEtat('contestations')"})+K.btn(P.has('AD')?'Enregistrer la décision':'Envoyer la réponse',{cls:'pri',on:"PULSAR.setEtat('contestations');PULSAR.toast('Réponse enregistrée : Selim BOUAILA est informé (EM-50)')"}),{spec:'contest',close:"PULSAR.setEtat('contestations')"});
+});
+})();

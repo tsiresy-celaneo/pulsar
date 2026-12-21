@@ -1,0 +1,47 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-14C', parent:'E-13', titre:'Créer une affaire', url:'/crm/affaires/nouvelle', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','AV','DL'],
+  etats:[['saisie','Saisie (depuis le pipeline)'],['besoin','Depuis un besoin client'],['marge','Marge sous le minimum']],
+  refs:['F-122','RG-CRM-03','RG-VAR-03'],
+  annotations:{
+    orig:{t:'Origine figée',d:'L’origine (RDV SDR, partenaire, besoin, société existante…) est figée à la création : elle détermine les commissions SDR et partenaires.',refs:['RG-CRM-03']},
+    val:{t:'Valeur et forecast',d:'Montant HT, marge visée, date de démarrage : alimentent le pipeline pondéré et le forecast.',refs:['F-122']},
+    mm:{t:'Marge minimum',d:'Sous la marge minimum du plan de variable en vigueur, l’affaire n’est pas commissionnée : alerte dès la saisie.',refs:['RG-VAR-03']}
+  },
+  doc:{but:'Ouvrir une opportunité dans le pipeline, avec son origine, sa valeur et sa date de démarrage.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  const bes = etat==='besoin', mg = etat==='marge';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['CRM'],['Pipeline','E-13'],['Créer une affaire']],
+    eyebrow:'CRM', title:'Créer une affaire', sub:'Elle entre dans le pipeline à l’étape « Nouvelle » (10 %).',
+    back:['Pipeline','E-13'],
+    banner: bes ? K.banner('info','Préremplie depuis le besoin BES-0220','Société, intitulé, TJM et démarrage repris du besoin « Architecte cloud AWS ».') : '',
+    sections:[
+      {t:'Affaire',html:
+        F('an','Intitulé',bes?'Architecte cloud AWS':'Renfort développeur Java',{req:1})+
+        G(200,F('aa','Société',bes?'Énergies du Rhône':'Banque Arcadia',{req:1,sel:P.COMPTES.map(c=>c.n)})+F('ac','Contact',bes?'—':'Claire MORVAN',{sel:['—','Claire MORVAN','Pierre VIDAL','Nadia RENAUD']}))+
+        K.lbl('Type')+K.radios('aty',['Régie','Forfait'],0)},
+      {t:'Origine',d:'Figée à la création.',spec:'orig',html:
+        F('ao','Source',bes?'Besoin client':'Société existante',{req:1,sel:['Société existante','Besoin client','RDV SDR','Partenaire SDR','Salon','Recommandation']})+
+        F('ar','Référence d’origine',bes?'BES-0220 · Architecte cloud AWS':'—',{dis:!bes})},
+      {t:'Valeur',d:'Pipeline pondéré et forecast.',spec:'val',html:
+        G(160,F('am','Montant estimé HT',bes?'145 000 €':'118 000 €',{req:1})+F('ag','Marge visée',mg?'11 %':bes?'23 %':'26 %',{err:mg?'Sous la marge minimum du plan (15 %) : affaire non commissionnée.':''})+F('aj','TJM visé HT',bes?'720 €':'650 €'))+
+        G(160,F('ad','Démarrage prévu','05/01/2027')+F('adu','Durée','12 mois')+F('af','Forecast','Possible',{sel:['Possible','Probable','Engagé']}))},
+      {t:'Rattachement',html: G(200,F('acm','Commercial','Selim BOUAILA',{req:1,sel:['Selim BOUAILA','Sophie GIRAUD','Nathalie GARNIER','Guillaume PICARD']})+F('abu','BU','BU ESN',{sel:['BU ESN','BU Data & IA']}))+
+        F('anx','Prochaine action','Qualifier le besoin avec le client · 13/11/2026')}
+    ],
+    aside: (mg?K.card('Marge minimum',`<p style="font-size:12.5px;margin:0">Plan Commercial 2026 (v2) : <b>15 %</b> minimum par mission. En dessous, la variable n’est pas versée sur cette affaire.</p>`,{ic:'alert',tone:'coral',spec:'mm'}):'') +
+      K.next(null,['L’affaire apparaît dans le pipeline, colonne « Nouvelle ».','Une affaire régie avance seule selon ses positionnements.','À la signature, Pulsar propose de créer le contrat de mission.']),
+    submit:['Créer l’affaire',"PULSAR.done('Affaire créée : AF-2026-036','e-14-fiche-affaire.html','E-14')"]
+  });
+});
+
+})();

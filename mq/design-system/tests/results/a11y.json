@@ -1,0 +1,2041 @@
+{
+ "date": "2026-11-22T11:30:26.256Z",
+ "pages": [
+  {
+   "file": "ds-catalogue.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 121,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "#dc > .muted",
+      ".muted > code",
+      "#DS-BUTTON > h2 > code"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 1,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      "input[value=\"3\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-01-connexion.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 3,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      ".sub",
+      "label[for=\"em\"]",
+      "label[for=\"pw\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-02-ma-journee.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 30,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "list",
+     "impact": "serious",
+     "n": 2,
+     "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+     "ex": [
+      "#alerts > .cb > .list",
+      "div[data-spec=\"anniv\"] > .cb > .list"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 4,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      "button[data-tip-t=\"Connecteurs en service\"]",
+      "button[data-src=\"Pulsar, journal des tâches\"]",
+      "button[data-tip-t=\"Utilisateurs actifs\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-03-recherche.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 27,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-04-alertes.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 41,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-05-assistant.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 11,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-10-comptes.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 42,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-100-rectificatifs.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-101-organigramme.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 23,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-102-roles-droits.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-103-echeances-rh.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 23,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-104-forecast.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 31,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "n": 10,
+     "help": "Select element must have an accessible name",
+     "ex": [
+      "tr[data-e=\"E-14\"]:nth-child(28) > td[data-l=\"Catégorie\"] > select[onchange=\"PULSAR.setEtat('categorie')\"]",
+      "tr[data-e=\"E-14\"]:nth-child(29) > td[data-l=\"Catégorie\"] > select[onchange=\"PULSAR.setEtat('categorie')\"]",
+      "tr[data-e=\"E-14\"]:nth-child(30) > td[data-l=\"Catégorie\"] > select[onchange=\"PULSAR.setEtat('categorie')\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-105-plan-recrutement.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-105c-creer-poste.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 20,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-106-alertes-charge.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-10c-creer-compte.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 29,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-11-fiche-compte.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 44,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "list",
+     "impact": "serious",
+     "n": 2,
+     "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+     "ex": [
+      ".card:nth-child(1) > .cb > ul",
+      ".card:nth-child(2) > .cb > ul"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-110-catalogue-offres.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 17,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-111-chiffrage.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 21,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-112-appels-offres.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 36,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-113-carnet-commandes.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 36,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-114-vue-macro.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "list",
+     "impact": "serious",
+     "n": 1,
+     "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+     "ex": [
+      "ul"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-115-projets.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 22,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-116-fiche-projet.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 30,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-117-factures-solution.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 19,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-118-chat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 11,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-119-mode-appels.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 10,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-12-fiche-contact.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 26,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-121-sequences.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-122-leads.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 36,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-123-signaux.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 14,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-124-calendrier-conges.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 22,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-125-report-payfit.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 17,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-126-mes-conges.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-127-planning.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-128-appels.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 52,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-129-listes-appels.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 56,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-12c-creer-contact.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 27,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-13-pipeline.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 26,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "scrollable-region-focusable",
+     "impact": "serious",
+     "n": 1,
+     "help": "Scrollable region must have keyboard access",
+     "ex": [
+      "div[data-spec=\"board\"] > div"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "n": 1,
+     "help": "Select element must have an accessible name",
+     "ex": [
+      "select"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-130-contacts.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-131-suivi-appels.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 10,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-132-deck.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-133-references.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 10,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-134-appels-sourcing.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 32,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-14-fiche-affaire.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 48,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 1,
+     "help": "Links must be distinguishable without relying on color",
+     "ex": [
+      "a[href$=\"e-11-fiche-compte.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-14c-creer-affaire.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 27,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-15-rdv.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 57,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-16-besoins.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 38,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-16c-creer-besoin.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "n": 1,
+     "help": "Form elements must have labels",
+     "ex": [
+      "#bdl"
+     ]
+    },
+    {
+     "id": "list",
+     "impact": "serious",
+     "n": 1,
+     "help": "<ul> and <ol> must only directly contain <li>, <script> or <template> elements",
+     "ex": [
+      "ul"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-17-fiche-besoin.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 18,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "link-in-text-block",
+     "impact": "serious",
+     "n": 2,
+     "help": "Links must be distinguishable without relying on color",
+     "ex": [
+      "a[href$=\"e-11-fiche-compte.html\"]",
+      "a[href$=\"e-14-fiche-affaire.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-18-candidats.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "n": 1,
+     "help": "Form elements must have labels",
+     "ex": [
+      "#cf-v"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-18c-creer-candidat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-19-fiche-candidat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-20-pilotage-contractuel.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 40,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-21-fiche-contrat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 51,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-22-formulaire-contrat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-23-avenant.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 20,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-24-fournisseurs.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 31,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-25-planning.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 31,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-26-ressources.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 22,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "n": 2,
+     "help": "Form elements must have labels",
+     "ex": [
+      "tr:nth-child(35) > td[data-l=\"Catégorie\"] > span[data-spec=\"cat\"] > .ux-unlocked",
+      "tr:nth-child(36) > td[data-l=\"Catégorie\"] > span[data-spec=\"cat\"] > .ux-unlocked"
+     ]
+    },
+    {
+     "id": "select-name",
+     "impact": "critical",
+     "n": 8,
+     "help": "Select element must have an accessible name",
+     "ex": [
+      "tr:nth-child(28) > td[data-l=\"Catégorie\"] > span[data-spec=\"cat\"] > select[onclick=\"event.stopPropagation()\"][onchange=\"PULSAR.setEtat('categorie')\"]",
+      "tr:nth-child(29) > td[data-l=\"Catégorie\"] > span[data-spec=\"cat\"] > select[onclick=\"event.stopPropagation()\"][onchange=\"PULSAR.setEtat('categorie')\"]",
+      "tr:nth-child(30) > td[data-l=\"Catégorie\"] > span[data-spec=\"cat\"] > select[onclick=\"event.stopPropagation()\"][onchange=\"PULSAR.setEtat('categorie')\"]"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 16,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      "tr:nth-child(28) > td[data-l=\"Mission\"] > .v-mono[data-tip=\"LMLéa MOREAU\"][href$=\"e-21-fiche-contrat.html\"]",
+      "tr:nth-child(28) > td[data-l=\"Mission\"] > .muted > a[data-tip=\"LMLéa MOREAU\"][href$=\"e-11-fiche-compte.html\"][data-e=\"E-11\"]",
+      "tr:nth-child(29) > td[data-l=\"Mission\"] > .v-mono[data-tip=\"HPHugo PERRIN\"][href$=\"e-21-fiche-contrat.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-27-fiche-ressource.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 33,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-30-mon-cra.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 8,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-31-tableau-cra.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 27,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 10,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      "tr[aria-label=\"Ouvrir · Paul GIRARD\"][data-tip-t=\"Ouvrir · Paul GIRARD\"][data-tip=\"PGPaul GIRARD\"]:nth-child(28) > td[data-l=\"Salarié\"] > b > .v-person[href$=\"e-27-fiche-ressource.html\"][data-tip=\"PGPaul GIRARD\"]",
+      "tr[aria-label=\"Ouvrir · Paul GIRARD\"][data-tip-t=\"Ouvrir · Paul GIRARD\"][data-tip=\"PGPaul GIRARD\"]:nth-child(28) > td[data-l=\"Salarié\"] > .muted > .v-client[href$=\"e-11-fiche-compte.html\"][data-tip=\"PGPaul GIRARD\"]",
+      ".ux-go[data-tip=\"ADAlexandre DUPUIS\"]:nth-child(30) > td[data-l=\"Salarié\"] > b > .v-person[data-tip=\"ADAlexandre DUPUIS\"][href$=\"e-27-fiche-ressource.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-32-astreintes.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 20,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      ".v-person[data-tip=\"AST-2026-014\"][href$=\"e-27-fiche-ressource.html\"]",
+      ".v-client[data-tip=\"AST-2026-014\"][href$=\"e-11-fiche-compte.html\"]",
+      ".v-person[data-tip=\"AST-2026-016\"][href$=\"e-27-fiche-ressource.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-33-mes-frais.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 26,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-34-validation-frais.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 15,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-35-titres-restaurant.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-36-elements-variables.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 21,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-36c-creer-regle.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 21,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-40-facturation.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 32,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "target-size",
+     "impact": "serious",
+     "n": 14,
+     "help": "All touch targets must be 24px large, or leave sufficient space",
+     "ex": [
+      ".v-id[data-tip=\"CM-2026-0042\"][href$=\"e-21-fiche-contrat.html\"]",
+      "a[data-tip=\"CM-2026-0042\"][href$=\"e-27-fiche-ressource.html\"][data-e=\"E-27\"]",
+      ".v-id[data-tip=\"CM-2026-0038\"][href$=\"e-21-fiche-contrat.html\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-41-factures.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 31,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-42-fournisseurs-a-payer.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 40,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-45-ma-variable.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 32,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-46-plans-variable.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-46c-creer-plan.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 26,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "n": 8,
+     "help": "Form elements must have labels",
+     "ex": [
+      "td:nth-child(1) > .ctl[value=\"0 %\"]",
+      ".r > .ctl[value=\"0 %\"]",
+      "td:nth-child(1) > .ctl[value=\"15 %\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-47-primes-a-valider.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-50-tableaux-de-bord.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 29,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-51-tresorerie.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 38,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-52-resultat-budget.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-53-simulateur.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 17,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-55-materiel.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-56-documents-reglementaires.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-57-titres-sejour.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 29,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-58-effectif.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 20,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-59-elections.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 7,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-60-espace-cse.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-61-journal-emails.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 15,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-70-mon-espace.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 20,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-71-onboarding.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "small",
+      ".ph3:nth-child(1)",
+      ".todo:nth-child(3) > a[href=\"#\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-72-mon-dossier.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 28,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-73-mes-documents.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 15,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-74-informations-entreprise.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 25,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-75-messages.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 13,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-76-messages-salaries.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 17,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-81-portail-freelance.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 17,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "small",
+      "#root > p",
+      "li:nth-child(3)"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-82-portail-partenaire.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 4,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "small",
+      "#root > p",
+      "button[onclick=\"PULSAR.setEtat('suivi')\"]"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-83-lien-candidat.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 10,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "small",
+      "#root > p",
+      ".lbl"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-90-parametres.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 14,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-91-utilisateurs.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-91c-creer-utilisateur.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 23,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-92-connecteurs.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 55,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-93-taches.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 24,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-94-modeles.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 23,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-95-journal-audit.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 23,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-96-conformite.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 15,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-97-export-controle.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 12,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-98-incidents.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "e-99-registres.html",
+   "role": "SA",
+   "v": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "n": 16,
+     "help": "Elements must meet minimum color contrast ratio thresholds",
+     "ex": [
+      "a[title=\"Centre d’alertes\"] > .cnt",
+      ".side-foot",
+      ".search-trigger > span"
+     ]
+    }
+   ]
+  }
+ ]
+}

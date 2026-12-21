@@ -1,0 +1,71 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-72', titre:'Mon dossier', url:'/moi/dossier', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['nominal','Dossier complet (1 pièce à renouveler)'],['edition','Modification des coordonnées'],['attente','Modification en attente de validation'],['depot','Dépôt d’une nouvelle pièce'],['depot-erreur','Dépôt refusé : dates incohérentes'],['expiree','Pièce expirée (CRA bloqué)'],['refusee','Pièce refusée par l’ADV'],['historique','Historique d’une pièce']],
+  refs:['F-141','F-187','UC-04','RG-ANN-01','RG-DOC-02','RG-DOC-03','RG-DOC-04','RG-DOC-07','RG-DOC-08','EM-10','EM-23'],
+  notes:['Chaque modification reste « en attente » jusqu’à validation du service administratif, avant report à la main dans PayFit.','Changement de RIB : validation ADV sans contre-appel téléphonique (décision du projet).'],
+  annotations:{
+    status:{t:'État du dossier',d:'Complet = toutes les pièces obligatoires validées et non expirées + documents obligatoires lus et signés.',refs:['RG-DOC-04']},
+    bloc:{t:'Bloc modifiable',d:'Bouton « Modifier » par bloc. La nouvelle valeur reste « en attente » jusqu’à validation ADV ; une alerte part dans le tableau de bord du service administratif.',refs:['UC-04','F-141']},
+    anniv:{t:'Afficher mon anniversaire',d:'Cochée par défaut. Décochée, l’anniversaire disparaît aussitôt de la carte « Anniversaires » de Ma journée. Seuls le jour et le mois sont jamais affichés.',refs:['RG-ANN-01','F-187','CA-326']},
+    nir:{t:'Données masquées',d:'Numéro de sécurité sociale, IBAN et téléphone partiellement masqués à l’écran.',refs:['RG-SEC-02']},
+    pieces:{t:'Pièces : version en vigueur',d:'Chaque ligne montre la version en vigueur (vNN, date d’établissement, date d’expiration, statut, voyant) et « Historique (n) ».',refs:['RG-DOC-08','RG-DOC-07']},
+    due:{t:'Fenêtre de renouvellement',d:'Email récapitulatif quotidien quand une pièce entre dans sa fenêtre d’alerte (60 jours), rappels 60, 30 et 7 jours avant ; arrêt dès validation de la nouvelle pièce.',refs:['RG-DOC-03','EM-10']},
+    upload:{t:'Dépôt d’une nouvelle version',d:'Fichier + date d’établissement (≤ aujourd’hui) + date d’expiration (> établissement, refus si passée). Nommage AAAAMMJJ_TYPE_NOM-Prenom_vNN. Jamais d’écrasement : nouvelle version.',refs:['RG-DOC-02','RG-DOC-01','RG-DOC-07']},
+    hist:{t:'Historique des versions',d:'Toutes les versions, de la plus récente à la plus ancienne : dates, déposée le, par, statut, motif de refus, téléchargement. Aucune version supprimée.',refs:['RG-DOC-08','RG-DOC-07']},
+    refus:{t:'Pièce refusée',d:'Motif envoyé par email (EM-23) avec un bouton « Déposer ». La version refusée reste dans l’historique.',refs:['EM-23','RG-DOC-07']}
+  },
+  doc:{but:'Vos informations personnelles et vos pièces. Tenez-les à jour : un dossier complet est nécessaire pour soumettre votre CRA.',sections:[['Modifier une information','Cliquez sur « Modifier » dans le bloc concerné. La modification est vérifiée par le service administratif avant d’être reportée dans la paie.'],['Renouveler une pièce','Déposez le nouveau document avec ses dates. L’ancienne version reste dans l’historique.']]}
+};
+<!--@BODY-->
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Mon dossier</span></nav>
+<div id="dos-root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, M = P.MOI;
+let anniv = true;
+P.renderers.push(function(etat){
+  const me = P.moiPersona(), Dd = M.dossier;
+  const exp = etat==='expiree', ref = etat==='refusee';
+  const pieces = Dd.pieces.map((p,i) => i===0 && exp ? Object.assign({},p,{exp:'30 octobre 2026',jours:-11,st:'Expirée'}) : i===0 && ref ? Object.assign({},p,{v:'v02',st:'Refusée',etab:'2 novembre 2026',exp:'1er novembre 2036',hist:2}) : p);
+  const dueChip = p => p.jours===undefined ? '<span class="due n">'+P.icon('calendar','s14')+'Sans expiration</span>' : p.jours<0 ? `<span class="due r">${P.icon('alert','s14')}Expirée le ${p.exp}</span>` : `<span class="due ${p.jours<=3?'o':p.jours<=7?'y':'g'}">${P.icon('calendar','s14')}Expire le ${p.exp} · dans ${p.jours} j</span>`;
+  const blk = (k,title,ic,rows,extra='') => {
+    const edit = etat==='edition' && k==='coordonnees', wait = etat==='attente' && k==='banque';
+    return `<div class="card" ${k==='coordonnees'||k==='banque'?'data-spec="bloc"':''}><div class="ch"><span class="pi t-sky c-sky">${P.icon(ic)}</span><div class="ch-txt"><h3>${title}</h3>${wait?`<div class="cs">${P.badge('Pièce','Reçue')} En attente de validation par le service administratif</div>`:''}</div>${edit?'':`<button class="btn sm ghost" onclick="PULSAR.setEtat('${k==='coordonnees'?'edition':'nominal'}')">Modifier</button>`}</div>
+      <div class="cb">${edit ? rows.map(([l,v],i)=>`<div class="field"><label for="ed${i}">${l}</label><input id="ed${i}" class="ctl" value="${i===0?'42 avenue Parmentier, 75011 Paris':v}"></div>`).join('')+`<div class="banner info" style="margin:0 0 12px">${P.icon('info')}<div class="bt"><b>Un justificatif de domicile n’est pas demandé</b><span>Votre nouvelle adresse sera vérifiée par le service administratif puis reportée dans la paie.</span></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="PULSAR.setEtat('nominal')">Annuler</button><button class="btn pri" onclick="PULSAR.setEtat('nominal');PULSAR.toast('Modification envoyée au service administratif')">Enregistrer la modification</button></div>`
+        : `<dl class="gloss" style="grid-template-columns:170px 1fr;gap:8px 12px">${rows.map(([l,v])=>`<dt style="color:var(--muted);font-weight:700">${l}</dt><dd ${/sécurité|IBAN|Téléphone/.test(l)?'data-spec="nir"':''}>${wait&&l==='IBAN'?`<s class="muted">${v}</s><br><b>FR76 1027 •••• •••• •••• •••• 118</b> <span class="pill t-amber c-amber nd">En attente</span>`:v}</dd>`).join('')}</dl>${extra}`}</div></div>`;
+  };
+  const annivBox = `<label class="check" data-spec="anniv" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><input type="checkbox" ${anniv?'checked':''} onchange="PULSAR._anniv(this.checked)"> <span><b>Afficher mon anniversaire</b><br><span class="muted" style="font-size:12.5px">Seuls le jour et le mois (14 mars) apparaissent à vos collègues, jamais votre âge.</span></span></label>`;
+  const piecesTbl = `<div class="card" data-spec="pieces"><div class="ch"><span class="pi t-violet c-violet">${P.icon('file')}</span><div class="ch-txt"><h3>Mes pièces</h3><div class="cs">Version en vigueur de chaque pièce · ${pieces.filter(p=>p.oblig).length} obligatoires</div></div><button class="btn sm soft" onclick="PULSAR.setEtat('depot')">${P.icon('plus','s14')}Déposer une pièce</button></div>
+    <div class="cb"><div class="tw"><table class="tbl"><thead><tr><th>Pièce</th><th>Version</th><th>Établie le</th><th>Échéance</th><th>Statut</th><th></th></tr></thead><tbody>${pieces.map((p,i)=>`<tr ${i===0?'data-spec="due"':''}><td><b>${p.t}</b>${p.oblig?'':' <span class="muted" style="font-size:12px">(facultative)</span>'}</td><td class="mono">${p.v}</td><td>${p.etab}</td><td>${dueChip(p)}</td><td>${P.badge('Pièce',p.st)}</td><td style="white-space:nowrap"><button class="btn sm link" onclick="PULSAR.setEtat('historique')">Historique (${p.hist})</button>${i===0?`<button class="btn sm ${exp||ref?'pri':'ghost'}" onclick="PULSAR.setEtat('depot')">Renouveler</button>`:''}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+  const banner = exp ? `<div class="banner crit" data-spec="status">${P.icon('lock')}<div class="bt"><b>Votre carte d’identité a expiré le 30 octobre : votre CRA est bloqué</b><span>Déposez la nouvelle pièce avec ses dates. Le blocage se lève dès que le service administratif la valide.</span></div><div class="ba"><button class="btn sm dark" onclick="PULSAR.setEtat('depot')">Déposer ma nouvelle pièce</button></div></div>`
+    : ref ? `<div class="banner crit" data-spec="refus">${P.icon('alert')}<div class="bt"><b>Pièce refusée : carte nationale d’identité (v02)</b><span>Motif de ${M.adv} : « Le verso de la carte est manquant, merci de déposer le recto et le verso dans un seul fichier. »</span></div><div class="ba"><button class="btn sm dark" onclick="PULSAR.setEtat('depot')">Déposer à nouveau</button></div></div>`
+    : `<div class="banner ${etat==='attente'?'info':'ok'}" data-spec="status">${P.icon(etat==='attente'?'clock':'shield')}<div class="bt"><b>${etat==='attente'?'1 modification en attente de validation':'Votre dossier est complet'}</b><span>${etat==='attente'?'Votre nouveau RIB a été déposé le 10 novembre. Il sera pris en compte après validation, pour la prochaine paie.':'Votre carte d’identité expire dans 20 jours : pensez à la renouveler pour ne pas bloquer votre CRA.'}</span></div></div>`;
+  (document.getElementById('dos-root')||{}).innerHTML = `<div class="ph"><div class="ph-txt"><div class="eyebrow">Mon espace</div><h1>Mon dossier</h1><p class="sub">Vos informations personnelles et vos pièces justificatives, telles que connues par le service administratif.</p></div></div>${banner}
+  <div class="grid g2">${blk('identite','Identité','user',Dd.identite,annivBox)}${blk('coordonnees','Coordonnées','home',Dd.coordonnees)}${blk('famille','Situation familiale et mutuelle','users',Dd.famille)}${blk('banque','Coordonnées bancaires','euro',Dd.banque)}<div class="span-all">${piecesTbl}</div></div>`;
+  /* Fenêtres */
+  ['dep','hist'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  if (etat==='depot' || etat==='depot-erreur') {
+    const d = document.createElement('aside'); d.className='drawer'; d.id='dep'; d.setAttribute('data-spec','upload');
+    const err = etat==='depot-erreur';
+    d.innerHTML = `<div class="drawer-h"><h3>Renouveler ma carte d’identité</h3><button class="btn icon ghost" aria-label="Fermer" onclick="PULSAR.setEtat('nominal')">${P.icon('x')}</button></div><div class="drawer-b">
+      <ol class="steps" style="margin-bottom:16px"><li class="done"><span class="n">✓</span>Fichier</li><span class="arrow">›</span><li class="cur"><span class="n">2</span>Dates</li><span class="arrow">›</span><li><span class="n">3</span>Validation ADV</li></ol>
+      <div class="field"><label>Type de pièce</label><select class="ctl"><option>Carte nationale d’identité</option><option>Passeport</option></select></div>
+      <div class="drop has" style="border:1.5px solid var(--green);background:var(--mint);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:14px">${P.icon('check','s22')}<div style="flex:1"><b style="font-size:13.5px">cni-2026-recto-verso.pdf</b><div class="muted" style="font-size:12px">1,2 Mo · sera nommé 20261105_CNI_MOREAU-Lea_v02.pdf</div></div><button class="btn sm ghost">Remplacer</button></div>
+      <div class="field"><label for="de">Date d’établissement <span class="req">*</span></label><input id="de" class="ctl ${err?'err':''}" value="${err?'05/12/2026':'05/11/2026'}">${err?`<span class="err-msg">${P.icon('alert','s14')}La date d’établissement ne peut pas être dans le futur.</span>`:'<span class="help">Date inscrite sur le document</span>'}</div>
+      <div class="field"><label for="dx">Date d’expiration <span class="req">*</span></label><input id="dx" class="ctl" value="04/11/2041"><span class="help">Laissez vide si le document n’expire pas</span></div>
+      <div class="banner info" style="margin:0">${P.icon('info')}<div class="bt"><b>Ce qui se passe ensuite</b><span>Le service administratif vérifie la pièce. Validée, elle devient la version en vigueur ; l’ancienne reste dans l’historique. Les rappels par email s’arrêtent.</span></div></div></div>
+      <div style="padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="PULSAR.setEtat('nominal')">Annuler</button><button class="btn pri" ${err?'disabled':''} onclick="PULSAR.setEtat('attente');PULSAR.toast('Pièce envoyée au service administratif')">Envoyer ma pièce</button></div>`;
+    document.body.appendChild(d);
+  }
+  if (etat==='historique') {
+    const s = document.createElement('div'); s.className='scrim'; s.id='hist';
+    s.innerHTML = `<div class="modal" role="dialog" aria-label="Historique" data-spec="hist"><div class="drawer-h"><h3>Historique · RIB</h3><button class="btn icon ghost" aria-label="Fermer" onclick="PULSAR.setEtat('nominal')">${P.icon('x')}</button></div><div style="padding:16px;overflow:auto"><div class="tw"><table class="tbl"><thead><tr><th>Version</th><th>Établie le</th><th>Déposée le</th><th>Par</th><th>Statut</th><th></th></tr></thead><tbody>
+      <tr><td class="mono">v02</td><td>12 sept. 2026</td><td>12 sept. 2026</td><td>Léa MOREAU</td><td>${P.badge('Pièce','Validée')} <span class="tag">En vigueur</span></td><td><button class="btn sm link" onclick="PULSAR.toast('Téléchargement de 20260912_RIB_MOREAU-Lea_v02.pdf')">${P.icon('download','s14')}</button></td></tr>
+      <tr><td class="mono">v01</td><td>8 déc. 2025</td><td>3 janv. 2026</td><td>Léa MOREAU</td><td><span class="pill t-slate c-slate">Remplacée</span></td><td><button class="btn sm link" onclick="PULSAR.toast('Téléchargement de 20251208_RIB_MOREAU-Lea_v01.pdf')">${P.icon('download','s14')}</button></td></tr></tbody></table></div><p class="help" style="margin-top:10px">Aucune version n’est jamais supprimée ni modifiée.</p></div></div>`;
+    document.body.appendChild(s); s.onclick = e => { if (e.target===s) P.setEtat('nominal'); };
+  }
+});
+P._anniv = v => { anniv = v; P.toast(v ? 'Votre anniversaire est de nouveau visible' : 'Votre anniversaire n’apparaît plus sur les tableaux de bord', () => { anniv = !v; P.apply(); }); };
+})();

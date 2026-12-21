@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nouvelle prestation d’hébergement · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-146C', parent:'E-146', titre:'Nouvelle prestation d’hébergement', url:'/hebergement/nouveau', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS','AVS','DLS','ADV'],
+  etats:[['saisie','Nouvelle prestation'],['edition','Modifier une prestation']],
+  refs:['D282'],
+  annotations:{
+    'heb-societe':{t:'Société du CRM',d:'Obligatoirement une société du CRM (autocomplétion) : pas de saisie libre.',refs:['D282']},
+    'heb-codegen':{t:'Code affaire généré',d:'HEB-{code client}-{numéro}. Code client : 5 lettres proposées à partir du nom de la société (mots génériques ignorés : Groupe, Banque, Mutuelle…), modifiables. Numéro : compteur unique de toutes les prestations d’hébergement, sur 5 chiffres (00001, 00002…), attribué à la création et jamais réutilisé. Aperçu en direct.',refs:['D282']},
+    'heb-facturation':{t:'Facturation',d:'Périodicité (mensuelle, tous les 2 mois, trimestrielle, semestrielle, annuelle, ou tous les X mois), date de début, montant HT par période (premier tarif de l’historique).',refs:['D282']}
+  },
+  doc:{but:'Créer une prestation récurrente et son code affaire pour Pennylane.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+P.renderers.push(function(etat){
+  const ed = etat === 'edition', h = ed ? P.hebCur() : null; P.state.hebEditN = ed ? h.n : 0;
+  const socs = [...new Set((P.COMPTES || []).map(c => c.n).concat(P.SOC_CRM || []).concat((P.CONTACTS_CRM || []).map(c => c[2])))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const n = ed ? h.n : Math.max(...P.HEB().map(x => x.n)) + 1, soc0 = ed ? h.soc : '', cli0 = ed ? h.cli : '';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Hébergement et infogérance','e-146-hebergements.html'],[ed ? 'Modifier' : 'Nouvelle prestation']],
+    eyebrow:'Hébergement et infogérance', title: ed ? 'Modifier la prestation' : 'Nouvelle prestation', sub:'Hébergement, infogérance ou noms de domaine vendus à un client du CRM, facturés périodiquement via Pennylane.',
+    back:['Hébergements', 'e-146-hebergements.html'],
+    sections:[
+      {t:'Client et code affaire', spec:'heb-societe', html: `<div class="field"><label for="hb-soc">Société <span class="req">*</span></label><input class="ctl" id="hb-soc" list="hb-socl" value="${soc0}" placeholder="Société du CRM" oninput="PULSAR.hebFormSoc(this.value)"><datalist id="hb-socl">${socs.map(x => `<option value="${x}">`).join('')}</datalist><span class="help">Obligatoirement une société du CRM.</span></div>` + G(160, `<div class="field"><label for="hb-cli">Code client (5 lettres) <span class="req">*</span></label><input class="ctl mono" id="hb-cli" maxlength="5" value="${cli0}" oninput="this.dataset.touched=1;PULSAR.hebFormCode()"></div>`) + `<div class="heb-codeb sm" data-spec="heb-codegen"><span class="heb-ci">${P.icon('receipt','s16')}</span><div><small>Code affaire généré · à rappeler dans les factures Pennylane</small><b class="heb-code big" id="hb-code">${P.hebCode((cli0 + 'XXXXX').slice(0, 5), n)}</b></div></div>`},
+      {t:'Prestation', html: F('hb-t','Intitulé', ed ? h.t : '', {req:1, help:'Ex. « Portail patients · hébergement et infogérance »'}) + F('hb-ty','Type', ed ? h.ty : 'Hébergement', {sel:P.HEB_TYPES})},
+      {t:'Facturation', spec:'heb-facturation', html: G(200, `<div class="field"><label for="hb-per">Périodicité <span class="req">*</span></label><select id="hb-per" class="ctl" data-cbx="0" onchange="document.getElementById('hb-xw').hidden=this.value!=='x'">${P.HEB_PER.map(([v, l]) => `<option value="${v}" ${ed ? (String(h.m) === v || (v === 'x' && ![1,2,3,6,12].includes(h.m)) ? 'selected' : '') : v === '1' ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div class="field" id="hb-xw" ${ed && ![1,2,3,6,12].includes(h.m) ? '' : 'hidden'}><label for="hb-x">Nombre de mois</label><input class="ctl" id="hb-x" type="number" min="1" max="36" value="${ed ? h.m : 4}"></div>`) + G(200, `<div class="field"><label for="hb-deb">Date de début <span class="req">*</span></label><input class="ctl" id="hb-deb" type="date" value="${ed ? h.deb : '2026-12-01'}" ${ed ? 'disabled' : ''}></div>` + F('hb-mt', 'Montant HT par période (€)', ed ? String(P.hebTarif(h)) : '', {req:1, num:1, dis:ed, help: ed ? 'Pour changer le tarif, ajoutez une revalorisation depuis la fiche.' : 'Premier tarif de l’historique.'}))}
+    ],
+    submit:[ed ? 'Enregistrer' : 'Créer la prestation', 'PULSAR.hebSave()']
+  });
+  if (!ed) setTimeout(() => P.hebFormCode(), 0);
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

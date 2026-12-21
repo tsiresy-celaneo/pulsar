@@ -1,0 +1,16 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-131', titre:'Suivi appels', url:'/prospection/suivi', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','SDR','CO','COS','BU'],
+  etats:[["choix", "Choisir une liste d’appels"], ["liste", "Prospects et actions à suivre"], ["tache", "Créer une tâche"], ["rappel", "Planifier un rappel"]],
+  refs:["Demande du 21/11/2026"],
+  notes:['Suivi des actions identifiées après les appels (Aircall) : création de tâches et planification de rappels, ajoutés au planning. Rendu : assets/v2-aircall.js.'],
+  annotations:{
+    'urgent-etiquette':{t:'Étiquette Urgent',d:'Sur chaque prospect de la liste des appels à traiter : bouton « Marquer urgent » / « Urgent » (activer ou désactiver) ; au survol, qui l’a posée et quand. Les urgents remontent en tête de liste et le filtre « Urgents seulement » s’applique.',refs:['D281']},
+    'urgent-issue':{t:'Urgent dans l’issue d’appel',d:'Popin « Confirmer l’issue de l’appel », issue « Joint · intéressé » : interrupteur « Urgent ». Il pose l’étiquette sur le prospect et sur l’affaire créée dans le pipeline (Solution ou ESN).',refs:['D281']},
+    'ml-onglet':{t:'Onglet Emails',d:'Emails échangés avec l’adresse du contact, captés toutes les heures dans les boîtes Gmail connectées (JOB-16), du plus récent au plus ancien, avec destinataires, boîte qui l’a capté, contenu complet et pièces jointes. Même onglet sur la fiche prospect.',refs:['F-189','D237']},},
+  doc:{but:'Transformer les actions issues des appels en tâches et rappels planifiés.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->

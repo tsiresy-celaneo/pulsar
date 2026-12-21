@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catalogue du Design System · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="../../assets/logo-64.png">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/components.css">
+<script>
+window.PAGE = {
+  id:'DSCAT', titre:'Catalogue du Design System', url:'ds-catalogue.html', lot:0, lotDev:'—', shell:false, generic:false,
+  etats:[['catalogue','Catalogue']],
+  notes:['Rendus réels de chaque composant, variante et état du Design System Pulsar v2.0 ; sert de référence visuelle aux tests de non-régression.']
+};
+</script>
+</head>
+<body>
+<div id="page">
+<style>
+.dc{max-width:1180px;margin:0 auto;padding:24px 16px 120px}
+.dc h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.dc-nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 24px}
+.dc-nav a{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.dc-sec{margin-bottom:22px;scroll-margin-top:16px}
+.dc-sec>h2{display:flex;align-items:baseline;gap:10px;font-size:18px;font-weight:800;margin:0 0 8px}
+.dc-sec>h2 code{font-size:12px;color:var(--muted)}
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dc-ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.dc-ex>small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.dc-ex.bad{border:1.5px dashed var(--coral-ink);background:var(--coral)}
+.dc-ex.bad>small{color:var(--coral-ink)}
+.dc-ex.wide{grid-column:1/-1}
+.dc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<div class="dc" id="dc"></div>
+</div>
+<script src="../../assets/roles.js"></script>
+<script src="../../assets/data.js"></script>
+<script src="../../assets/data-moi.js"></script>
+<script src="../../assets/data-bo.js"></script>
+<script src="../../assets/specs.js"></script>
+<script src="../../assets/specs-full.js"></script>
+<script src="../../assets/maquette-bar.js"></script>
+<script src="../../assets/shell.js"></script>
+<script src="../../assets/kit.js"></script>
+<script src="../../assets/ux.js"></script>
+<script src="../../assets/dash.js"></script>
+<script src="../../assets/recette-data.js"></script>
+<script src="../../assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const ex = (t, html, o={}) => `<div class="dc-ex ${o.bad?'bad':''} ${o.wide?'wide':''}" data-ex="${t}"><small>${o.bad?'Interdit · ':''}${t}</small>${html}</div>`;
+const sec = (id, name, items) => `<section class="dc-sec" id="${id}"><h2>${name} <code>${id}</code></h2><div class="dc-grid">${items.join('')}</div></section>`;
+const B = (l, o) => K.btn(l, o);
+const S = [];
+S.push(sec('DS-BUTTON','Bouton',[
+  ex('Variantes', `<div class="dc-row">${B('Créer',{cls:'pri',ic:'plus'})}${B('Valider',{cls:'dark'})}${B('Annuler',{})}${B('Filtrer',{cls:'soft'})}${B('Supprimer',{cls:'danger'})}${B('En savoir plus',{cls:'link'})}</div>`),
+  ex('Tailles', `<div class="dc-row">${B('Standard',{cls:'pri'})}${B('Compact',{cls:'pri sm'})}<button class="btn icon ghost" aria-label="Fermer" data-tip="Fermer">${P.icon('x')}</button></div>`),
+  ex('Désactivé', `<div class="dc-row"><button class="btn pri" disabled>Créer</button><button class="btn ghost" disabled>Annuler</button></div>`),
+  ex('Libellé long', `<div class="dc-row" style="max-width:220px">${B('Envoyer les documents réglementaires',{cls:'ghost',ic:'send'})}</div>`),
+  ex('Pleine largeur', B('Signer et soumettre',{cls:'pri block'})),
+  ex('Deux boutons primaires', `<div class="dc-row">${B('Enregistrer',{cls:'pri'})}${B('Envoyer',{cls:'pri'})}</div>`,{bad:1})]));
+S.push(sec('DS-ICON-BUTTON','Bouton icône de barre',[ex('Standard, actif, compteur',`<div class="dc-row"><button class="icon-btn" aria-label="Assistant IA" data-tip="Assistant IA">${P.icon('sparkle')}</button><button class="icon-btn on" aria-label="Aide" data-tip="Aide">${P.icon('book')}</button><a class="icon-btn" href="#" aria-label="Alertes, 3 non résolues" data-tip="Centre d’alertes">${P.icon('bell')}<span class="dot">3</span></a></div>`)]));
+S.push(sec('DS-FIELD','Champ de formulaire',[
+  ex('Vide / obligatoire', K.field('a1','Raison sociale','',{req:1})),
+  ex('Rempli', K.field('a2','Email','lea.moreau@exemple.fr')),
+  ex('Aide', K.field('a3','Domaine email','pharmavie.example',{help:'Sert à rattacher automatiquement RDV et emails'})),
+  ex('Invalide', K.field('a4','Raison sociale','Groupe Pharmavie',{req:1,err:'Un compte « Groupe Pharmavie » existe déjà.'})),
+  ex('Désactivé', K.field('a5','Convocation','Envoyée 3 jours avant',{dis:true})),
+  ex('Valeur héritée', K.field('a6','Conditions de paiement','45 jours fin de mois',{inh:'Hérité du contrat cadre CC-2026-0004'})),
+  ex('Zone de texte', K.field('a7','Description','Migration vers AWS, landing zone, Terraform.',{area:3})),
+  ex('Libellé en placeholder seulement', `<input class="ctl" placeholder="Raison sociale">`,{bad:1})]));
+S.push(sec('DS-COMBOBOX','Liste déroulante avec autocomplétion',[
+  ex('Personnes (tri sur le nom)', K.field('b1','Commercial','Baptiste FAURE',{sel:['Guillaume PICARD','Baptiste FAURE','Nathalie GARNIER','François GIRAUD']})),
+  ex('Comptes', K.field('b2','Compte','Banque Arcadia',{sel:P.COMPTES.map(c=>c.n)})),
+  ex('Désactivée', `<div class="field"><label for="b3">Société</label><select id="b3" class="ctl" disabled>${['CELANEO TECH','GROUPE CELANEO','Autre 1','Autre 2','Autre 3'].map(x=>`<option>${x}</option>`).join('')}</select></div>`),
+  ex('Liste native non filtrable de plus de 4 options', `<select class="ctl" data-cbx="1">${P.COMPTES.map(c=>`<option>${c.n}</option>`).join('')}</select>`,{bad:1})]));
+S.push(sec('DS-CHECKBOX','Cases, radios, interrupteur, code',[
+  ex('Case personnalisée', `<label class="check"><input type="checkbox" checked> J’atteste l’exactitude de mon CRA</label><label class="check" style="margin-top:8px"><input type="checkbox"> Information RGPD envoyée</label>`),
+  ex('Cases natives (DEC-06)', K.checks(['Commission sur marge','Prime par affaire'],[0])),
+  ex('Radios', K.radios('rx',['Régie','Forfait'],0)),
+  ex('Interrupteur', `<div class="dc-row"><button class="switch" role="switch" aria-checked="true" aria-label="Email"></button> Email <button class="switch" role="switch" aria-checked="false" aria-label="SMS"></button> SMS</div>`),
+  ex('Code à 6 chiffres', `<div class="otp">${'482913'.split('').map(d=>`<input value="${d}" aria-label="chiffre">`).join('')}</div>`),
+  ex('Code en erreur', `<div class="otp err">${'482910'.split('').map(d=>`<input value="${d}" aria-label="chiffre">`).join('')}</div>`)]));
+S.push(sec('DS-CARD','Carte',[ex('Standard', K.card('Mes tâches du jour','<p class="muted">Corps de carte.</p>',{ic:'check',tone:'green',sub:'3 à faire'})),ex('Avec actions', K.card('Contrats','<p>…</p>',{ic:'file',tone:'sky',actions:B('Exporter',{cls:'sm ghost',ic:'download'})}))]));
+S.push(sec('DS-KPI','Indicateur',[ex('Avec variation', K.kpis([['CA régie novembre','182','k€ HT','4 % vs oct.','up','Somme des pré-factures du mois.','RG-FAC-01']],{cols:'g1'})),ex('Compact (sans sous-titre)', K.kpis([['Dépassées',2,'','','','Échéances passées','','','coral']])),ex('Baisse', K.kpis([['Marge par jour','152','€ HT','4 €','down']]))]));
+S.push(sec('DS-DL','Liste de définitions',[ex('Fiche', K.dl([['Client','Banque Arcadia'],['Début','2 janv. 2026'],['Fin','31 mars 2027'],['TJM','620 €'],['Plafond','200 jours'],['Commercial','Baptiste FAURE']]))]));
+S.push(sec('DS-TABLE','Tableau',[ex('Tri, recherche, filtres, pagination, colonnes', K.table({title:'Contrats',cols:[{l:'Contrat',f:r=>`<span class="mono">${r[0]}</span>`},{l:'Client',f:r=>r[1]},{l:'Fin',f:r=>r[2]},{l:'TJM',r:1,f:r=>r[3]},{l:'Statut',f:r=>P.badge('Contrat',r[4])}],rows:[['CM-2026-0042','Banque Arcadia','31 mars 2027','620 €','Actif'],['CM-2026-0038','Transports Ligériens','31 déc. 2026','640 €','Actif'],['CM-2026-0051','Groupe Hélios','15 janv. 2027','680 €','Actif'],['CM-2026-0057','Mutuelle des Hauts-de-Seine','30 nov. 2027','560 €','En signature'],['CM-2025-0031','Caisse Régionale Atlantique','3 oct. 2026','610 €','Terminé']],select:true}),{wide:1}),
+  ex('Vide', K.table({title:'Besoins',cols:[{l:'Besoin',f:r=>r}],rows:[],empty:['Aucun besoin ouvert','Créez un besoin dès qu’un client exprime une demande.',B('Créer un besoin',{cls:'pri sm'})]}),{wide:1})]));
+S.push(sec('DS-PILL','Pastilles, étiquettes, puces, avatars, échéances, statuts',[
+  ex('Pastilles de statut', `<div class="dc-row">${['Actif','En signature','Terminé','Suspendu'].map(s=>P.badge('Contrat',s)).join('')}<span class="pill nd t-slate c-slate">Sans puce</span></div>`),
+  ex('Étiquettes', `<div class="dc-row"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag t-violet c-violet">Data</span></div>`),
+  ex('Puces de filtre', K.chips([['a','Tous',11],['b','Fins ≤ 90 j',3],['c','Avenants',2]],'a','void')),
+  ex('Avatars', `<div class="dc-row"><span class="av">LM</span><span class="av sky">HP</span><span class="av amber">BF</span><span class="av violet lg">NR</span></div>`),
+  ex('Échéances', `<div class="dc-row">${K.due('r','En retard')}${K.due('o','Dans 2 jours')}${K.due('y','Dans 6 jours')}${K.due('g','Dans 25 jours')}<span class="due n">${P.icon('calendar','s14')}Non renseignée</span></div>`),
+  ex('Statuts à puce', `<div class="dc-row"><span class="dot-st g">OK</span><span class="dot-st o">Avertissement</span><span class="dot-st r">Erreur</span></div>`),
+  ex('Statut en couleur seule', `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral-ink)"></span>`,{bad:1})]));
+S.push(sec('DS-VALUE','Valeurs formatées',[ex('Formats', `<p>Le 2 janv. 2026, CM-2026-0042 de Léa MOREAU chez Banque Arcadia : 620 € HT, 24,8 %, 3 jours.</p>`)]));
+S.push(sec('DS-BANNER','Bandeaux',[ex('Bloquant', K.banner('crit','Ce compte existe déjà','Ouvrez-le plutôt que d’en créer un second.',B('Ouvrir',{cls:'sm dark'}))),ex('Avertissement', K.banner('warn','1 document obligatoire à lire','Règlement intérieur v03.')),ex('Succès', K.banner('ok','Votre dossier est complet','Rien à faire.')),ex('Information', K.banner('info','Préremplie depuis le besoin BES-0220','Compte et TJM repris.'))]));
+S.push(sec('DS-EMPTY','États vides, squelettes, erreurs',[ex('Vide', K.empty(['Aucune dépense ce mois-ci','Ajoutez une dépense en 30 secondes.',B('Ajouter une dépense',{cls:'pri sm',ic:'plus'})])),ex('Chargement', `<div class="sk" style="height:14px;margin-bottom:8px"></div><div class="sk" style="height:14px;width:70%;margin-bottom:8px"></div><div class="sk" style="height:60px"></div>`),
+  ex('Erreur technique', `<div class="errbox">${P.icon('alert')}<div><b>Impossible de charger les données</b><p class="muted">Réessayez dans un instant.</p><div style="margin-top:10px">${B('Réessayer',{cls:'sm ghost',ic:'refresh'})}</div></div></div>`)]));
+S.push(sec('DS-STEPS','Étapes et onglets',[ex('Étapes', K.steps(['Brouillon','Validé','Figé'],1)),ex('Onglets avec compteurs', K.tabs([['a','Conditions',0],['b','Avenants',3],['c','Factures',12]],'b','void'))]));
+S.push(sec('DS-CHART','Graphiques',[ex('Barres (survol = infobulle)', K.chartBars(['Juin','Juil.','Août','Sept.','Oct.','Nov.'],[{n:'Perdu',v:[1900,2600,3300,2800,3700,4026],c:'var(--coral-ink)',op:.8}],{h:120,fmt:v=>Math.round(v/1000)+'k'}),{wide:1})]));
+S.push(sec('DS-BREADCRUMB','Navigation de page',[ex('Fil d’Ariane et en-tête', K.crumbs([['Accueil','#'],['CRM','#'],['Comptes']]) + K.ph({eyebrow:'CRM',title:'Comptes',sub:'Clients et prospects.',actions:B('Créer un compte',{cls:'pri',ic:'plus'})}),{wide:1})]));
+S.push(sec('DS-CONFIRM','Surcouches',[ex('Dialogue de confirmation (cliquer)', B('Restituer',{cls:'ghost',on:"PULSAR.confirm('Confirmer la restitution','Vous confirmez que <b>Léa MOREAU</b> a restitué <b>PC-0142</b> ?','Confirmer la restitution',()=>PULSAR.toast('PC-0142 restitué'))"})),
+  ex('Panneau latéral (cliquer)', B('Ouvrir le panneau',{on:"PULSAR.K.drawer('dw','Dérogation · Marie LAMBERT','<p>Contenu du panneau.</p>',PULSAR.K.btn('Fermer',{on:\"document.getElementById('dw').remove()\"}),{close:\"document.getElementById('dw').remove()\"})"})),
+  ex('Notification (cliquer)', B('Afficher',{on:"PULSAR.toast('Besoin créé : chrono de 48 h démarré')"})),
+  ex('Infobulle (survoler)', `<span>Marge brute ${P.i('Marge brute','Chiffre d’affaires moins coût complet des consultants.','RG-COUT-01')}</span>`)]));
+document.getElementById('dc').innerHTML = `<h1>Catalogue du Design System</h1><p class="muted" style="margin-top:6px">Rendus réels (CSS et kit de la maquette Pulsar). Les cadres rouges pointillés montrent des usages interdits. Fiches : <code>design-system/components/</code>.</p><nav class="dc-nav">${S.map(s=>{const m=s.match(/id="([^"]+)"><h2>([^<]+)/);return `<a href="#${m[1]}">${m[2].trim()}</a>`}).join('')}</nav>` + S.join('');
+P.renderers.push(()=>{});
+})();
+</script>
+</body>
+</html>

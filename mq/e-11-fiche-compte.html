@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche société · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-11', titre:'Fiche société', url:'/crm/comptes/:id', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['synthese','Synthèse'],['contacts','Contacts'],['esn','ESN'],['solution','Solution'],['factures','Factures et encaissements'],['documents','Documents'],['emails','Emails'],['activite','Activité'],['organigramme','Organigramme'],['envoi','Envoyer les documents réglementaires']],
+  refs:['F-120','F-086','F-101','F-147','F-177','RG-FAC-05','RG-FAC-06','RG-SEC-02','RG-SEC-05','RG-MAIL-02'],
+  notes:['Gabarit de fiche commun : en-tête (nom, statut, 3 à 5 indicateurs, actions à droite) puis onglets.','Avant-vente : onglets financiers masqués, aucun montant (RG-SEC-05).'],
+  annotations:{
+    head:{t:'En-tête de fiche',d:'Nom, badge de statut, indicateurs clés avec icône i, actions principales à droite. Une seule action primaire.',refs:['F-120']},
+    risk:{t:'Note de risque et DSO',d:'DSO réel = moyenne pondérée par le montant des jours entre émission et encaissement sur 12 mois glissants. Note de risque 0-100.',refs:['RG-FAC-05','RG-FAC-06','F-086']},
+    margin:{t:'Marge de la société',d:'Marge = CA − coût − tiers − frais, coût PayFit définitif ; vues par consultant, mission, client.',refs:['RG-COUT-06','F-101']},
+    send:{t:'Envoyer les documents réglementaires',d:'Kbis, attestations URSSAF et fiscale, RC Pro : version en vigueur jointe automatiquement ; expéditeur contact-pulsar@celaneo.com, initiateur en copie et en réponse ; envoi tracé au journal des emails.',refs:['RG-MAIL-02','E-56','F-147']},
+    emails:{t:'Journal des emails de la fiche',d:'Emails envoyés par Pulsar et emails capturés depuis Gmail avec les contacts connus.',refs:['F-147','F-124']},
+    org:{t:'Organigramme client',d:'Contacts du client positionnés par rattachement, avec rôle dans la décision.',refs:['F-120']}
+  },
+  doc:{but:'Tout sur un client : qui contacter, ce qui est en cours, ce qu’il nous rapporte et ce qu’il nous doit.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const A = P.COMPTES[0], money = K.money();
+  const tab = etat==='envoi' ? 'synthese' : etat;
+  const tabs = [['synthese','Synthèse'],['contacts','Contacts',3],['esn','ESN'],['solution','Solution'],money?['factures','Factures et encaissements',3]:null,['documents','Documents',5],['emails','Emails',12],['activite','Activité'],['organigramme','Organigramme']].filter(Boolean);
+  const affs = P.AFFAIRES.filter(a=>a.acc===A.n);
+  const ctrs = P.CONTRATS.filter(c=>c.cl===A.n);
+  const facs = P.FACTURES.filter(f=>f.cl===A.n);
+  const body = {
+    synthese: `<div class="grid g3"><div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      ${K.card('Missions en cours',K.rows([{ic:'file',tone:'green',t:'Léa MOREAU · CM-2026-0042',s:`Développeuse Java · fin le 31 mars 2027${money?' · TJM 620 €':''}`,right:`<span class="pill t-amber c-amber nd">Plafond 92 %</span>`},{ic:'file',tone:'green',t:'Data engineer · AF-2026-028',s:'Affaire en Entretien client',right:P.badge('Affaire','Entretien client')}]),{ic:'briefcase',sub:'Contrat cadre CCE-2025-0004 jusqu’au 31 août 2028'})}
+      ${K.card('Activité récente',K.rows([{ic:'mail',tone:'sky',t:'Email de Claire MORVAN : « Point de mission confirmé »',s:'Aujourd’hui · capturé depuis Gmail'},{ic:'calendar',tone:'violet',t:'RDV point de mission à 10 h 00',s:'Google Agenda · Selim BOUAILA'},{ic:'euro',tone:'green',t:'F-2026-0409 soldée',s:'9 nov. · Pennylane'},{ic:'alert',tone:'coral',t:'Plafond de jours à 92 % sur CM-2026-0042',s:'2 h · arbitrage avenant ou congés attendu'}]),{ic:'clock',tone:'slate'})}</div>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${K.card('Informations',K.dl([['Type','Client'],['Secteur','Banque'],['Société hors France','Non'],['SIREN','552 104 234'],['Adresse','12 avenue de France, 75013 Paris'],['Propriétaire','Selim BOUAILA'],['BU','BU ESN'],['Domaine','banque-arcadia.example'],['Conditions','45 jours fin de mois (méthode A)']],110),{ic:'info',tone:'sky'})}
+      ${money?K.card('Santé financière',K.dl([['DSO réel','41 jours',''],['Encours','38 400 € TTC'],['Échu','0 €'],['Note de risque',`<span class="pill t-green c-green">22 · faible</span>`],['Plafond conseillé','60 000 €']],120),{ic:'shield',tone:'green',spec:'risk',info:'DSO pondéré par le montant sur 12 mois glissants ; note de risque 0-100.',src:'Pennylane'}):''}</div></div>`,
+    contacts: K.table({cols:[{l:'Contact',f:r=>`<b>${r[0]}</b>`},{l:'Fonction',f:r=>r[1]},{l:'Rôle dans la décision',f:r=>`<span class="tag">${r[2]}</span>`},{l:'Dernier échange',f:r=>r[3]},{l:'Lemlist',f:r=>r[4]}],rows:[['Claire MORVAN','DSI adjointe','Décideuse','Aujourd’hui','—'],['Pierre VIDAL','Responsable des achats IT','Acheteur','21 oct.','—'],['Nadia RENAUD','Cheffe de projet data','Prescriptrice','6 nov.','—']],rowE:'E-12',title:'Contacts',extra:K.btn('Ajouter un contact',{cls:'sm soft',ic:'plus',e:'E-12C'})}),
+    affaires0: K.table({cols:[{l:'Affaire',f:r=>`<b>${r.n}</b><div class="mono muted">${r.id}</div>`},{l:'Étape',f:r=>P.badge('Affaire',r.etape)},money?{l:'Montant',r:1,f:r=>K.eur(r.mt)}:null,money?{l:'Pondéré',r:1,f:r=>K.eur(r.mt*P.proba(r.etape)/100)}:null,{l:'Prochaine action',f:r=>r.next}].filter(Boolean),rows:affs,rowE:'E-14',title:'Affaires',extra:K.btn('Nouvelle affaire',{cls:'sm pri',ic:'plus',e:'E-14C'})}),
+    esn: (P.socEsnTab ? P.socEsnTab(A.n) : '') + (P.socRdvCard ? `<div style="margin-top:var(--gap-blocks, 20px)">${P.socRdvCard(A.n)}</div>` : '') + `<div style="margin-top:var(--gap-blocks, 20px)">` + K.table({cols:[{l:'Contrat',f:r=>`<b class="mono">${r.id}</b><div class="muted" style="font-size:12px">${r.type}</div>`},{l:'Consultant',f:r=>r.res},{l:'Période',f:r=>`${r.deb} → ${r.fin}`},money?{l:'TJM',r:1,f:r=>r.tjm?r.tjm+' €':'—'}:null,{l:'Statut',f:r=>P.badge('Contrat',r.st)}].filter(Boolean),rows:ctrs,rowE:'E-21',title:'Contrats et missions ESN'}) + `</div>`,
+    solution: P.socSolTab ? P.socSolTab(A.n) : '',
+    factures: K.table({cols:[{l:'Facture',f:r=>`<b class="mono">${r.id}</b>`},{l:'Date',f:r=>r.date},{l:'Échéance',f:r=>r.ech},{l:'TTC',r:1,f:r=>K.eur(r.ttc)},{l:'Statut',f:r=>`<span class="pill t-${r.st==='Soldée'?'green':'sky'} c-${r.st==='Soldée'?'green':'sky'}">${r.st}</span>`}],rows:facs,rowE:'E-41',title:'Factures et encaissements',sub:'Lues dans Pennylane · synchronisées il y a 8 min'}),
+    documents: K.card('Documents de la société',K.rows([['Contrat cadre CCE-2025-0004 signé','20250901_CC-2025-0004_SIGNE.pdf'],['Accord de confidentialité','20250815_NDA_ARCADIA_v01.pdf'],['Procédure de référencement fournisseur','20250720_REF_ARCADIA_v02.pdf'],['Attestation URSSAF envoyée (vigilance inverse)','20261001_URSSAF_CELANEO-TECH_v07.pdf'],['Bon de commande BC-ARC-2026-117','20260102_BC-ARC-2026-117.pdf']].map(d=>({ic:'file',tone:'violet',t:d[0],s:`<span class="mono">${d[1]}</span>`,right:'<button class="btn sm ghost">Télécharger</button>'}))),{ic:'file',tone:'violet',sub:'Version en vigueur + historique'}),
+    emails: `<div data-spec="emails">${K.table({cols:[{l:'Date',f:r=>r[0]},{l:'Sens',f:r=>`<span class="tag">${r[1]}</span>`},{l:'Objet',f:r=>`<b>${r[2]}</b>`},{l:'De / À',f:r=>r[3]}],rows:[['Aujourd’hui 8 h 12','Reçu','Point de mission confirmé','Claire MORVAN → Selim BOUAILA'],['5 nov.','Envoyé par Pulsar','Documents réglementaires CELANEO TECH','contact-pulsar@celaneo.com → Pierre VIDAL'],['21 oct.','Envoyé','Proposition data engineer','Selim BOUAILA → Claire MORVAN']],title:'Emails'})}</div>`,
+    activite: K.card('Fil d’activité',K.rows([{ic:'calendar',tone:'violet',t:'RDV point de mission',s:'Aujourd’hui 10 h 00 · Selim BOUAILA'},{ic:'mail',tone:'sky',t:'3 emails capturés',s:'Cette semaine'},{ic:'file',tone:'green',t:'Avenant AV01 signé (TJM 600 → 620 €)',s:'1er avril 2026'},{ic:'users',tone:'amber',t:'Positionnement de Juliette MOREAU sur AF-2026-028',s:'4 nov. · Camille MAROIS'}]),{ic:'clock',tone:'slate'}),
+    organigramme: K.card('Organigramme client',`<div data-spec="org" style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px">${[['Hervé LANGLOIS','Directeur des systèmes d’information','Sponsor'],].map(c=>`<div class="card" style="padding:12px 16px;text-align:center;box-shadow:none"><b>${c[0]}</b><div class="muted" style="font-size:12px">${c[1]}</div><span class="tag">${c[2]}</span></div>`).join('')}<div style="width:2px;height:16px;background:var(--line-2)"></div><div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">${[['Claire MORVAN','DSI adjointe','Décideuse'],['Pierre VIDAL','Achats IT','Acheteur'],['Nadia RENAUD','Cheffe de projet data','Prescriptrice']].map(c=>`<div class="card" style="padding:12px 16px;text-align:center;box-shadow:none"><b>${c[0]}</b><div class="muted" style="font-size:12px">${c[1]}</div><span class="tag">${c[2]}</span></div>`).join('')}</div></div>`,{ic:'users',tone:'sky'})
+  };
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['CRM'],['Sociétés','E-10'],[A.n]]) +
+    K.fiche({spec:'head',ic:'briefcase',eyebrow:'Société · '+A.id,title:A.n,badge:'<span class="pill t-green c-green">Client</span>',sub:`${A.sect} · ${A.ville} · propriétaire ${A.own} · ${A.bu}`,actions:K.btn('Envoyer les documents réglementaires',{ic:'send',on:"PULSAR.setEtat('envoi')",spec:'send'})+K.btn('Nouvelle affaire',{cls:'pri',ic:'plus',e:'E-14C'}),
+      kpis: money?[['CA 12 mois','486 k€','Factures des 12 derniers mois, hors frais refacturés.','Pennylane'],['Marge','24,6 %','Marge brute = CA − coût − tiers − frais (RG-COUT-06).','Pulsar'],['Missions actives','3'],['Encours','38 400 €'],['DSO','41 j','Moyenne pondérée sur 12 mois glissants (RG-FAC-05).']]:[['Missions actives','3'],['Affaires ouvertes','2'],['Contacts','3']],kspec:'margin',tabs,cur:tab}) + body[tab];
+  K.clear('env');
+  if (etat==='envoi') K.modal('env','Envoyer les documents réglementaires',`<p class="muted" style="font-size:13px;margin-bottom:12px">Les versions en vigueur sont jointes automatiquement. Vous êtes en copie et en adresse de réponse.</p>${K.field('dest','Destinataires','Pierre VIDAL (achats IT) ; Claire MORVAN',{help:'Pré-remplis avec les contacts de la société'})}<div class="lbl" style="margin:8px 0">Documents joints</div>${K.rows([['Kbis CELANEO TECH','v06 · valide jusqu’au 4 janv. 2027','g'],['Attestation URSSAF','v07 · valide jusqu’au 31 janv. 2027','g'],['Attestation de régularité fiscale','v02 · valide jusqu’au 15 mai 2027','g'],['Attestation RC Pro','v03 · échéance 31 déc. 2026','y']].map(d=>({ic:'file',tone:'green',t:d[0],s:d[1],right:`<label class="check"><input type="checkbox" checked> Joindre</label>`})))}${K.field('msg','Message','Bonjour, veuillez trouver ci-joint nos documents réglementaires à jour. Bien cordialement.',{area:3})}`,K.btn('Annuler',{on:"PULSAR.setEtat('synthese')"})+K.btn('Envoyer les documents',{cls:'pri',on:"PULSAR.setEtat('synthese');PULSAR.toast('Documents envoyés depuis contact-pulsar@celaneo.com')"}),{spec:'send',w:620});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planning des ressources ESN · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-25', titre:'Planning des ressources ESN', url:'/missions/planning', lot:4, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL','ADV','MGR'],
+  etats:[['gantt','Gantt par consultant'],['liberables','Libérables à 90 jours'],['intercontrat','Intercontrat']],
+  refs:['F-030','RG-CTR-01','RG-CTR-05','RG-SEC-02'],
+  notes:['Les motifs d’absence ne sont jamais affichés hors ADV (RG-SEC-02) : les autres rôles voient « Absent ».'],
+  annotations:{
+    gantt:{t:'Gantt par consultant',d:'Missions (version consolidée, avenants prévus en pointillé), absences PayFit superposées, intercontrat, fins de mission.',refs:['F-030','RG-CTR-01']},
+    abs:{t:'Absences',d:'Superposées depuis PayFit. Au survol (immédiat, sans délai) ou au focus clavier : calque avec le consultant, le motif (ADV uniquement, sinon « Absent »), les dates de début et de fin, le nombre de jours ouvrés, le statut (à venir, en cours, passée), la mission concernée, le client prévenu, la BU et le manager, la source PayFit.',refs:['RG-SEC-02','D296']},
+    nav:{t:'Navigation dans le temps',d:'Sur une seule ligne : reculer ou avancer d’une demi-période, revenir à aujourd’hui, période affichée, puis durée affichée (3, 6, 8 ou 12 mois) en boutons. Le planning n’a plus de titre ni d’icône. L’année est affichée au-dessus des mois ; le passage d’année est marqué.',refs:['F-030']},cli:{t:'Filtre clients',d:'Liste multi-choix avec autocomplétion : chaque client avec ses initiales, son type, son secteur, sa ville et le nombre de consultants en mission ; cases à cocher, « Tout effacer ». Les consultants sans mission chez les clients choisis sont masqués, les autres barres sont estompées.',refs:['D302']},'gt-who':{t:'Filtre personnes',d:'Liste multi-choix avec autocomplétion : avatar, nom, BU et situation actuelle (client ou intercontrat) ; cases à cocher.',refs:['D302']},filtres:{t:'Bloc filtres',d:'Au-dessus du planning : Tous, Libérables à 90 j, Intercontrat, puis personnes et clients (multi-choix).',refs:['D302']},lib:{t:'Libérables',d:'Fins de mission à 90 jours croisées avec les besoins ouverts.',refs:['RG-CTR-05','F-128']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+/* Temps : index de mois absolu (0 = janv. 2026). Aujourd'hui : 10 nov. 2026. */
+const MN = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const TODAY = 10 + 9/30;
+const d = (y, m, j) => (y-2026)*12 + (m-1) + (j-1)/30;
+/* [consultant, BU, manager, [barres], [absences]] ; barre = [début, fin, client, type g|p|i, infos] */
+const R = [
+  ['Léa MOREAU','BU ESN','Jessica VASSEUR',[[d(2026,1,2),d(2027,3,31),'Banque Arcadia','g',{ctr:'CM-2026-0042',per:'2 janv. 2026 → 31 mars 2027',tjm:'620 € HT',pla:'182 / 200 jours consommés',st:'Actif · avenant AV02 prévu (plafond 230 j)',marge:'24,8 %'}]],[[d(2026,11,13),d(2026,11,14),'RTT'],[d(2026,12,21),d(2027,1,2),'Congés payés']]],
+  ['Hugo PERRIN','BU ESN','Jessica VASSEUR',[[d(2026,2,1),d(2026,12,31),'Transports Ligériens','g',{ctr:'CM-2026-0038',per:'1er févr. 2026 → 31 déc. 2026',tjm:'640 € HT',pla:'198 / 220 jours consommés',st:'Actif · fin dans 51 jours',marge:'23,1 %'}],[d(2027,1,1),d(2027,6,30),'Transports Ligériens','p',{ctr:'CM-2026-0038-AV01',per:'1er janv. 2027 → 30 juin 2027',tjm:'660 € HT',pla:'—',st:'Prolongation en négociation (avenant prévu)',marge:'24,0 %'}]],[]],
+  ['Paul GIRARD','BU ESN','Jessica VASSEUR',[[d(2026,1,15),d(2027,1,15),'Groupe Hélios','g',{ctr:'CM-2026-0051',per:'15 janv. 2026 → 15 janv. 2027',tjm:'680 € HT',pla:'201 / 220 jours consommés',st:'Actif · fin dans 66 jours · CRA d’octobre non soumis',marge:'25,6 %'}]],[[d(2026,12,22),d(2027,1,5),'Congés payés']]],
+  ['Lucie BARBIER','BU ESN','Jessica VASSEUR',[[d(2026,3,1),d(2027,2,28),'Groupe Hélios','g',{ctr:'CP-2026-0002',per:'1er mars 2026 → 28 févr. 2027',tjm:'760 € HT · achat 590 € HT',pla:'161 / 230 jours consommés',st:'Portage · Horizon Portage',marge:'22,4 %'}]],[]],
+  ['Émilie FONTAINE','BU Data & IA','Jessica VASSEUR',[[d(2026,9,1),d(2026,12,1),'Intercontrat','i',{ctr:'—',per:'depuis le 1er sept. 2026',tjm:'—',pla:'—',st:'Intercontrat · coût du mois 1 280 €',marge:'—'}],[d(2026,12,1),d(2027,11,30),'Mutuelle des Hauts-de-Seine','p',{ctr:'CM-2026-0057',per:'1er déc. 2026 → 30 nov. 2027',tjm:'560 € HT',pla:'0 / 220 jours',st:'Contrat en signature',marge:'22,0 %'}]],[]],
+  ['Vincent CARON','BU Data & IA','Jessica VASSEUR',[[d(2025,10,1),d(2026,10,3),'Caisse Régionale Atlantique','g',{ctr:'CM-2025-0031',per:'1er oct. 2025 → 3 oct. 2026',tjm:'610 € HT',pla:'Terminé',st:'Terminé',marge:'23,5 %'}],[d(2026,10,3),d(2027,4,30),'Intercontrat','i',{ctr:'—',per:'depuis le 3 oct. 2026',tjm:'—',pla:'—',st:'Intercontrat · proposé sur AF-2026-030 (data scientist)',marge:'—'}]],[]],
+  ['Alexandre DUPUIS','BU Data & IA','Jessica VASSEUR',[[d(2026,1,5),d(2027,6,30),'Caisse Régionale Atlantique','g',{ctr:'CM-2026-0044',per:'5 janv. 2026 → 30 juin 2027',tjm:'560 € HT',pla:'192 / 260 jours consommés',st:'Actif · 3 jours non facturables en octobre',marge:'21,2 %'}]],[]],
+  ['Marc BLANCHARD','BU Data & IA','Jessica VASSEUR',[[d(2026,2,1),d(2027,5,31),'Caisse Régionale Atlantique','g',{ctr:'CM-2026-0046',per:'1er févr. 2026 → 31 mai 2027',tjm:'590 € HT',pla:'176 / 240 jours consommés',st:'Actif',marge:'23,9 %'}]],[[d(2026,11,16),d(2026,11,19),'Formation']]],
+  ['Romain DUVAL','BU Data & IA','—',[[d(2026,3,1),d(2027,2,28),'Énergies du Rhône','g',{ctr:'CM-2026-0049',per:'1er mars 2026 → 28 févr. 2027',tjm:'720 € HT · achat 580 € HT',pla:'158 / 220 jours consommés',st:'Freelance · prolongation au 31 août 2027 prévue',marge:'19,4 %'}],[d(2027,3,1),d(2027,8,31),'Énergies du Rhône','p',{ctr:'CM-2026-0049-AV01',per:'1er mars 2027 → 31 août 2027',tjm:'750 € HT',pla:'—',st:'Avenant prévu',marge:'20,1 %'}]],[]]
+];
+const STAT = n => { const r = (P.RESSOURCES || []).find(x => x.n === n) || {}; return r.cat === 'Freelance' ? (/portage/i.test(r.soc || '') ? ['Freelance','Portage salarial · ' + r.soc] : ['Freelance', r.soc || 'Indépendant']) : ['CDI', 'Salarié · ' + (r.soc || 'CELANEO TECH')]; };
+const statPill = n => { const s = STAT(n); return `<span class="stp ${s[0] === 'CDI' ? 'stp-cdi' : 'stp-fl'} gt-stp" data-tip-t="${s[0]}" data-tip="${s[1]}">${P.icon(s[0] === 'CDI' ? 'id' : 'briefcase','s14')}${s[0]}</span>`; };
+P._pOff = P._pOff ?? 8; P._pLen = P._pLen ?? 8; P._pCli = P._pCli ?? []; P._pWho = P._pWho ?? [];
+P._pMove = n => { P._pOff += n; P.apply(); };
+P._pToday = () => { P._pOff = Math.floor(TODAY) - 2; P.apply(); };
+P._pZoom = v => { P._pLen = +v; P.apply(); };
+/* listes multi-choix avec autocomplétion (personnes, clients) : D302 */
+P._pSel = (id, key) => { P[key] = [...document.querySelectorAll('#' + id + ' .rs-o input:checked')].map(i => i.value); const q = (document.querySelector('#' + id + ' .rs-q') || {}).value || ''; P.apply(); setTimeout(() => { const w = document.getElementById(id); if (!w) return; w.querySelector('.rs-p').hidden = false; const i = w.querySelector('.rs-q'); i.value = q; P._pQ(id, q); i.focus(); }, 0); };
+P._pClr = key => { P[key] = []; P.apply(); };
+P._pQ = (id, q) => { const n = x => (x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); document.querySelectorAll('#' + id + ' .rs-o').forEach(o => o.hidden = !!q && !n(o.dataset.k).includes(n(q))); };
+P._pOpen = id => { const p = document.querySelector('#' + id + ' .rs-p'), o = p.hidden; document.querySelectorAll('.rs-p').forEach(x => x.hidden = true); p.hidden = !o; if (o) p.querySelector('.rs-q').focus(); };
+document.addEventListener('click', e => { if (!e.target.closest('.rs')) document.querySelectorAll('.rs-p').forEach(x => x.hidden = true); });
+const rsel = (id, key, ic, label, all, items, ph, spec) => { const cur = P[key] || []; return `<div class="rs ${cur.length ? 'on' : ''}" id="${id}" data-spec="${spec}"><button type="button" class="rs-b" aria-haspopup="listbox" onclick="PULSAR._pOpen('${id}')">${P.icon(ic,'s16')}<span>${cur.length ? (cur.length === 1 ? cur[0] : cur.length + ' ' + label) : all}</span>${cur.length ? `<i class="rs-n">${cur.length}</i>` : ''}<svg class="ico s16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="rs-p" hidden><div class="rs-qw">${P.icon('search','s14')}<input class="ctl rs-q" placeholder="${ph}" aria-label="${ph}" oninput="PULSAR._pQ('${id}',this.value)"></div><div class="rs-l" role="listbox" aria-multiselectable="true">${items.map(it => `<label class="rs-o" data-k="${it.k.replace(/"/g, '&quot;')}"><input type="checkbox" value="${it.v.replace(/"/g, '&quot;')}" ${cur.includes(it.v) ? 'checked' : ''} onchange="PULSAR._pSel('${id}','${key}')">${it.h}</label>`).join('')}</div><div class="rs-f"><span>${cur.length} sélectionné${cur.length > 1 ? 's' : ''}</span><button type="button" class="btn sm ghost" onclick="PULSAR._pClr('${key}')">Tout effacer</button></div></div></div>`; };
+P.renderers.push(function(etat){
+  const adv = P.hasStrict('ADV','SA'), money = K.money();
+  const off = P._pOff, len = P._pLen, W = 100/len;
+  const clients = [...new Set(R.flatMap(r=>r[3].map(b=>b[2])).filter(c=>c!=='Intercontrat'))].sort((a,b)=>a.localeCompare(b,'fr'));
+  let rows = R.filter(r=>etat==='liberables'?['Hugo PERRIN','Paul GIRARD'].includes(r[0]):etat==='intercontrat'?r[3].some(b=>b[3]==='i'&&b[0]<=TODAY&&b[1]>TODAY):true);
+  if (P._pCli.length) rows = rows.filter(r=>r[3].some(b=>P._pCli.includes(b[2])));
+  if (P._pWho.length) rows = rows.filter(r=>P._pWho.includes(r[0]));
+  const vis = (a,b) => b > off && a < off+len;
+  const L = x => Math.max(0,(x-off))*W, Wd = (a,b) => (Math.min(b,off+len)-Math.max(a,off))*W;
+  const fmt = m => MN[((m%12)+12)%12], yr = m => 2026 + Math.floor(m/12);
+  const months = Array.from({length:len},(_,k)=>off+k);
+  /* bandeau des années : un segment par année visible */
+  const years = []; months.forEach(m => { const y = yr(m); const last = years[years.length-1]; if (last && last[0]===y) last[1]++; else years.push([y,1]); });
+  const I = []; // infos pour l'infobulle
+  const bar = (b, who) => { if (!vis(b[0],b[1])) return ''; I.push([who,b]); const k = I.length-1; const dim = P._pCli.length && !P._pCli.includes(b[2]);
+    const cls = b[3]==='g'?'gt-g':b[3]==='p'?'gt-p':'gt-i';
+    return `<span class="gt-bar ${cls}${dim?' gt-dim':''}" data-k="${k}" tabindex="0" style="left:${L(b[0])}%;width:${Wd(b[0],b[1])}%">${b[0]<off?'‹ ':''}${b[2]}${b[1]>off+len?' ›':''}</span>`; };
+  const A = [];
+  const abs = (a, r) => { if (!vis(a[0],a[1])) return ''; A.push([r, a]); return `<span class="gt-abs" data-a="${A.length-1}" tabindex="0" aria-label="${adv?a[2]:'Absent'}" data-spec="abs" style="left:${L(a[0])}%;width:${Math.max(Wd(a[0],a[1]),.8)}%"></span>`; };
+  const todayIn = TODAY>=off && TODAY<off+len;
+  const yearLines = months.map((m,k)=> m%12===0 && k>0 ? `<span class="gt-yl" style="left:${k*W}%"></span>` : '').join('');
+  const per = `${fmt(off)} ${yr(off)} → ${fmt(off+len-1)} ${yr(off+len-1)}`;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Commercial ESN'],['Planning des ressources ESN']]) +
+    K.ph({eyebrow:'Commercial ESN',title:'Planning des ressources ESN',sub:'Qui est où, jusqu’à quand, et qui se libère bientôt.'}) +
+    `<div class="card gt-fcard" data-spec="filtres">${K.chips([['gantt','Tous',R.length],['liberables','Libérables à 90 j',2],['intercontrat','Intercontrat',2]],etat,'PULSAR.setEtat')}<span class="gt-fsep"></span>${rsel('gt-who','_pWho','users','personnes','Toutes les personnes',R.map(r=>{ const cur = r[3].find(b=>b[0]<=TODAY&&b[1]>TODAY); return {v:r[0], k:r[0]+' '+r[1]+' '+(cur?cur[2]:''), h:`${P.avOf(r[0])}<span class="rs-t"><b>${r[0]}</b><small>${STAT(r[0])[0]} · ${r[1]} · ${cur ? (cur[3]==='i' ? 'Intercontrat' : cur[2]) : 'Sans mission'}</small></span>`}; }),'Rechercher une personne','gt-who')}${rsel('gt-cli','_pCli','briefcase','clients','Tous les clients',clients.map(c=>{ const A = (P.COMPTES||[]).find(x=>x.n===c)||{}, n = R.filter(r=>r[3].some(b=>b[2]===c&&b[0]<=TODAY&&b[1]>TODAY)).length; return {v:c, k:c+' '+(A.sect||'')+' '+(A.ville||''), h:`<span class="av sm">${c.split(/\s+/).filter(w=>w.length>2||/^[A-ZÉ]/.test(w)).map(w=>w[0]).join('').slice(0,2).toUpperCase()}</span><span class="rs-t"><b>${c}</b><small>${[A.ty, A.sect, A.ville].filter(Boolean).join(' · ') || 'Client'}</small></span><span class="rs-c">${n} en mission</span>`}; }),'Rechercher un client','cli')}${P._pWho.length||P._pCli.length?`<button type="button" class="btn sm link" onclick="PULSAR._pWho=[];PULSAR._pCli=[];PULSAR.apply()">Effacer les filtres</button>`:''}</div>` +
+    K.card('',`<div class="gt-tools" data-spec="nav">
+        <div class="gt-nav"><button class="btn sm ghost" type="button" onclick="PULSAR._pMove(-${Math.max(1,Math.round(len/2))})" aria-label="Période précédente" data-tip="Reculer de ${Math.max(1,Math.round(len/2))} mois">${P.icon('chevron-left','s16')}</button><button class="btn sm ghost" type="button" onclick="PULSAR._pToday()">Aujourd’hui</button><button class="btn sm ghost" type="button" onclick="PULSAR._pMove(${Math.max(1,Math.round(len/2))})" aria-label="Période suivante" data-tip="Avancer de ${Math.max(1,Math.round(len/2))} mois">${P.icon('chevron-right','s16')}</button><b class="gt-per">${per}</b>
+        <div class="gt-zoom" role="group" aria-label="Durée affichée">${[[3,'3 mois'],[6,'6 mois'],[8,'8 mois'],[12,'12 mois']].map(z=>`<button type="button" class="${z[0]===len?'on':''}" aria-pressed="${z[0]===len}" onclick="PULSAR._pZoom(${z[0]})">${z[1]}</button>`).join('')}</div></div></div>
+      <div class="gt-scroll"><div class="gt" style="min-width:${Math.max(720,len*95)}px">
+        <div class="gt-row gt-head"><span class="gt-lab"></span><div class="gt-years">${years.map(y=>`<span style="flex:${y[1]}">${y[0]}</span>`).join('')}</div></div>
+        <div class="gt-row gt-head"><span class="gt-lab"></span><div class="gt-months">${months.map(m=>`<span class="${m%12===0?'gt-jan':''}">${fmt(m)}${m%12===0?` <em>${yr(m)}</em>`:''}</span>`).join('')}</div></div>
+        ${rows.length ? rows.map(r=>`<div class="gt-row"><a class="gt-lab" href="${P.href('E-27')}" data-e="E-27"><b>${r[0]}</b><span class="gt-l2">${statPill(r[0])}<small>${r[1]}</small></span></a><div class="gt-track" style="--w:${W}%">${yearLines}${r[3].map(b=>bar(b,r)).join('')}${r[4].map(a=>abs(a,r)).join('')}${todayIn?`<span class="gt-today" style="left:${(TODAY-off)*W}%"></span>`:''}</div></div>`).join('') : `<div style="padding:24px">${K.empty(['Aucune mission sur cette sélection','Changez de client ou de période.'])}</div>`}
+      </div></div>
+      <div class="legend gt-leg"><span><span class="stp stp-cdi gt-stp">CDI</span><span class="stp stp-fl gt-stp">Freelance</span>Statut de la ressource</span><span><i class="gt-sw gt-g"></i>Mission</span><span><i class="gt-sw gt-p"></i>Prévu (non signé)</span><span><i class="gt-sw gt-i"></i>Intercontrat</span><span><i class="gt-sw gt-a"></i>${adv?'Absence (motif au survol)':'Absent'}</span><span><i class="gt-sw gt-t"></i>Aujourd’hui · 10 nov. 2026</span><span><i class="gt-sw gt-y"></i>Changement d’année</span></div>`,{spec:'gantt'});
+  /* infobulle riche au survol d'une barre */
+  const root = document.getElementById('root');
+  let tip = document.getElementById('gt-tip'); if (!tip) { tip = document.createElement('div'); tip.id = 'gt-tip'; tip.className = 'gt-tip'; document.body.appendChild(tip); }
+  const show = (el, x, y) => { tip.classList.remove('gt-tip-abs'); const [r, b] = I[+el.dataset.k], f = b[4]||{};
+    const st = b[3]==='g'?['Mission','green']:b[3]==='p'?['Prévu','violet']:['Intercontrat','amber'];
+    tip.innerHTML = `<div class="gt-tip-h"><b>${r[0]}</b><span class="pill t-${st[1]} c-${st[1]}">${st[0]}</span></div><div class="gt-tip-c">${b[2]}</div><dl>${[['Contrat',f.ctr],['Période',f.per],money?['TJM',f.tjm]:null,['Consommation',f.pla],money?['Marge',f.marge]:null,['Statut',STAT(r[0])[0]+' · '+STAT(r[0])[1]],['BU · manager',r[1]+' · '+r[2]],['Situation',f.st]].filter(x=>x&&x[1]&&x[1]!=='—').map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>${f.ctr&&f.ctr!=='—'?'<div class="gt-tip-f">Cliquez pour ouvrir le contrat</div>':''}`;
+    tip.classList.add('on'); const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(innerWidth - w - 12, x + 14) + 'px'; tip.style.top = (y + h + 20 > innerHeight ? y - h - 14 : y + 16) + 'px'; };
+  /* calque des absences (D296) : affiché immédiatement au survol */
+  const dOf = x => { const y = 2026 + Math.floor(x/12), m = ((Math.floor(x)%12)+12)%12, j = Math.round((x - Math.floor(x))*30) + 1; return new Date(y, m, j); };
+  const fD = dt => { const t = dt.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); return t[0].toUpperCase() + t.slice(1); };
+  const ouvres = (a, b) => { let n = 0; for (let t = new Date(a); t <= b; t.setDate(t.getDate()+1)) if (t.getDay() % 6) n++; return n; };
+  const showA = (el, x, y) => { const [r, a] = A[+el.dataset.a], d0 = dOf(a[0]), d1 = new Date(dOf(a[1]).getTime() - 864e5), n = ouvres(d0, d1 < d0 ? d0 : d1), ms = r[3].find(b => b[0] <= a[0] && b[1] >= a[1]);
+    const tone = {'Congés payés':'sky','RTT':'teal','Formation':'violet','Maladie':'coral'}[a[2]] || 'sky', past = a[1] <= TODAY, now = a[0] <= TODAY && a[1] > TODAY;
+    tip.innerHTML = `<div class="gt-tip-h"><span class="gt-tip-who">${P.avOf ? P.avOf(r[0]) : ''}<b>${r[0]}</b></span><span class="pill t-${adv?tone:'sky'} c-${adv?tone:'sky'}">${adv ? a[2] : 'Absent'}</span></div>
+      <div class="gt-abs-when"><div><small>Du</small><b>${fD(d0)}</b></div><span>${P.icon('arrow-right','s14')}</span><div><small>Au</small><b>${fD(d1 < d0 ? d0 : d1)}</b></div></div>
+      <div class="gt-abs-n"><b>${n}</b> jour${n>1?'s':''} ouvré${n>1?'s':''}<span class="pill ${now?'t-amber c-amber':past?'t-slate c-slate':'t-green c-green'}">${now?'En cours':past?'Passée':'À venir'}</span></div>
+      <dl>${[['Mission', ms && ms[3]!=='i' ? ms[2] + (ms[4] && ms[4].ctr ? ' · ' + ms[4].ctr : '') : 'Aucune (intercontrat)'], ['Client prévenu', ms && ms[3]!=='i' ? (now||past ? 'Oui' : 'À confirmer avec le manager') : '—'], ['BU · manager', r[1] + ' · ' + r[2]], ['Source', 'PayFit · validée']].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl>
+      ${adv ? '' : '<div class="gt-tip-f">Motif visible uniquement par l’ADV (RG-SEC-02).</div>'}`;
+    tip.classList.add('on','gt-tip-abs'); const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(innerWidth - w - 12, x + 14) + 'px'; tip.style.top = (y + h + 20 > innerHeight ? y - h - 14 : y + 16) + 'px'; };
+  root.querySelectorAll('.gt-abs').forEach(el => {
+    el.onmouseenter = el.onmousemove = e => showA(el, e.clientX, e.clientY);
+    el.onfocus = () => { const r = el.getBoundingClientRect(); showA(el, r.left, r.bottom); };
+    el.onmouseleave = el.onblur = () => tip.classList.remove('on','gt-tip-abs');
+  });
+  root.querySelectorAll('.gt-bar').forEach(el => {
+    el.onmousemove = e => show(el, e.clientX, e.clientY);
+    el.onfocus = () => { const r = el.getBoundingClientRect(); show(el, r.left, r.bottom); };
+    el.onmouseleave = el.onblur = () => tip.classList.remove('on');
+    el.onclick = () => { const f = I[+el.dataset.k][1][4]; if (f && f.ctr && f.ctr!=='—') { tip.classList.remove('on'); P.goto('e-21-fiche-contrat.html','E-21'); } };
+  });
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

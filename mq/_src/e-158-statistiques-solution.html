@@ -1,0 +1,31 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-158', titre:'Statistiques Solution', url:'/commercial-solution/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS'],
+  etats:[['stats','Statistiques Solution (consolidé)']],
+  refs:['Demande du 02/12/2026'],
+  notes:['Pendant des Statistiques ESN pour l’activité au forfait. Différences de métier : pas de TJM ni d’intercontrat, mais un cycle de vente long (RDV → signature), un panier élevé, une prise de commande, un carnet de commandes (reste à facturer) et la tenue des budgets des projets forfait.'],
+  annotations:{
+    'ss-filtres':{t:'Filtres',d:'Vue Consolidé ou Par commercial (liste des commerciaux Solution) et période (mois, trimestre, 12 mois). Les commerciaux du périmètre sont rappelés dessous.',refs:['E-153']},
+    'ss-cycle':{t:'Cycle de vente moyen',d:'Jours entre le RDV obtenu et la signature des affaires signées sur la période ; objectif 100 jours.',refs:[]},
+    'ss-gain':{t:'Taux de gain sur propositions',d:'Signées ÷ propositions envoyées.',refs:[]},
+    'ss-transfo':{t:'Transformation RDV → signature',d:'Signées ÷ RDV obtenus.',refs:[]},
+    'ss-panier':{t:'Panier moyen',d:'Montant moyen d’un forfait signé.',refs:[]},
+    'ss-commandes':{t:'Prise de commande',d:'Σ des affaires signées sur la période.',refs:[]},
+    'ss-pondere':{t:'Pipeline pondéré',d:'Même calcul que le Pipeline Solution ; couverture de 3 mois de prise de commande.',refs:[]},
+    'ss-carnet':{t:'Carnet de commandes',d:'Reste à facturer des projets forfait en cours.',refs:[]},
+    'ss-marge':{t:'Marge projets',d:'Marge réalisée des projets forfait comparée à la marge prévue au chiffrage.',refs:[]},
+    'ss-entonnoir':{t:'Entonnoir Solution',d:'RDV → découverte → atelier → proposition → négociation → signée, avec taux de passage.',refs:[]},
+    'ss-projets':{t:'Tenue des budgets projets',d:'Par projet forfait : vendu, part facturée, part du budget de jours consommée, marge prévue et actuelle, état (dans le budget, à surveiller, en dérive).',refs:[]},
+    'ss-offres':{t:'Répartition par offre',d:'Signé et pipeline pondéré par offre du catalogue.',refs:[]},
+    'ss-comparatif':{t:'Comparatif par commercial',d:'Une ligne par commercial Solution ; un clic passe en vue Par commercial.',refs:[]},
+    'ss-alertes':{t:'À surveiller',d:'Projets en dérive, affaires sans douleur documentée, affaires sans commercial, cycle de vente au-delà de l’objectif.',refs:[]}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.ssPage(); });
+})();

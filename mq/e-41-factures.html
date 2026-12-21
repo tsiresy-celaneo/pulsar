@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factures et encaissements · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-41', titre:'Factures et encaissements', url:'/finance/factures', lot:6, lotDev:1,
+  roles:['SA','AD','ADV','DD','BU','CO'],
+  etats:[['liste','Toutes les factures'],['retard','En retard'],['balance','Balance âgée'],['relance','Relance à envoyer'],['demeure','Mise en demeure à valider']],
+  refs:['F-081','F-082','RG-FAC-02','RG-FAC-03','RG-FAC-04','RG-FAC-05','RG-FAC-06','JOB-04','JOB-09','EM-15','EM-16','RG-SEC-02'],
+  notes:['Factures lues dans Pennylane (synchronisation toutes les 15 minutes et webhooks). Commercial et BU voient les factures de leur périmètre, en lecture.'],
+  annotations:{
+    st:{t:'Statut de paiement',d:'Lu dans Pennylane : non payée, partiellement payée (somme rapprochée < TTC), soldée (= TTC). Date d’encaissement = date de crédit bancaire.',refs:['RG-FAC-02','JOB-04']},
+    rel:{t:'Relances',d:'J-3 rappel, J+7 niveau 1, J+15 niveau 2, J+30 niveau 3 avec copie au commercial, J+45 mise en demeure (validée par l’ADV).',refs:['RG-FAC-03','JOB-09','EM-15','EM-16']},
+    ech:{t:'Échéance',d:'« N jours » = date de facture + N ; « N jours fin de mois » selon la méthode du client (A ou B).',refs:['RG-FAC-04']},
+    dso:{t:'DSO réel',d:'Moyenne, pondérée par le montant, des jours entre émission et encaissement sur 12 mois glissants.',refs:['RG-FAC-05']},
+    risk:{t:'Note de risque',d:'0 à 100 : retard moyen, encours échu, concentration du client, incidents (paramétrable).',refs:['RG-FAC-06']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const tn = s => s==='Soldée'?'green':s==='Partiellement payée'?'sky':'amber';
+P.renderers.push(function(etat){
+  const ro = !P.has('ADV','AD');
+  let F = K.scope(P.FACTURES.map(f=>Object.assign({bu:['Nathalie GARNIER','Guillaume PICARD'].includes(f.co)?'BU Data & IA':'BU ESN'},f)), 'co', 'bu');
+  if (etat==='retard'||etat==='relance'||etat==='demeure') F = F.filter(f=>f.jours>0 && f.st!=='Soldée');
+  const enc = P.FACTURES.filter(f=>f.st!=='Soldée').reduce((a,f)=>a+f.ttc,0) - 8640;
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Finance'],['Factures et encaissements']]) + K.ph({eyebrow:'Finance',title:'Factures et encaissements',sub:'Statuts lus dans Pennylane, relances automatiques et balance âgée.',actions:K.btn('Exporter',{ic:'download'})}) +
+    `<div class="muted" style="font-size:12px;margin:-6px 0 12px">${P.icon('refresh','s14')} Synchronisé avec Pennylane il y a 4 min</div>`;
+  const kpis = K.kpis([['Encours TTC',P.fmtK(enc),'','6 factures non soldées','','Somme TTC restant due','RG-FAC-02'],['Échu',P.fmtK(17952),'','1 facture, 25 j de retard','down','Encours dont l’échéance est passée','RG-FAC-04','','coral'],['DSO réel','46','j','▼ 3 j sur 12 mois','up','Jours moyens entre émission et encaissement','RG-FAC-05',[52,51,50,50,49,49,48,48,47,47,46,46]],['Encaissé en novembre',P.fmtK(15624+13392+8640),'','3 encaissements','','Crédits bancaires rapprochés','RG-FAC-02']]);
+  const chips = `<div style="margin-bottom:14px">${K.chips([['liste','Toutes',P.FACTURES.length],['retard','En retard',1],['balance','Balance âgée']],etat==='relance'||etat==='demeure'?'retard':etat,'PULSAR.setEtat')}</div>`;
+  const tab = K.table({spec:'st',title:etat==='liste'?'Factures':'Factures en retard',cols:[{l:'Facture',f:r=>`<b>${r.id}</b><div class="muted" style="font-size:12px">${r.date}</div>`},{l:'Client',f:r=>`<a href="${P.href('E-11')}" data-e="E-11">${r.cl}</a>`},{l:'HT',r:1,f:r=>K.eur(r.ht)},{l:'TTC',r:1,f:r=>`<b>${K.eur(r.ttc)}</b>`},{l:'Échéance',f:r=>`<span data-spec="ech">${r.ech}</span><div>${r.st==='Soldée'?'':r.jours>0?K.due('r',`+${r.jours} j`):K.due('g',`dans ${-r.jours} j`)}</div>`},{l:'Statut',f:r=>`<span class="pill t-${tn(r.st)} c-${tn(r.st)}">${r.st}</span>${r.paid?`<div class="muted" style="font-size:11.5px;margin-top:2px">${r.paid}</div>`:''}`},{l:'Relance',f:r=>`<span data-spec="rel">${r.rel}</span>${r.promesse?`<div style="font-size:11.5px;color:var(--sky-ink)">${r.promesse}</div>`:''}`},{l:'Commercial',f:r=>r.co},{l:'',f:r=>ro||r.st==='Soldée'||r.jours<=0?'':K.btn('Relancer',{cls:'sm soft',on:"PULSAR.setEtat('relance')"})}],rows:F,empty:['Aucune facture en retard','Tout est encaissé à l’échéance.']});
+  const ages = [['Groupe Hélios',0,17952,0,0,0,58,48],['Transports Ligériens',14592,0,0,0,0,45,30],['Caisse Régionale Atlantique',32532,0,0,0,0,38,18],['Énergies du Rhône',8640,0,0,0,0,49,26]];
+  const bal = K.card('Balance âgée (TTC)',K.table({tools:false,cols:[{l:'Client',f:r=>`<b>${r[0]}</b>`},{l:'Non échu',r:1,f:r=>r[1]?K.eur(r[1]):'—'},{l:'1–30 j',r:1,f:r=>r[2]?`<b style="color:var(--amber-ink)">${K.eur(r[2])}</b>`:'—'},{l:'31–60 j',r:1,f:r=>'—'},{l:'61–90 j',r:1,f:r=>'—'},{l:'> 90 j',r:1,f:r=>'—'},{l:'DSO',r:1,f:r=>`<span data-spec="dso">${r[6]} j</span>`},{l:'Risque',f:r=>`<span data-spec="risk" style="display:flex;align-items:center;gap:6px">${K.bar(r[7],100,r[7]>40?'var(--amber)':'var(--green)',6)}<b>${r[7]}</b></span>`}],rows:ages,total:['Total','55 764 €','17 952 €','—','—','—','46 j','']}),{ic:'chart',tone:'violet'});
+  (document.getElementById('root')||{}).innerHTML = head + kpis + (etat==='demeure'?K.banner('crit','Mise en demeure à valider : F-2026-0398','Niveau J+45 atteint le 30 nov. si rien n’est réglé. Le courrier est préparé, il part après votre validation.',K.btn('Relire et valider',{cls:'sm dark'}),'rel'):'') + chips + (etat==='balance'?bal:tab);
+  K.clear('rl');
+  if (etat==='relance'&&!ro) K.drawer('rl','Relance · F-2026-0398',K.steps(['J-3 rappel','J+7 niveau 1','J+15 niveau 2','J+30 niveau 3','J+45 mise en demeure'],3)+K.dl([['Client','Groupe Hélios · Comptabilité fournisseurs'],['Montant','17 952 € TTC · échue depuis 25 jours'],['Copie','Selim BOUAILA (commercial) à partir du niveau 3'],['Prochaine relance auto','15 nov. (niveau 3)']])+K.field('ro','Objet','Facture F-2026-0398 — relance niveau 3')+K.field('rb','Message','Bonjour,\n\nSauf erreur de notre part, la facture F-2026-0398 de 17 952 € TTC, échue le 16 octobre, reste impayée. Vous nous aviez indiqué un règlement au 20 novembre : pouvez-vous nous le confirmer ?\n\nBien cordialement,\nIsabelle MARCHAL — CELANEO TECH',{area:7})+K.field('pp','Promesse de paiement','20/11/2026',{help:'Suspend les relances automatiques jusqu’à cette date ; visible par le commercial.'})+`<div style="margin-top:4px">${K.btn('Suspendre les relances de Groupe Hélios…',{cls:'sm ghost',on:"PULSAR.toast('Suspension : motif et date de fin obligatoires')"})}</div>`,K.btn('Annuler',{on:"PULSAR.setEtat('retard')"})+K.btn('Envoyer maintenant',{cls:'pri',ic:'send',on:"PULSAR.setEtat('retard');PULSAR.toast('Relance envoyée (EM-15), facture jointe')"}),{spec:'rel',close:"PULSAR.setEtat('retard')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

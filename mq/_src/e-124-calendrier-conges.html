@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-124', titre:'Calendrier des congés', url:'/conges/calendrier', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','ADV','AV','AVS','SAL','CSE'],
+  etats:[["mois", "Mois"], ["semaine", "Semaine"], ["jour", "Jour"], ["frise", "Frise"], ["valider", "Valider une demande"], ["modifier", "Modifier un congé validé (ADV)"]],
+  refs:["D56", "D60", "SAL-17", "ADV-37", "ADV-38", "MGR-05", "CO-24", "DLS-07", "BU-14"],
+  notes:['Écran V2 (analyse d’impact du 16/11/2026). Rendu : assets/v2-screens.js.'],
+  annotations:{},
+  doc:{but:'Vue type Google Calendar des congés et absences, selon le périmètre.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->

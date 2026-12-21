@@ -1,0 +1,232 @@
+{
+ "date": "2026-11-22T11:25:51.661Z",
+ "seuil": 0.005,
+ "total": 56,
+ "echecs": 0,
+ "res": [
+  {
+   "f": "DS-BUTTON__variantes.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BUTTON__tailles.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BUTTON__de-sactive-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BUTTON__libelle-long.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BUTTON__pleine-largeur.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BUTTON__deux-boutons-primaires.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-ICON-BUTTON__standard-actif-compteur.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__vide-obligatoire.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__rempli.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__aide.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__invalide.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__de-sactive-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__valeur-he-rite-e.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__zone-de-texte.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-FIELD__libelle-en-placeholder-seulement.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-COMBOBOX__personnes-tri-sur-le-nom-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-COMBOBOX__socie-te-s.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-COMBOBOX__de-sactive-e.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-COMBOBOX__liste-native-non-filtrable-de-plus-de-4-options.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__case-personnalise-e.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__cases-natives-dec-06-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__radios.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__interrupteur.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__code-a-6-chiffres.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHECKBOX__code-en-erreur.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CARD__standard.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CARD__avec-actions.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-KPI__avec-variation.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-KPI__compact-sans-sous-titre-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-KPI__baisse.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-DL__fiche.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-TABLE__tri-recherche-filtres-pagination-colonnes.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-TABLE__vide.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__pastilles-de-statut.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__e-tiquettes.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__puces-de-filtre.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__avatars.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__e-che-ances.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__statuts-a-puce.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-PILL__statut-en-couleur-seule.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-VALUE__formats.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BANNER__bloquant.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BANNER__avertissement.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BANNER__succe-s.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BANNER__information.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-EMPTY__vide.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-EMPTY__chargement.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-EMPTY__erreur-technique.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-STEPS__e-tapes.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-STEPS__onglets-avec-compteurs.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CHART__barres-survol-infobulle-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-BREADCRUMB__fil-d-ariane-et-en-te-te.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CONFIRM__dialogue-de-confirmation-cliquer-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CONFIRM__panneau-late-ral-cliquer-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CONFIRM__notification-cliquer-.png",
+   "status": "référence créée"
+  },
+  {
+   "f": "DS-CONFIRM__infobulle-survoler-.png",
+   "status": "référence créée"
+  }
+ ]
+}

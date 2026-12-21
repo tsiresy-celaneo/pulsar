@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plans de variable · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-46', titre:'Plans de variable', url:'/pilotage/plans', lot:7, lotDev:2,
+  roles:['SA','AD','DD'],
+  etats:[['liste','Plans et bénéficiaires'],['plan','Détail d’un plan'],['version','Nouvelle version au 1er juillet'],['bu','Plan Responsable de BU']],
+  refs:['F-103','RG-VAR-02','RG-VAR-03','RG-VAR-07','RG-VAR-10','RG-VAR-11','RG-VAR-14','RG-VAR-15','UC-47'],
+  notes:['Questions ouvertes affichées : commission d’équipe du Responsable de BU, période d’appréciation de la marge minimum par mission.'],
+  annotations:{
+    versions:{t:'Versions datées',d:'Chaque plan a une période de validité et un numéro de version ; une modification crée une nouvelle version, l’ancienne reste consultable. Plan applicable = celui en vigueur à la date de facture (ou de signature).',refs:['RG-VAR-15','UC-47']},
+    comp:{t:'Composantes',d:'Commission sur marge (paliers ou tranches), prime par affaire, prime à la signature, composante management (excluant les affaires déjà commissionnées en direct).',refs:['F-103','RG-VAR-03','RG-VAR-10']},
+    min:{t:'Marge minimum par mission',d:'Seuil propre à chaque plan ; sous le seuil, aucune commission sur la mission.',refs:['RG-VAR-14']},
+    plafond:{t:'Plafond annuel',d:'Proraté en année d’entrée et de sortie (mois commencé compté), non reportable.',refs:['RG-VAR-07']},
+    cond:{t:'Conditions annuelles',d:'Croissance d’un indicateur vs N-1, seuil minimum ; évaluées au 31/12.',refs:['RG-VAR-11']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const QMIN = `<div class="banner warn" style="margin:12px 0 0">${'%I%'}<div class="bt"><b>Question ouverte : période d’appréciation de la marge minimum</b><span>La marge d’une mission est-elle appréciée sur le mois de la facture, sur le trimestre ou depuis le début de la mission ? À trancher en revue ; la maquette calcule sur le mois de la facture.</span></div></div>`;
+P.renderers.push(function(etat){
+  const qmin = QMIN.replace('%I%',P.icon('info'));
+  const plans = [['Plan Commercial 2026','v2','1er juil. 2026 → 31 déc. 2026','Commission sur marge (paliers)','15 %','Selim BOUAILA, Guillaume PICARD','Actif'],['Plan Commercial 2026','v1','1er janv. 2026 → 30 juin 2026','Commission sur marge (paliers)','12 %','Selim BOUAILA, Guillaume PICARD','Clos'],['Plan SDR 2026','v1','1er janv. 2026 → 31 déc. 2026','150 € par affaire · plafond 6 000 €','—','Lucas BERTRAND','Actif'],['Plan Responsable de BU 2026','v1','1er janv. 2026 → 31 déc. 2026','Direct + équipe (à confirmer)','15 %','Sophie GIRAUD, Nathalie GARNIER','Actif'],['Plan Directeur du développement 2026','v1','1er janv. 2026 → 31 déc. 2026','Direct + management sous conditions','15 %','Sébastien PARISE','Actif'],['Plan Commercial 2027','v1','1er janv. 2027 → 31 déc. 2027','Commission sur marge (paliers)','15 %','Selim BOUAILA, Guillaume PICARD','Brouillon']];
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Pilotage'],['Plans de variable','e-46-plans-variable.html']].concat(etat==='liste'?[]:[[etat==='bu'?'Plan Responsable de BU 2026':'Plan Commercial 2026']])) + K.ph({eyebrow:'Pilotage · variable commerciale',title:etat==='liste'?'Plans de variable':etat==='bu'?'Plan Responsable de BU 2026':'Plan Commercial 2026',badge:etat==='liste'?'':`<span class="pill t-green c-green">${etat==='version'?'v3 en brouillon':etat==='bu'?'v1 · actif':'v2 · actif'}</span>`,sub:etat==='liste'?'Les règles de calcul de la variable, datées et versionnées : une facture suit toujours le plan en vigueur à sa date.':'Composantes, barème, marge minimum par mission et bénéficiaires.',actions:etat==='liste'?K.btn('Nouveau plan',{cls:'pri',ic:'plus',e:'E-46C'}):K.btn('Nouvelle version',{cls:'pri',on:"PULSAR.setEtat('version')"})});
+  if (etat==='liste') { (document.getElementById('root')||{}).innerHTML = head + K.table({spec:'versions',title:'Plans',cols:[{l:'Plan',f:r=>`<b>${r[0]}</b> <span class="tag">${r[1]}</span>`},{l:'Validité',f:r=>r[2]},{l:'Composantes',f:r=>`<span data-spec="comp">${r[3]}</span>`},{l:'Marge minimum',r:1,f:r=>`<span data-spec="min">${r[4]}</span>`},{l:'Bénéficiaires',f:r=>r[5]},{l:'Statut',f:r=>`<span class="pill t-${r[6]==='Actif'?'green':r[6]==='Brouillon'?'amber':'slate'} c-${r[6]==='Actif'?'green':r[6]==='Brouillon'?'amber':'slate'}">${r[6]}</span>`}],rows:plans,rowE:r=>r[0].includes('BU')?"PULSAR.setEtat('bu')":"PULSAR.setEtat('plan')"}); return; }
+  const frise = K.card('Historique des versions',K.frise([{l:'v1',d:'1er janv. 2026',tip:'Marge minimum 12 %'},{l:'v2',d:'1er juil. 2026',tip:'Marge minimum 15 %, palier 25 % à 18 %',today:etat!=='version'},{l:'v3',d:'1er janv. 2027',plan:etat!=='version',tip:'Brouillon'}])+`<p class="muted" style="font-size:12.5px">Exemple : une facture émise le 15 juin 2026 est commissionnée selon la v1, une facture du 15 juillet selon la v2.</p>`,{ic:'calendar',tone:'sky',spec:'versions'});
+  const bar = K.card('Commission sur marge · paliers globaux',`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Borne basse (incluse)</th><th>Borne haute (exclue)</th><th class="r">Taux</th></tr></thead><tbody>${[['0 %','15 %','0 %'],['15 %','20 %','12 %'],['20 %','25 %','15 %'],['25 %','—','18 %']].map(r=>`<tr><td>${etat==='version'?`<input class="ctl" style="width:80px" value="${r[0]}">`:r[0]}</td><td>${r[1]}</td><td class="r"><b>${etat==='version'?`<input class="ctl" style="width:70px;text-align:right" value="${r[2]}">`:r[2]}</b></td></tr>`).join('')}</tbody></table></div>`,{ic:'calc',tone:'green',spec:'comp'});
+  const params = K.card('Paramètres',K.grid(200,K.field('mm','Marge minimum par mission',etat==='version'?'16 %':'15 %',{dis:etat!=='version',spec:'min',help:'Sous ce seuil, la mission ne génère aucune commission'})+K.field('fg','Fait générateur','Facture soldée',{sel:['Facture soldée','Signature'],dis:etat!=='version'})+K.field('pl','Plafond annuel','Aucun',{dis:etat!=='version',spec:'plafond'})+K.field('du','Valide du',etat==='version'?'01/01/2027':'01/07/2026',{dis:etat!=='version',req:1})+K.field('au','Au',etat==='version'?'31/12/2027':'31/12/2026',{dis:etat!=='version'}))+qmin,{ic:'settings',tone:'amber'});
+  const bu = K.card('Composantes du plan BU',K.rows([{ic:'user',tone:'green',t:'Composante directe',s:'Ses propres affaires · même barème que le plan Commercial v2'},{ic:'team',tone:'violet',t:'Commission d’équipe',s:'Exemple : 2 % de la marge des commerciaux rattachés à sa BU · hors affaires commissionnées en direct pour lui'},{ic:'chart',tone:'sky',t:'Condition annuelle',s:'Croissance de la marge régie de la BU ≥ 10 % vs 2025'}])+`<div class="banner warn" style="margin:12px 0 0">${P.icon('info')}<div class="bt"><b>Question ouverte : commission d’équipe du Responsable de BU</b><span>Assiette (toute la BU ou les seuls commerciaux rattachés), taux, et cumul avec la composante directe : à trancher en revue avant le développement du lot 2.</span></div></div>`,{ic:'layers',tone:'violet',spec:'cond'});
+  const ben = K.card('Bénéficiaires',K.table({tools:false,cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b>`},{l:'Du',f:r=>r[1]},{l:'Au',f:r=>r[2]},{l:'Plafond proraté',r:1,f:r=>`<span data-spec="plafond">${r[3]}</span>`}],rows:etat==='bu'?[['Sophie GIRAUD','1er janv. 2026','—','—'],['Nathalie GARNIER','1er mars 2026','—','— (entrée en mars : 10/12)']]:[['Selim BOUAILA','1er juil. 2026','31 déc. 2026','—'],['Guillaume PICARD','1er juil. 2026','31 déc. 2026','—']]}),{ic:'users',tone:'sky'});
+  (document.getElementById('root')||{}).innerHTML = head + (etat==='version'?K.banner('info','Nouvelle version en brouillon (v3)','Elle s’appliquera aux factures émises à partir du 1er janvier 2027. La v2 reste consultable et continue de s’appliquer à ses factures.',null,'versions'):'') + frise + K.grid(380,(etat==='bu'?bu:bar)+params) + ben + (etat==='version'?`<div style="display:flex;justify-content:flex-end;gap:8px">${K.btn('Annuler',{on:"PULSAR.setEtat('plan')"})}${K.btn('Activer la v3 au 1er janvier 2027',{cls:'pri',on:"PULSAR.setEtat('plan');PULSAR.toast('Version 3 programmée au 1er janvier 2027')"})}</div>`:'');
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

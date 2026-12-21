@@ -1,0 +1,30 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-103', titre:'Échéances RH', url:'/ressources/echeances', lot:5, lotDev:1,
+  roles:['SA','AD','ADV','MGR','DL'],
+  etats:[['toutes','Toutes les échéances'],['essai','Fins de période d’essai'],['entretiens','Entretiens professionnels'],['visites','Visites médicales'],['retard','Échéances dépassées']],
+  refs:['F-181','F-047','RG-RH-01','JOB-27'],
+  annotations:{
+    list:{t:'Échéancier',d:'Fin de période d’essai, entretien annuel, entretien professionnel, visite médicale : calculées pour chaque salarié. Le manager opérationnel voit celles de ses consultants (lecture) ; l’ADV les traite (Delivery en suppléance). Date de référence : date de l’événement.',refs:['F-181','RG-RH-01']},
+    essai:{t:'Fin de période d’essai',d:'Rappel à J-15 (JOB-27). Décision : confirmer, renouveler (si prévu au contrat) ou rompre ; délai de prévenance rappelé.',refs:['JOB-27','F-047']},
+    ent:{t:'Entretien professionnel',d:'Rappels : entretien annuel à J-30, entretien professionnel à J-60 ; visite médicale à J-30.',refs:['JOB-27','RG-RH-01']},
+    retard:{t:'Échéance dépassée',d:'Reste en tête de liste, en rouge, jusqu’à la saisie de l’événement réalisé.',refs:['JOB-27']}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const all = [['essai','Émilie FONTAINE','Fin de période d’essai','18 nov. 2026',8,'Décider : confirmer, renouveler ou rompre','Jessica VASSEUR'],['entretiens','Hugo PERRIN','Entretien professionnel','12 oct. 2026',-29,'Planifier l’entretien (2 ans depuis le dernier)','Jessica VASSEUR'],['visites','Alexandre DUPUIS','Visite d’information et de prévention','30 nov. 2026',20,'Rendez-vous à confirmer avec le service de santé','Isabelle MARCHAL'],['entretiens','Léa MOREAU','Entretien annuel','15 janv. 2027',66,'Planifier l’entretien annuel','Jessica VASSEUR'],['essai','Marie LAMBERT','Fin de période d’essai','4 déc. 2026',24,'Décision attendue avant le 19 nov. (J-15)','Jessica VASSEUR'],['visites','Paul GIRARD','Visite périodique','2 nov. 2026',-8,'Visite non réalisée','Isabelle MARCHAL']];
+  const rows = all.filter(r=> etat==='toutes' ? true : etat==='retard' ? r[4]<0 : r[0]===etat);
+  const late = all.filter(r=>r[4]<0).length;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Ressources','e-26-ressources.html'],['Échéances RH']]) + K.ph({eyebrow:'Ressources',title:'Échéances RH',sub:'Toutes les dates à ne pas laisser passer, calculées automatiquement depuis les dossiers salariés.',actions:K.btn('Exporter',{ic:'download'})}) +
+    K.kpis([['Dans les 30 jours',4,'','','','Échéances à venir sous 30 jours'],['Dépassées',late,'','','','Échéances passées sans événement saisi','','','coral'],['Fins d’essai à décider',2,'','','','Décision attendue à J-15'],['Entretiens 2026 réalisés','34/41','','','','Entretiens professionnels de l’année']]) +
+    (late && etat!=='essai' && etat!=='visites' ? K.banner('crit',`${late} échéances dépassées`,'Elles restent en tête de liste jusqu’à la saisie de l’événement réalisé.',K.btn('Voir',{cls:'sm dark',on:"PULSAR.setEtat('retard')"}),'retard'):'') +
+    `<div style="margin:6px 0 14px">${K.chips([['toutes','Toutes',all.length],['essai','Périodes d’essai',2],['entretiens','Entretiens',2],['visites','Visites médicales',2],['retard','Dépassées',late]],etat,'PULSAR.setEtat')}</div>` +
+    K.table({spec:'list',title:'Échéancier',cols:[{l:'Salarié',f:r=>`<a href="${P.href('E-27')}" data-e="E-27"><b>${r[1]}</b></a>`},{l:'Échéance',f:r=>`<span ${r[0]==='essai'?'data-spec="essai"':r[0]==='entretiens'?'data-spec="ent"':''}>${r[2]}</span>`},{l:'Date',f:r=>r[3]},{l:'Délai',f:r=>r[4]<0?K.due('r',`Dépassée de ${-r[4]} j`):r[4]<=15?K.due('o',`Dans ${r[4]} j`):K.due('g',`Dans ${r[4]} j`)},{l:'Action',f:r=>r[5]},{l:'Responsable',f:r=>r[6]},{l:'Statut',f:r=>r[4]<0?'<span class="pill t-coral c-coral">À traiter (tâche rouge ADV)</span>':'<span class="pill t-amber c-amber">À traiter</span>'},{l:'',f:r=>P.hasStrict('MGR')&&!P.has('ADV','AD','DL')?'<span class="muted" style="font-size:12px">Lecture</span>':K.btn(r[0]==='essai'?'Décider':'Traiter',{cls:'sm soft',on:r[0]==='essai'?"PULSAR._dec()":"PULSAR.toast('Convocation et compte rendu enregistrés : statut Traitée, manager informé (EM-35)')"})}],rows,empty:['Aucune échéance','Rien à traiter dans ce filtre.']});
+});
+P._dec = () => { K.drawer('dc','Fin de période d’essai · Émilie FONTAINE',K.dl([['Embauche','19 août 2026'],['Fin de période d’essai','18 nov. 2026'],['Renouvellement prévu au contrat','Oui, une fois, 3 mois'],['Délai de prévenance','48 h (présence de moins de 3 mois)']])+`<div class="lbl" style="margin:14px 0 8px">Décision</div>`+K.chips([['c','Confirmer'],['r','Renouveler'],['x','Rompre']],'c','void')+K.field('dm','Commentaire','',{area:2}),K.btn('Annuler',{on:"PULSAR.K.clear('dc')"})+K.btn('Enregistrer la décision',{cls:'pri',on:"PULSAR.K.clear('dc');PULSAR.toast('Décision enregistrée : courrier généré depuis le modèle')"}),{spec:'essai'}); };
+})();

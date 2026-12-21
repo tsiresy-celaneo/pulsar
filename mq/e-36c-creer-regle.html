@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Créer une règle de prime · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-36C', parent:'E-36', titre:'Créer une règle de prime', url:'/fin-de-mois/primes/regles/nouvelle', lot:5, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['saisie','Saisie'],['net','Montant exprimé en net']],
+  refs:['F-136','RG-PAI-04'],
+  annotations:{
+    rule:{t:'Règle de prime',d:'Condition, montant, périodicité et population ; la règle calcule chaque mois les primes dues, reprises dans le récapitulatif PayFit.',refs:['F-136']},
+    net:{t:'Montant net',d:'Un montant net est converti en brut estimé pour la paie ; le brut réel est constaté sur le bulletin.',refs:['RG-PAI-04']}
+  },
+  doc:{but:'Paramétrer une prime versée automatiquement aux salariés concernés.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  const net = etat==='net';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Fin de mois'],['Éléments variables de paie','E-36'],['Créer une règle de prime']],
+    eyebrow:'Paie', title:'Créer une règle de prime', sub:'La prime est calculée chaque mois et reprise dans le récapitulatif PayFit.',
+    back:['Éléments variables','E-36'],
+    sections:[
+      {t:'Règle',spec:'rule',html: F('rn','Nom','Prime de tutorat',{req:1})+F('rty','Type','Ponctuelle sur événement',{sel:['Au prorata des jours en mission','Sur présence en mission','Ponctuelle sur événement']})},
+      {t:'Condition',d:'Ce qui déclenche la prime.',html: F('rc','Condition','Tuteur désigné d’un nouvel arrivant, après sa période d’essai',{area:2})+K.checks(['Neutraliser les absences (congés, maladie)'],[0])},
+      {t:'Montant',spec:'net',html: G(160,F('rm','Montant',net?'300 €':'400 €',{req:1})+F('rb','Exprimé en',net?'Net':'Brut',{sel:['Brut','Net'],help:net?'≈ 385 € brut estimé pour la paie':''})+F('rp','Périodicité','Ponctuelle',{sel:['Mensuelle','Trimestrielle','Annuelle','Ponctuelle']}))},
+      {t:'Population',html: F('rpo','Bénéficiaires','Tous les salariés',{sel:['Tous les salariés','Productifs régie','Équipe interne']})+G(200,F('rd','Applicable à partir du','01/12/2026',{req:1})+F('rf','Jusqu’au','—'))},
+      {t:'Paie',html: F('rr','Rubrique PayFit','Prime exceptionnelle',{sel:['Prime exceptionnelle','Prime de mission','Prime d’assiduité','Prime de cooptation']})}
+    ],
+    aside: K.next(null,['La règle s’applique dès le mois de paie suivant la date d’effet.','Les primes calculées apparaissent dans le récapitulatif du mois, à saisir dans PayFit.']),
+    submit:['Créer la règle',"PULSAR.done('Règle de prime créée','e-36-elements-variables.html','E-36','regles')"]
+  });
+});
+
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

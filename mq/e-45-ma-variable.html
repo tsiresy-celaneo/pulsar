@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma variable · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-45', titre:'Ma variable', url:'/variable', lot:7, lotDev:2,
+  roles:['CO','SDR','BU','DD','SA','AD'],
+  etats:[['trimestre','Trimestre en cours'],['releve','Relevé du T3 (remis le 15 oct.)'],['conditions','Conditions annuelles'],['contester','Contester une ligne'],['perdue','Mission sous la marge minimum']],
+  refs:['F-104','RG-VAR-01','RG-VAR-03','RG-VAR-04','RG-VAR-05','RG-VAR-07','RG-VAR-08','RG-VAR-11','RG-VAR-14','RG-VAR-15','RG-VAR-16','JOB-12','JOB-13','UC-27','UC-28','EM-49','EM-50'],
+  notes:['Le contenu s’adapte au rôle : Commercial (commission sur marge), Partenaire interne SDR (prime par affaire), Responsable de BU et Directeur du développement (composante directe + management).','Question ouverte affichée : la commission d’équipe du Responsable de BU.'],
+  annotations:{
+    statuts:{t:'Statuts d’une prime',d:'Potentielle (pipeline pondéré) → théorique (facturé ou signé) → acquise (facture soldée, ou signature) → validée (Admin) → saisie PayFit → versée ; ou perdue / régularisée.',refs:['RG-VAR-04','RG-VAR-05']},
+    assiette:{t:'Assiette',d:'Marge brute des factures de l’affaire dans la période × quote-part d’attribution.',refs:['RG-VAR-01']},
+    bareme:{t:'Barème',d:'Paliers globaux : le taux du palier atteint s’applique à toute l’assiette. Tranches : chaque tranche reçoit son taux.',refs:['RG-VAR-03']},
+    plan:{t:'Plan appliqué',d:'Celui en vigueur à la date d’émission de la facture (ou de signature) ; affiché ligne par ligne avec sa version.',refs:['RG-VAR-15','UC-47']},
+    minimum:{t:'Marge minimum par mission',d:'Mission sous le seuil du plan : aucune commission. Au-dessus : calcul normal. Aucun seuil global.',refs:['RG-VAR-14']},
+    sdr:{t:'Prime par affaire (SDR)',d:'min(montant unitaire × N, plafond annuel − primes acquises) ; N = affaires dont la 1re facture est soldée dans le trimestre.',refs:['RG-VAR-08','RG-VAR-07']},
+    cond:{t:'Conditions annuelles',d:'Évaluées au 31/12 ; avant, « théorique sous condition » avec jauge ; non remplie = prime perdue.',refs:['RG-VAR-11','UC-27']},
+    contest:{t:'Contestation',d:'Dans les 30 jours de la remise, texte + pièce ; réponse sous 15 jours par le DD ou le BU, décision finale de l’Administrateur.',refs:['UC-28','EM-49','EM-50']},
+    releve:{t:'Relevé trimestriel',d:'Arrêté le 5 du mois suivant le trimestre, PDF remis au plus tard le 15.',refs:['JOB-12']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const pill = s => { const c={Potentielle:'slate',Théorique:'sky','Théorique sous condition':'violet',Acquise:'green',Validée:'teal',Versée:'green',Perdue:'coral'}[s]||'slate'; return `<span class="pill t-${c} c-${c}">${s}</span>`; };
+P.renderers.push(function(etat){
+  const sdr = P.hasStrict('SDR') && !P.hasStrict('CO','BU','DD');
+  const mgr = P.hasStrict('BU','DD');
+  const who = P.persona().n;
+  let lines, kp, plan;
+  if (sdr) {
+    plan = 'Plan SDR 2026 · v1 · 150 € par affaire, plafond 6 000 €/an';
+    lines = [['AF-2026-022 · Mutuelle des Hauts-de-Seine','1re facture soldée le 4 nov.','150 €','Acquise'],['AF-2026-031 · Clinique du Parc','Signée, 1re facture prévue en janvier','150 €','Théorique'],['AF-2026-035 · Groupe Vitalis','RDV qualifié, affaire en Candidat présenté','150 € × 40 %','Potentielle']];
+    kp = [['Acquis en 2026','2 250','€','15 affaires','up','Primes acquises depuis le 1er janvier','RG-VAR-08'],['Plafond restant','3 750','€','sur 6 000 €','','Plafond annuel − primes acquises','RG-VAR-07'],['Théorique','300','€','2 affaires signées','','Signées, 1re facture non soldée','RG-VAR-04'],['Potentiel','420','€','pipeline pondéré','','Affaires ouvertes × probabilité de l’étape','RG-VAR-04']];
+  } else {
+    plan = 'Plan Commercial 2026 · v2 (depuis le 1er juillet) · paliers globaux sur la marge · marge minimum par mission : 15 %';
+    lines = [['F-2026-0386 · Banque Arcadia · CM-2026-0042','Marge 3 383 € (24,8 %) × 100 % · palier 20–25 % : 15 %','507 €','Acquise','v2'],['F-2026-0392 · Groupe Hélios · CM-2026-0051','Marge 1 897 € (17,0 %) × 100 % · palier 15–20 % : 12 %','228 €','Acquise','v2'],['F-2026-0409 · Banque Arcadia · CM-2026-0042','Marge 3 229 € (24,8 %) × 15 % · soldée le 9 nov.','484 €','Acquise','v2'],['F-2026-0398 · Groupe Hélios · CM-2026-0051','Marge 2 543 € × 12 % · facture en retard de 25 jours','305 €','Théorique','v2'],['AF-2026-031 · Clinique du Parc','Pipeline 60 % · marge prévue 26 %','1 180 € × 60 %','Potentielle','v2']];
+    if (P.hasStrict('BU') && !P.hasStrict('CO')) { plan = 'Plan Responsable de BU 2026 · v1 · direct (barème Commercial v2) + équipe (à confirmer) · marge minimum par mission : 15 %'; lines = [['F-2026-0412 · Transports Ligériens · CM-2026-0038','Direct · marge 2 809 € × 100 % · taux 15 %','421 €','Théorique'],['Équipe · F-2026-0386 · Banque Arcadia (Selim BOUAILA)','Management · exemple : marge 3 383 € × 2 %','68 €','Théorique sous condition'],['Équipe · F-2026-0392 · Groupe Hélios (Selim BOUAILA)','Management · exemple : marge 1 897 € × 2 %','38 €','Théorique sous condition']]; }
+    if (P.hasStrict('DD') && !P.hasStrict('CO','BU')) { plan = 'Plan Directeur du développement 2026 · v1 · direct + management sous conditions annuelles'; lines = [['F-2026-0401 · Caisse Régionale Atlantique','Direct · quote-part 30 % · marge 7 210 € × 30 % × 18 %','389 €','Acquise'],['Équipe · F-2026-0386 · Banque Arcadia','Management · marge 3 383 € × 3 % (hors affaires commissionnées en direct)','101 €','Théorique sous condition'],['Équipe · F-2026-0409 · Banque Arcadia','Management · marge 3 249 € × 3 %','97 €','Théorique sous condition']]; }
+    if (etat==='perdue') lines.splice(1,0,['F-2026-0397 · Énergies du Rhône · CM-2026-0050','Marge de la mission 12,4 % < 15 % (marge minimum)','0 €','Perdue','v2']);
+    kp = [['Acquis au T4','1 219','€','3 factures soldées','up','Primes dont le fait générateur est réalisé','RG-VAR-04'],['Théorique','305','€','1 facture en retard de paiement','','Facturé, non soldé','RG-VAR-05'],['Potentiel','708','€','pipeline pondéré','','Affaires ouvertes × probabilité','RG-VAR-04'],['Cumul 2026 versé','9 840','€','T1 à T3','','Primes versées (constatées sur bulletin)','RG-VAR-04']];
+  }
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Ma variable']]) + K.ph({eyebrow:`Ma variable · ${who}`,title:'Ma variable',sub:'Ce que vous avez gagné, ce qui est en route, et pourquoi : chaque ligne explique son calcul.',actions:K.btn('Relevé du T3 (PDF)',{ic:'download',on:"PULSAR.setEtat('releve')"})+K.btn('Simulateur',{e:'E-53',ic:'calc'})});
+  const ladder = `<div data-spec="statuts" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;font-size:12px">${['Potentielle','Théorique','Acquise','Validée','Saisie PayFit','Versée'].map((s,i)=>`<span style="display:flex;align-items:center;gap:6px">${i?'<span class="muted">→</span>':''}${pill(s)}</span>`).join('')}</div>`;
+  const planCard = `<div class="muted" style="font-size:12.5px;margin-bottom:10px" data-spec="plan">${P.icon('book','s14')} ${plan}</div>`;
+  const tbl = K.table({spec:sdr?'sdr':'assiette',title:etat==='releve'?'Relevé du 3e trimestre 2026':'Lignes du 4e trimestre',cols:[{l:sdr?'Affaire':'Facture / affaire',f:r=>`<b>${r[0]}</b>`},{l:'Calcul',f:r=>`<span style="font-size:12.5px" ${r[3]==='Perdue'?'data-spec="minimum"':''}>${r[1]}</span>`},{l:'Prime',r:1,f:r=>`<b>${r[2]}</b>`},{l:'Statut',f:r=>pill(r[3])},{l:'',f:r=>r[3]==='Acquise'||r[3]==='Perdue'?K.btn('Contester',{cls:'sm ghost',on:"PULSAR.setEtat('contester')"}):''}],rows:etat==='releve'?(sdr?[['AF-2026-014 · Clinique Saint-Roch','1re facture soldée le 12 août','150 €','Versée'],['AF-2026-018 · Groupe Vitalis','1re facture soldée le 28 sept.','150 €','Versée']]:[['F-2026-0331 · Banque Arcadia','Marge 3 120 € (24,8 %) × 15 %','468 €','Versée'],['F-2026-0344 · Transports Ligériens','Marge 2 690 € (23,1 %) × 50 % (quote-part) × 15 %','202 €','Versée'],['F-2026-0352 · Groupe Hélios','Marge 1 910 € × 12 % (plan v1, facture du 30 juin, soldée en juillet)','229 €','Versée']]):lines});
+  const bareme = sdr?'':K.card('Barème de votre plan',K.table({tools:false,cols:[{l:'Taux de marge de la mission',f:r=>r[0]},{l:'Taux de commission',r:1,f:r=>`<b>${r[1]}</b>`}],rows:[['< 15 %','0 % (marge minimum)'],['≥ 15 % et < 20 %','12 %'],['≥ 20 % et < 25 %','15 %'],['≥ 25 %','18 %']]})+`<p class="muted" style="font-size:12px;margin-top:8px">Paliers globaux : le taux atteint s’applique à toute l’assiette.</p>`,{ic:'calc',tone:'sky',spec:'bareme'});
+  const conds = mgr ? K.card('Conditions annuelles',`${[['Croissance de la marge régie de l’équipe vs 2025','+9,2 % sur +10 % requis',92]].concat(P.hasStrict('DD')?[['Forfait : 300 k€ signés dans l’année','214 k€ sur 300 k€',71]]:[]).map(c=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>${c[0]}</b><span>${c[1]}</span></div>${K.bar(c[2],100,c[2]>=100?'var(--green)':'var(--violet-ink,#7C3AED)',10)}</div>`).join('')}<div class="muted" style="font-size:12.5px">Composante management : 4 120 € <b>théorique sous condition</b>, évaluée au 31 décembre.</div>`+(P.hasStrict('BU')?`<div class="banner warn" style="margin:12px 0 0">${P.icon('info')}<div class="bt"><b>Question ouverte : commission d’équipe du Responsable de BU</b><span>Assiette (marge de toute la BU ou des seuls commerciaux rattachés), taux et conditions restent à trancher en revue. La maquette affiche un exemple.</span></div></div>`:''),{ic:'chart',tone:'violet',spec:'cond'}) : '';
+  (document.getElementById('root')||{}).innerHTML = head + (etat==='releve'?K.banner('ok','Relevé du T3 remis le 15 octobre','Vous pouvez le contester jusqu’au 14 novembre (30 jours).',K.btn('Télécharger le PDF',{cls:'sm dark',ic:'download'}),'releve'):'') + (etat==='perdue'?K.banner('warn','Une mission sous la marge minimum ce trimestre','CM-2026-0050 (Énergies du Rhône) : marge de 12,4 % pour un minimum de 15 %. Aucune commission sur ses factures.',K.btn('Voir le contrat',{cls:'sm dark',e:'E-21'}),'minimum'):'') + K.kpis(kp) + ladder + planCard + (etat==='conditions'&&!mgr?K.banner('info','Pas de condition annuelle dans votre plan','Les conditions annuelles concernent les plans BU et Directeur du développement.',null):'') + (mgr&&(etat==='conditions'||etat==='trimestre')?conds:'') + tbl + bareme;
+  K.clear('ct');
+  if (etat==='contester') K.drawer('ct','Contester une ligne',K.dl([['Ligne','F-2026-0386 · Banque Arcadia · 507 €'],['Relevé','T4 2026 (provisoire)'],['Délai','30 jours après la remise du relevé']])+K.field('cm','Votre explication','La quote-part devrait être de 100 % : je suis seul attributaire depuis l’avenant de juillet.',{area:4,req:1})+`<div style="border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--muted)">Joindre une pièce (facultatif)</div>`+K.steps(['Contestation','Réponse DD / BU (15 j)','Décision Administrateur'],0),K.btn('Annuler',{on:"PULSAR.setEtat('trimestre')"})+K.btn('Envoyer la contestation',{cls:'pri',on:"PULSAR.setEtat('trimestre');PULSAR.toast('Contestation envoyée à Sébastien PARISE et Sophie GIRAUD')"}),{spec:'contest',close:"PULSAR.setEtat('trimestre')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

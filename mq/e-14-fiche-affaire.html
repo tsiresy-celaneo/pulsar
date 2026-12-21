@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche affaire · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-14', titre:'Fiche affaire', url:'/crm/affaires/:id', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','AV','DL'],
+  etats:[['details','Détails'],['positionnements','Positionnements'],['double','Double présentation bloquée'],['proposition','Proposition'],['rdv','RDV et comptes rendus'],['emails','Emails'],['documents','Documents'],['signee','Affaire signée'],['perdue','Passer en perdue'],['ia-cv','IA · analyser un CV'],['ia-cv-res','IA · résultat du matching'],['ia-cv-ok','IA · candidat intégré, DC CELANEO'],['ia-top10','IA · rechercher les bons candidats'],['prop-gen','Générer la proposition']],
+  refs:['F-121','F-123','F-124','F-129','F-177','RG-CRM-03','RG-CRM-06','RG-VAR-02','RG-VAR-14','UC-09'],
+  notes:['Avant-vente : fiche visible et modifiable s’il est contributeur, sans aucun TJM, marge ni prime (CA-270).','À la signature : contrat de mission créé en brouillon pré-rempli, tâche ADV (UC-09) et animation de félicitations.'],
+  annotations:{
+    stage:{t:'Étape de l’affaire',d:'Stepper des 6 étapes avec probabilité. En régie, l’étape est déduite du meilleur positionnement.',refs:['RG-CRM-06']},
+    head:{t:'En-tête affaire',d:'Étape, montant pondéré, marge prévisionnelle, prochaine action, apporteur, client final, catégorie de forecast.',refs:['F-121','F-182']},
+    attrib:{t:'Attribution',d:'Quote-parts dont la somme vaut 100 %, fixées à la création, modifiables par le Directeur du développement seulement, avec historique.',refs:['RG-VAR-02','RG-VAR-16']},
+    pos:{t:'Positionnements',d:'Proposé → Candidat présenté → Entretien client → Retenu → Contrat signé ; Perdu à toute étape. Un couple besoin + candidat est unique.',refs:['RG-CRM-03']},
+    prop:{t:'Proposition commerciale régie',d:'Générée depuis le modèle, signée électroniquement. Contrôle de la marge prévisionnelle vs la « marge minimum par mission » du plan de commission (une mission sous ce seuil ne génère aucune commission).',refs:['F-129','RG-VAR-14']},
+    readai:{t:'Compte rendu Read AI',d:'Rattaché au RDV via l’invitation ; l’IA propose des mises à jour de l’affaire que l’utilisateur accepte une par une.',refs:['F-123','JOB-15']},
+    win:{t:'Affaire signée',d:'Crée le contrat de mission en brouillon pré-rempli (client, ressource, TJM, dates, commercial, attribution), rattaché au contrat cadre ; tâche et notification à l’ADV ; prime à la signature acquise.',refs:['UC-09','RG-VAR-04']},
+    lost:{t:'Affaire perdue',d:'Motif de perte obligatoire (liste paramétrable).',refs:['F-121']}
+  },
+  doc:{but:'Une affaire de bout en bout : candidats proposés, proposition, échanges avec le client et décision.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const money = K.money(), signee = etat==='signee';
+  const etape = signee ? 'Contrat signé' : 'Candidat présenté', idx = P.ETAPES.findIndex(e=>e[0]===etape);
+  const tab = ['signee','perdue','ia-cv','ia-cv-res','ia-cv-ok','ia-top10'].includes(etat) ? 'details' : etat==='double' ? 'positionnements' : etat==='prop-gen' ? 'proposition' : etat;
+  const stepper = `<div data-spec="stage" style="display:flex;gap:4px;margin:6px 0 16px;flex-wrap:wrap">${P.ETAPES.map(([e,p],i)=>`<div style="flex:1;min-width:110px;padding:8px 10px;border-radius:12px;background:${i<idx?'var(--mint)':i===idx?'var(--green)':'var(--surface)'};color:${i===idx?'var(--on-green)':i<idx?'var(--green-ink)':'var(--muted)'};border:1px solid ${i<=idx?'transparent':'var(--line)'};font-size:12.5px;font-weight:700"><div>${e}</div><div style="font-size:11px;opacity:.8">${p} %</div></div>`).join('')}</div>`;
+  const pos = [['Antoine MORIN','Candidat','Candidat présenté','Entretien client le 12 nov. 14 h','92'],['Céline FAURE','Candidat','Proposé','Dossier de compétences à valider','71']];
+  const B = {
+    details: (etat==='ia-cv-ok'?K.banner('ok','Mehdi HADDAD intégré au Sourcing (CAN-1190)','CV converti au dossier de compétences CELANEO : 20261110_DC_HADDAD-Mehdi_v01.pdf (modèle « Dossier de compétences CELANEO » v01). Le candidat peut être positionné sur l’affaire.',K.btn('Ouvrir la fiche candidat',{cls:'sm',e:'E-19'})+' '+K.btn('Positionner sur AF-2026-031',{cls:'sm pri',on:"PULSAR.toast('Mehdi HADDAD positionné sur AF-2026-031 : étape « Candidat proposé »')"}),'ia'):'')+`<div class="grid g3"><div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">${K.card('Besoin du client',`<div class="rte" data-spec="rte"><div class="rte-bar" role="toolbar" aria-label="Mise en forme">${[['B','bold','Gras'],['I','italic','Italique'],['U','underline','Souligné'],['•','insertUnorderedList','Liste à puces'],['1.','insertOrderedList','Liste numérotée']].map(x=>`<button type="button" class="rte-b" title="${x[2]}" aria-label="${x[2]}" onmousedown="event.preventDefault()" onclick="document.execCommand('${x[1]}')">${x[0]}</button>`).join('')}<button type="button" class="rte-b" title="Lien" aria-label="Insérer un lien" onmousedown="event.preventDefault()" onclick="document.execCommand('createLink',false,'https://')">Lien</button><span class="rte-h">Collez le descriptif de mission : la mise en forme est conservée.</span></div><div class="rte-ed ctl" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descriptif du besoin"><p><b>Contexte</b> · Groupe Hélios refond l’espace client web (1,2 million de comptes). Équipe produit de 6 personnes, Scrum, sprints de 2 semaines.</p><p><b>Missions</b></p><ul><li>Développer les nouveaux parcours en React 18 et TypeScript</li><li>Migrer progressivement les écrans Angular existants</li><li>Écrire les tests (Jest, Playwright) et participer aux revues de code</li></ul><p><b>Compétences requises</b> · 7 ans et plus en front-end, React 18, TypeScript, tests automatisés. GraphQL apprécié. Accessibilité RGAA souhaitée.</p><p><b>Conditions</b> · Lyon Part-Dieu, 2 jours de télétravail par semaine, démarrage le 4 janvier 2027, 12 mois renouvelables.</p></div></div>`+K.dl([['Besoin lié','<a href="'+P.href('E-17')+'" data-e="E-17">BES-0217</a> · reçu le 6 nov.'],['Démarrage','4 janvier 2027'],['Durée','12 mois renouvelables'],['Lieu','Lyon'],money?['TJM visé','650 – 700 €']:null,['Source','Besoin client']],130)+`<div class="lbl" style="margin:14px 0 6px">Pièces jointes</div>`+K.rows([{ic:'file',tone:'coral',t:'20261106_Fiche-de-poste_HELIOS_React.pdf',s:'PDF · 214 Ko · ajouté par Selim BOUAILA le 6 nov.',right:K.btn('Ouvrir',{cls:'sm ghost',on:"PULSAR.toast('Aperçu du PDF ouvert')"})+K.btn('Retirer',{cls:'sm ghost',on:"PULSAR.rmRow(this,'Pièce jointe retirée de l’affaire')"})},{ic:'file',tone:'sky',t:'Organigramme équipe produit.docx',s:'Word · 48 Ko · ajouté le 7 nov.',right:K.btn('Ouvrir',{cls:'sm ghost',on:"PULSAR.toast('Document ouvert')"})+K.btn('Retirer',{cls:'sm ghost',on:"PULSAR.rmRow(this,'Pièce jointe retirée de l’affaire')"})}])+`<div style="border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--muted);margin-top:8px" data-spec="pj">Déposez une fiche de poste ou un descriptif (PDF, Word, 10 Mo maximum) ou cliquez pour choisir</div>`,{ic:'briefcase',spec:'besoin',action:K.btn('Analyser un CV',{cls:'sm soft',ic:'sparkle',on:"PULSAR.setEtat('ia-cv')"})+' '+K.btn('Rechercher les bons candidats',{cls:'sm pri',ic:'search',on:"PULSAR.setEtat('ia-top10')"})})}
+      ${K.card('Prochaine action',K.rows([{ic:'calendar',tone:'violet',t:'Entretien client d’Antoine MORIN',s:'12 nov. 14 h · Olivier MOREL',right:K.btn('Brief',{cls:'sm ghost',on:"PULSAR.briefAsk('Antoine MORIN','Groupe Hélios','12 nov. 14 h','Olivier MOREL')"})},{ic:'file',tone:'amber',t:'Préparer la proposition régie',s:'Après l’entretien',right:K.btn('Préparer',{cls:'sm soft',on:"PULSAR.setEtat('proposition')"})}]),{ic:'clock',tone:'amber'})}</div>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${K.card('Attribution',K.rows([{av:'SB',avc:'amber',t:'Selim BOUAILA',s:'Commercial en charge · depuis le 6 nov.',right:'<b>100 %</b>'}])+`<p class="help" style="margin-top:8px">Modifiable par le Directeur du développement uniquement, avec historique.</p>`,{ic:'users',tone:'amber',spec:'attrib'})}
+      ${K.card('Contributeurs',K.rows([{av:'TL',avc:'teal',t:'Thomas LEMAIRE',s:'Avant-vente · section architecture'},{av:'CM',avc:'violet',t:'Camille MAROIS',s:'Delivery · sourcing'}]),{ic:'users',tone:'sky'})}</div></div>`,
+    positionnements: (etat==='double'?K.banner('crit','Céline FAURE est déjà présentée sur ce besoin','Une seconde présentation du même candidat sur le même besoin est bloquée, quel que soit l’auteur (présentée par Camille MAROIS le 7 nov.).',null,'pos'):'')+K.table({spec:'pos',title:'Positionnements',sub:'L’étape de l’affaire suit le meilleur positionnement',cols:[{l:'Candidat ou consultant',f:r=>`<b>${r[0]}</b><div class="muted" style="font-size:12px">${r[1]}</div>`},{l:'Étape',f:r=>P.badge('Positionnement',r[2])},{l:'Suite',f:r=>r[3]},{l:'Adéquation',f:r=>`<b>${r[4]} %</b>`}],rows:pos,rowE:'E-19',extra:K.btn('Positionner',{cls:'sm pri',ic:'plus',on:"PULSAR.setEtat('double')"})}),
+    proposition: K.card('Proposition commerciale régie',`${K.steps(['Rédaction','Revue','Envoyée','Signée'],0)}${money?K.grid(170,K.field('tjm','TJM proposé','680 €',{num:1})+K.field('dur','Durée','12 mois',{})+K.field('dem','Démarrage','04/01/2027',{})+K.field('prof','Profil','Antoine MORIN',{sel:['Antoine MORIN','Céline FAURE']})):K.banner('info','Montants masqués','Vous rédigez la section technique ; les montants sont gérés par le commercial.')}
+      ${money?`<div class="card" style="padding:14px 16px;box-shadow:none;margin-bottom:12px" data-spec="prop"><div style="display:flex;gap:20px;flex-wrap:wrap"><div><div class="lbl">Coût jour estimé</div><b class="num" style="font-size:18px">503 €</b></div><div><div class="lbl">Marge prévisionnelle</div><b class="num" style="font-size:18px;color:var(--green-ink)">26,0 %</b></div><div><div class="lbl">Marge minimum du plan</div><b class="num" style="font-size:18px">15 %</b></div><div style="align-self:center">${K.btn('Ouvrir le simulateur',{cls:'sm ghost',ic:'calc',e:'E-53'})}</div></div><p class="ok-msg" style="margin-top:8px">${P.icon('check','s14')}Au-dessus de la marge minimum par mission : la commission sera calculée.</p></div>`:''}
+      ${K.field('sec','Section technique (Thomas LEMAIRE)','Architecture front React 18, migration progressive depuis Angular, tests automatisés…',{area:3})}`,{ic:'file',tone:'amber',action:K.btn('Générer la proposition',{cls:'pri sm',ic:'sparkle',on:"PULSAR.setEtat('prop-gen')"})}),
+    rdv: K.card('RDV et comptes rendus',`${K.rows([{ic:'calendar',tone:'violet',t:'Qualification du besoin avec Olivier MOREL',s:'6 nov. 9 h 30 · 34 min · Read AI'}])}<div class="card" data-spec="readai" style="padding:14px 16px;box-shadow:none;margin-top:10px;background:var(--violet)"><div class="eyebrow" style="color:var(--violet-ink)">${P.icon('sparkle','s14')}Propositions de mise à jour issues du compte rendu</div>${[['Démarrage souhaité','4 janvier 2027'],money?['Budget annoncé','650 – 700 € par jour']:null,['Décideur','Olivier MOREL, avec validation de la DSI'],['Prochaine étape','Entretien technique avec l’équipe le 12 nov.']].filter(Boolean).map(x=>`<div class="row" style="border-color:rgba(0,0,0,.06)"><span class="rt"><b>${x[0]}</b><small>${x[1]}</small></span><button class="btn sm soft" onclick="this.textContent='Appliqué';this.disabled=true">Appliquer</button><button class="btn sm ghost">Ignorer</button></div>`).join('')}</div>`,{ic:'calendar',tone:'violet'}),
+    emails: K.table({title:'Emails de l’affaire',cols:[{l:'Date',f:r=>r[0]},{l:'Objet',f:r=>`<b>${r[1]}</b>`},{l:'De / À',f:r=>r[2]}],rows:[['7 nov.','Dossier de compétences · Antoine MORIN','Selim BOUAILA → Olivier MOREL'],['6 nov.','Besoin développeur React senior','Olivier MOREL → Selim BOUAILA']]}),
+    documents: K.card('Documents',K.rows([{ic:'file',tone:'violet',t:'Dossier de compétences · Antoine MORIN',s:'20261107_DC_MORIN-Antoine_v01.pdf'},{ic:'file',tone:'violet',t:'Fiche de besoin client',s:'20261106_BESOIN_HELIOS_v01.pdf'}]),{ic:'file',tone:'violet'})
+  };
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Commercial ESN'],['Pipeline ESN','e-13-pipeline.html?etat=kanban'],['AF-2026-031']]) +
+    (signee?K.banner('ok','Bravo, affaire signée !','Le contrat de mission CM-2026-0061 est créé en brouillon, pré-rempli et rattaché au client. Isabelle MARCHAL (ADV) a reçu la tâche de le compléter. Prime à la signature acquise.',K.btn('Ouvrir le contrat',{cls:'sm dark',e:'E-22'}),'win'):'') +
+    K.fiche({spec:'head',ic:'briefcase',tone:'amber',eyebrow:'Affaire régie · AF-2026-031',title:'Développeur React senior',badge:P.badge('Affaire',etape),sub:'<a href="'+P.href('E-11')+'" data-e="E-11">Groupe Hélios</a> · client final : — · apporteur : besoin client · forecast : Probable (décembre)',
+      actions:(money?K.btn('Simuler',{ic:'calc',e:'E-53'}):'')+K.btn('Passer en perdue',{on:"PULSAR.setEtat('perdue')"})+K.btn(signee?'Ouvrir le contrat':'Marquer comme signée',{cls:'pri',on:signee?'':"PULSAR.setEtat('signee')",e:signee?'E-22':null}),
+      kpis:money?[['Montant','132 000 €'],['Pondéré','39 600 €','Montant × probabilité de l’étape (30 %).','RG-CRM-06'],['Marge prévue','26,0 %'],['Prochaine action','Entretien 12 nov.']]:[['Étape','Candidat présenté'],['Prochaine action','Entretien 12 nov.'],['Votre rôle','Contributeur']],
+      tabs:[['details','Détails'],['positionnements','Positionnements',2],['proposition','Proposition'],['rdv','RDV et comptes rendus',1],['emails','Emails',2],['documents','Documents',2]],cur:tab}) + stepper + B[tab];
+  K.clear('lost','iacv','iares','itop','pgen');
+  const IA = `<span class="pill t-violet c-violet">${P.icon('sparkle','s14')} IA · Claude</span>`;
+  if (etat==='ia-cv') K.modal('iacv','Analyser un CV pour AF-2026-031',`<p class="help" style="margin-bottom:12px">${IA} L’IA compare le CV au besoin (descriptif, pièces jointes, TJM, lieu) et donne un indice d’adéquation de 0 à 10. Clé API Claude : Paramètres › Connecteurs.</p><div class="grid g2" style="gap:12px"><div class="card" style="padding:14px;box-shadow:none" data-spec="ia-src"><b>Téléverser un CV reçu</b><p class="help">Candidat absent de Pulsar : PDF ou Word.</p><div style="border:1.5px dashed var(--line-2);border-radius:12px;padding:16px;text-align:center;font-size:13px;color:var(--muted);margin-top:8px">CV_Mehdi-HADDAD_2026.pdf · 312 Ko</div></div><div class="card" style="padding:14px;box-shadow:none"><b>Choisir un candidat du Sourcing</b><p class="help">Candidat déjà dans Pulsar.</p>${K.field('iac','Candidat','',{sel:['','Antoine MORIN · Développeur React senior','Céline FAURE · Développeuse React','Romain MARCHETTI · Lead front React','Sarah BENSAÏD · Développeuse React / Next.js','Élodie MARTY · Développeuse Angular et React','Karim BENALI · Développeur full stack']})}</div></div>`,K.btn('Annuler',{on:"PULSAR.setEtat('details')"})+K.btn('Lancer l’analyse',{cls:'pri',ic:'sparkle',on:"PULSAR.setEtat('ia-cv-res')"}),{w:760,spec:'ia-cv'});
+  if (etat==='ia-cv-res') K.modal('iares','Adéquation · Mehdi HADDAD ↔ AF-2026-031',`<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px" data-spec="ia-score"><div class="ia-score"><b>8</b><small>/10</small></div><div style="flex:1;min-width:240px"><b>Très bonne adéquation</b><p class="help">CV externe : Mehdi HADDAD n’est pas dans Pulsar. Développeur front-end, 8 ans d’expérience, Lyon. ${IA}</p></div></div><div class="grid g2" style="gap:12px"><div class="card" style="padding:14px;box-shadow:none"><div class="eyebrow" style="color:var(--green-ink)">Ce qui correspond</div><ul class="ia-l"><li>8 ans de front-end, dont 5 en React et TypeScript</li><li>Tests automatisés : Jest, Playwright, CI GitLab</li><li>Espace client à fort trafic (banque en ligne, 800 000 comptes)</li><li>Basé à Lyon, disponible le 4 janvier</li></ul></div><div class="card" style="padding:14px;box-shadow:none"><div class="eyebrow" style="color:var(--coral-ink)">Ce qui ne correspond pas</div><ul class="ia-l"><li>Pas d’expérience Angular : la migration demandera un appui</li><li>GraphQL non mentionné</li><li>TJM attendu 720 €, au-dessus de la fourchette 650 – 700 €</li></ul></div></div><p class="help" style="margin-top:10px">Si vous quittez, rien n’est enregistré et le CV n’est pas conservé.</p>`,K.btn('Quitter',{on:"PULSAR.setEtat('details');PULSAR.toast('Analyse fermée : rien n’a été enregistré',null,'info')"})+K.btn('Ça m’intéresse',{cls:'pri',on:"PULSAR.setEtat('ia-cv-ok')"}),{w:780,spec:'ia-res'});
+  if (etat==='ia-top10') { const C=[['Antoine MORIN','Développeur React senior · 9 ans','9,1','React 18, TypeScript, GraphQL, migration Angular','Sous 1 mois','Lyon','Déjà positionné'],['Romain MARCHETTI','Lead front React · 10 ans','8,6','Encadrement, React, design system, Playwright','6 janv.','Villeurbanne',''],['Sarah BENSAÏD','Développeuse React / Next.js · 7 ans','8,2','React 18, TypeScript, accessibilité RGAA','Immédiate','Lyon',''],['Thomas NGUYEN','Développeur React · 6 ans','7,8','React, React Native, tests Jest','1er févr.','Grenoble (télétravail)',''],['Élodie MARTY','Développeuse Angular et React · 8 ans','7,5','Migration Angular → React, TypeScript','Sous 2 mois','Lyon',''],['Karim BENALI','Développeur full stack · 9 ans','7,2','Node.js, React, GraphQL','Immédiate','Saint-Étienne',''],['Céline FAURE','Développeuse React · 4 ans','7,1','React, TypeScript','Sous 1 mois','Lyon','Déjà positionnée'],['Maxime LEFÈVRE','Développeur React · 5 ans','6,9','React, Redux, Cypress','Sous 1 mois','Paris (mobile)',''],['Inès DUPRÉ','Développeuse front-end · 6 ans','6,6','Vue.js, React, accessibilité','Sous 3 mois','Lyon',''],['Romain GAUTIER','Développeur React · 3 ans','6,3','React, TypeScript','Immédiate','Lyon','']];
+    K.modal('itop','Les 10 candidats qui correspondent le mieux à AF-2026-031',`<p class="help" style="margin-bottom:10px">${IA} Recherche dans les 312 candidats du Sourcing · critères : compétences, séniorité, localisation, disponibilité, prétentions.</p>`+K.table({tools:false,spec:'ia-top',cols:[{l:'#',f:r=>`<b>${C.indexOf(r)+1}</b>`},{l:'Candidat',f:r=>`<b>${r[0]}</b><div class="muted" style="font-size:12px">${r[1]}</div>${r[6]?`<span class="pill t-amber c-amber" style="margin-top:4px">${r[6]}</span>`:''}`},{l:'Indice',r:1,f:r=>`<b class="num">${r[2]}</b><small class="muted">/10</small>`},{l:'Points forts',k:3},{l:'Disponibilité',k:4},{l:'Lieu',k:5},{l:'',f:r=>'<span style="display:inline-flex;gap:6px;white-space:nowrap">'+K.btn('Voir le CV',{cls:'sm ghost',on:"event.stopPropagation();PULSAR.toast('CV de "+r[0]+" ouvert (PDF)')"})+K.btn('Fiche',{cls:'sm soft',e:'E-19'})+'</span>'}],rows:C}),K.btn('Fermer',{on:"PULSAR.setEtat('details')"}),{w:1060}); }
+  if (etat==='prop-gen') K.modal('pgen','Générer la proposition · AF-2026-031',`<p class="help" style="margin-bottom:12px">${IA} Rédigée à partir du besoin et du dossier de compétences. Relisez avant d’envoyer.</p><div class="lbl" style="margin-bottom:6px">1. Dossier de compétences</div>`+K.rows([{ic:'file',tone:'coral',t:'20261110_DC_MORIN-Antoine_v02.pdf',s:'Format CELANEO · 4 pages',right:K.btn('Télécharger le PDF',{cls:'sm',ic:'download',on:"PULSAR.toast('20261110_DC_MORIN-Antoine_v02.pdf téléchargé')"})}])+`<div style="margin-top:14px"></div>`+K.field('pg-o','2. Objet de l’email','Proposition de profil · Développeur React senior (AF-2026-031) · Antoine MORIN')+K.field('pg-c','3. Corps de l’email',`Bonjour Olivier,
+
+Suite à votre besoin du 6 novembre pour le renfort React de l’espace client, je vous propose la candidature d’Antoine MORIN.
+
+Ses forces par rapport à votre besoin
+• 9 ans de React, dont 4 sur React 18 et TypeScript chez des grands comptes
+• A mené une migration Angular vers React chez un assureur (18 mois)
+• Culture des tests automatisés : Jest, Playwright, intégration continue
+
+Comment il répond à vos exigences
+• Séniorité : 9 ans, pour 7 ans et plus demandés
+• Scrum en équipe de 6 : habitué, ancien référent technique
+• Lyon, 2 jours de télétravail : il habite Lyon et peut démarrer le 4 janvier
+
+Son profil en quelques mots
+Développeur front-end senior, pédagogue, il accompagne les plus juniors et s’investit dans l’accessibilité.
+
+Vous trouverez son dossier de compétences en pièce jointe. Je vous propose un entretien la semaine prochaine.
+
+Bien cordialement,
+Selim BOUAILA`,{area:16}),K.btn('Fermer',{on:"PULSAR.setEtat('proposition')"})+K.btn('Copier le texte',{on:"PULSAR.toast('Objet et corps copiés')"})+K.btn('Créer le brouillon dans Gmail',{cls:'pri',on:"PULSAR.toast('Brouillon créé dans Gmail, PDF joint ; l’email sera rattaché à l’affaire')"}),{w:820,spec:'prop-gen',close:"PULSAR.setEtat('proposition')"});
+
+  if (etat==='perdue') K.modal('lost','Passer l’affaire en perdue',K.field('mo','Motif de perte','TJM au-dessus du budget',{sel:['TJM au-dessus du budget','Profil non retenu','Projet abandonné par le client','Concurrent retenu','Autre (200 caractères max.)'],req:1,spec:'lost'})+K.field('co','Commentaire','',{area:2,help:'Rappel de la charte de rédaction : faits, pas de jugement sur les personnes.'}),K.btn('Annuler',{on:"PULSAR.setEtat('details')"})+K.btn('Confirmer la perte de AF-2026-031',{cls:'danger',on:"PULSAR.setEtat('details');PULSAR.toast('Affaire passée en perdue',()=>{})"}),{w:520});
+  if (signee && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.querySelector('.confetti')) { const c = document.createElement('div'); c.className='confetti'; c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden'; const cols=['#30CB88','#7FA6F0','#F0A84E','#A48BE6','#4DBFC8']; c.innerHTML = Array.from({length:50},(_,i)=>`<i style="position:absolute;top:-12px;left:${Math.random()*100}%;width:8px;height:14px;border-radius:2px;background:${cols[i%5]};animation:fall 2.4s ease-in ${Math.random()*.8}s forwards"></i>`).join(''); document.body.appendChild(c); setTimeout(()=>c.remove(),3500); }
+});
+const s = document.createElement('style'); s.textContent='@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}'; document.head.appendChild(s);
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

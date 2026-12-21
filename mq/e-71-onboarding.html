@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onboarding · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-71', titre:'Onboarding', url:'/bienvenue/:etape', lot:1, lotDev:1, shell:false,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['e1','Étape 1 · Bienvenue'],['e2','Étape 2 · Identité'],['e3','Étape 3 · Coordonnées'],['e4','Étape 4 · Situation familiale'],['e5','Étape 5 · Pièce d’identité'],['e5-expiree','Étape 5 · pièce expirée refusée'],['e6','Étape 6 · Droit de travailler (UE)'],['e6-hors-ue','Étape 6 · hors UE / EEE / Suisse'],['e7','Étape 7 · Sécurité sociale et mutuelle'],['e8','Étape 8 · Coordonnées bancaires'],['e8-iban','Étape 8 · IBAN invalide'],['e9','Étape 9 · Informations complémentaires'],['e10','Étape 10 · Règlement intérieur (lecture)'],['e11','Étape 11 · Charte qualité et conduite'],['e12','Étape 12 · Santé, sécurité, prévention'],['e13','Étape 13 · Autres informations obligatoires'],['e14','Étape 14 · Signature électronique'],['e15','Étape 15 · C’est terminé']],
+  refs:['F-140','UC-03','RG-DOC-02','RG-DOC-04','RG-CONF-06','EM-01','EM-23','EM-24'],
+  notes:['Parcours d’environ 20 minutes, une étape par écran, enregistrement automatique à chaque champ, reprise à l’étape quittée.','Deux temps : tout lire (10 à 13), puis tout signer en une fois (14).','Les boutons Précédent / Suivant font avancer réellement le parcours.','Les contenus des documents sont ceux de l’onglet « Annexes — dossier d’accueil », à faire valider par l’avocat.'],
+  annotations:{
+    stepper:{t:'Barre de progression',d:'Numéro et nom des 15 étapes, regroupées en trois temps. Reprise automatique à l’étape quittée ; on peut revenir sur une étape terminée.',refs:['F-140']},
+    autosave:{t:'Enregistrement automatique',d:'Chaque champ est enregistré à la sortie du champ ; aucune perte en cas de fermeture.',refs:['UC-03']},
+    why:{t:'Aide contextuelle',d:'Chaque étape explique à quoi servent les informations demandées (paie, mutuelle, obligations légales).',refs:['F-140']},
+    nir:{t:'Numéro de sécurité sociale',d:'Clé de contrôle vérifiée ; cohérence avec la date et le lieu de naissance.',refs:['UC-03']},
+    email:{t:'Email personnel vérifié',d:'Format contrôlé, vérification par code à 6 chiffres. Adresse autocomplétée sur la Base adresse nationale.',refs:['UC-03']},
+    family:{t:'Situation familiale',d:'Usage expliqué à l’écran : mutuelle et congés pour événements familiaux. Dates de naissance des enfants facultatives.',refs:['UC-03']},
+    piece:{t:'Dépôt d’une pièce',d:'Fichier + date d’établissement + date d’expiration saisies par le salarié, aucune lecture automatique. Refus immédiat si la date d’expiration est passée.',refs:['RG-DOC-02','RG-DOC-01']},
+    rtw:{t:'Droit de travailler en France',d:'UE, EEE, Suisse : la pièce d’identité suffit. Autres nationalités : titre de séjour autorisant à travailler (ou récépissé), autorisation de travail si besoin, passeport ; vérification préfecture côté ADV au moins 2 jours ouvrables avant l’embauche.',refs:['UC-03']},
+    mutuelle:{t:'Mutuelle et prévoyance',d:'Adhésion avec ayants droit ou demande de dispense (cas de la liste, justificatif, date de fin) ; notices remises et accusées.',refs:['RG-CONF-06']},
+    iban:{t:'Coordonnées bancaires',d:'IBAN et BIC dans des champs dédiés + RIB avec sa date d’établissement. Clé IBAN contrôlée ; titulaire comparé au nom du salarié. Message sous le champ en cas d’erreur.',refs:['UC-03']},
+    optional:{t:'Champs facultatifs',d:'Mention « facultatif » visible. Assurance habitation exigée seulement en télétravail ; reconnaissance de travailleur handicapé : déclaration volontaire, accès restreint.',refs:['UC-03']},
+    read:{t:'Lecture obligatoire',d:'Écran de lecture dédié avec sommaire et points clés. La case « J’ai lu » ne s’active qu’après avoir fait défiler jusqu’en bas. Lire ne vaut pas signature : tout est signé à l’étape 14.',refs:['F-140','UC-03']},
+    acks:{t:'Accusés de lecture',d:'Un accusé par information obligatoire (Syntec, éléments essentiels, entretien professionnel, RGPD et outils de contrôle, chartes, bon de prêt, informations liées aux seuils d’effectif).',refs:['F-140']},
+    sign:{t:'Signature unique',d:'PDF « Dossier d’accueil » généré à la charte, relu par son sommaire, signé en une seule fois par code SMS. Archivé (AAAAMMJJ_DOSACC_NOM-Prenom_SIGNE.pdf), envoyé par email (EM-24). Statut : « Pièces à valider ».',refs:['UC-03','EM-24','RG-DOC-01']},
+    done:{t:'C’est terminé',d:'Animation de bienvenue (désactivable) et prochaines étapes : démarrage, mission et client, matériel, visite médicale, premier CRA.',refs:['F-140']}
+  }
+};
+</script>
+</head>
+<body>
+<div id="page">
+<style>
+.onb{min-height:100vh;display:flex;flex-direction:column;background:var(--ground)}
+.onb-top{display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.onb-top .brand{color:var(--ink);padding:0}.onb-top .brand small{color:var(--muted)}
+.onb-body{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;max-width:1180px;width:100%;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.vsteps{list-style:none;margin:0;padding:0;position:sticky;top:90px;align-self:start}
+.vsteps .ph3{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.vsteps li a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.vsteps li a:hover{background:var(--surface)}
+.vsteps .n{width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--surface-3);color:var(--muted);flex:none}
+.vsteps .done .n{background:var(--green);color:var(--on-green)}
+.vsteps .cur a{background:var(--surface);box-shadow:var(--shadow);color:var(--ink)}
+.vsteps .cur .n{background:var(--ink);color:var(--surface)}
+.vsteps .todo a{pointer-events:none;opacity:.6}
+.onb-card{padding:28px 30px}
+.onb-card h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.why{display:flex;gap:10px;background:var(--sky);color:var(--sky-ink);border-radius:14px;padding:10px 12px;font-size:13px;margin:14px 0 18px}
+.why span{color:var(--ink-2)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.drop{border:1.5px dashed var(--line-2);border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;background:var(--surface-2)}
+.drop.has{border-style:solid;border-color:var(--green);background:var(--mint)}
+.reader{max-height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--surface-2);font-size:13.5px;line-height:1.6}
+.reader h4{font-size:13px;font-weight:800;margin:12px 0 4px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.onb-foot{display:flex;gap:10px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.mob-prog{display:none}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media (max-width:900px){.onb-body{grid-template-columns:1fr}.vsteps{display:none}.mob-prog{display:block}.f2{grid-template-columns:1fr}.onb-card{padding:20px}}
+</style>
+<div class="onb">
+  <header class="onb-top"><a class="brand" href="e-70-mon-espace.html"><img class="brand-logo" src="assets/logo-64.png" alt="Pulsar" width="34" height="34"><span><b>Dossier d’accueil</b><small>CELANEO TECH</small></span></a><span style="flex:1"></span><span class="ok-msg" data-spec="autosave"></span><a class="btn sm ghost hide-mob" href="e-75-messages.html">Une question ?</a></header>
+  <div class="onb-body"><nav aria-label="Étapes de l’onboarding"><ol class="vsteps" id="vsteps" data-spec="stepper"></ol></nav><main id="onb-main" style="min-width:0"></main></div>
+</div>
+</div>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+const PH = [['Mes informations',1,9],['Je lis',10,13],['Je signe',14,15]];
+const ST = ['','Bienvenue','Identité','Coordonnées','Situation familiale','Pièce d’identité','Droit de travailler en France','Sécurité sociale et mutuelle','Coordonnées bancaires','Informations complémentaires','Règlement intérieur','Charte qualité et conduite','Santé, sécurité et prévention','Autres informations obligatoires','Signature électronique','C’est terminé'];
+const go = n => P.setEtat('e'+n);
+const f = (id,l,v,o={}) => `<div class="field" ${o.spec?`data-spec="${o.spec}"`:''}><label for="${id}">${l}${o.req!==false?' <span class="req">*</span>':' <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:600">(facultatif)</span>'}</label>${o.sel?`<select id="${id}" class="ctl">${o.sel.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="${id}" class="ctl ${o.err?'err':''} ${o.mono?'mono':''}" value="${v}" ${o.type?`type="${o.type}"`:''}>`}${o.err?`<span class="err-msg">${P.icon('alert','s14')}${o.err}</span>`:o.help?`<span class="help">${o.help}</span>`:o.ok?`<span class="ok-msg">${P.icon('check','s14')}${o.ok}</span>`:''}</div>`;
+const why = t => `<div class="why" data-spec="why">${P.icon('info')}<div><b>Pourquoi ces informations ?</b> <span>${t}</span></div></div>`;
+const drop = (lbl, file, etab, exp, err) => `<div data-spec="piece"><div class="lbl" style="margin-bottom:6px">${lbl}</div><div class="drop ${file?'has':''}">${P.icon(file?'check':'download','s22')}<div style="flex:1"><b style="font-size:13.5px">${file||'Glissez votre fichier ou prenez une photo'}</b><div class="muted" style="font-size:12px">PDF, JPG ou PNG · 10 Mo maximum</div></div><button class="btn sm ghost" onclick="PULSAR.toast('Sélection d’un fichier')">${file?'Remplacer':'Choisir un fichier'}</button></div>
+  <div class="f2" style="margin-top:12px">${f('de','Date d’établissement',etab,{help:'Date inscrite sur le document'})}${f('dx','Date d’expiration',exp,{req:false,err:err,help:'Laissez vide si le document n’expire pas'})}</div></div>`;
+const reader = (title, sections) => `<div data-spec="read"><div class="toc">${sections.map(s=>`<span class="tag">${s[0]}</span>`).join('')}</div><div class="reader" id="rd" tabindex="0" aria-label="${title}"><b style="font-size:15px">${title}</b>${sections.map(s=>`<h4>${s[0]}</h4><p>${s[1]}</p>`).join('')}<p class="muted" style="margin-top:14px">Fin du document.</p></div><label class="check" style="margin-top:12px"><input type="checkbox" id="lu" disabled> J’ai lu ce document jusqu’au bout</label><p class="help" id="lu-h">Faites défiler jusqu’en bas pour activer la case. Vous signerez l’ensemble à l’étape 14.</p></div>`;
+const RI = [['Hygiène et sécurité','Chaque membre du personnel prend connaissance des consignes de sécurité affichées au 9 rue des Halles. Tout accident, même bénin, est signalé dans la journée ou au plus tard dans les 24 heures. Il est interdit de fumer ou de vapoter dans les locaux.'],['Discipline','Horaires de référence de 9 h à 12 h et de 14 h à 18 h. Les absences et sorties sont autorisées par le supérieur hiérarchique. Le télétravail fait l’objet d’une autorisation et s’exerce depuis le lieu de résidence communiqué.'],['Congés','Au moins deux semaines en août et une semaine pendant les fêtes de fin d’année. En mission, les fermetures du client s’appliquent.'],['Matériel','Le matériel confié est conservé en bon état et restitué à la fin du contrat.'],['Sanctions et droits de la défense','Échelle des sanctions, procédure disciplinaire et garanties du salarié.'],['Harcèlement et agissements sexistes','Rappel des dispositions légales, recours et contacts.']];
+P.renderers.push(function(etat){
+  const n = parseInt(etat.replace('e',''),10) || 1;
+  const v = etat.split('-').slice(1).join('-');
+  const me = P.moiPersona();
+  document.querySelector('[data-spec="autosave"]').innerHTML = n<15 ? `${P.icon('check','s14')}Enregistré automatiquement` : '';
+  (document.getElementById('vsteps')||{}).innerHTML = PH.map(([t,a,b])=>`<li class="ph3">${t}</li>${Array.from({length:b-a+1},(_,i)=>a+i).map(k=>`<li class="${k<n?'done':k===n?'cur':'todo'}"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('e${k}')" ${k===n?'aria-current="step"':''}><span class="n">${k<n?'✓':k}</span>${ST[k]}</a></li>`).join('')}`).join('');
+  const C = {
+   1:`<div class="eyebrow">Étape 1 sur 15</div><h1>Bienvenue chez CELANEO TECH, ${me.prenom}</h1><p style="color:var(--ink-2);font-size:14.5px;max-width:62ch;margin-top:8px">« Nous sommes très heureux de vous accueillir. Ce parcours rassemble en une vingtaine de minutes tout ce dont nous avons besoin pour votre paie, votre mutuelle et vos obligations légales. Vous pouvez l’interrompre à tout moment : tout est enregistré. » <br><b>Nicolas ROLLAND et Mathieu DELIN</b></p>
+     <div class="grid g3" style="margin:20px 0">${PH.map(([t,a,b],i)=>`<div class="card" style="padding:16px;box-shadow:none"><span class="pi ${['t-green c-green','t-sky c-sky','t-violet c-violet'][i]}" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px">${P.icon(['user','book','send'][i],'s16')}</span><b>${t}</b><div class="muted" style="font-size:12.5px">Étapes ${a} à ${b} · ${['environ 12 min','environ 6 min','2 min'][i]}</div></div>`).join('')}</div>
+     <div class="card" style="padding:14px 16px;box-shadow:none;display:flex;gap:12px;align-items:center"><span class="av">${M.adv.split(' ').map(x=>x[0]).join('')}</span><div><b>${M.adv}</b><div class="muted" style="font-size:12.5px">Service administratif · votre contact pour toute question</div></div></div>`,
+   2:`<div class="eyebrow">Étape 2 sur 15</div><h1>Votre identité</h1>${why('Elles servent à vous déclarer auprès de l’URSSAF et à établir vos bulletins de paie.')}<div class="f2">${f('civ','Civilité','Madame',{sel:['Madame','Monsieur']})}${f('nn','Nom de naissance','MOREAU')}${f('nu','Nom d’usage','',{req:false})}${f('pr','Prénoms','Léa, Marie')}${f('dn','Date de naissance','14/03/1994')}${f('ln','Lieu de naissance','Nantes (44)')}${f('na','Nationalité','Française',{sel:['Française','Autre pays de l’UE, de l’EEE ou Suisse','Autre nationalité']})}${f('nir','Numéro de sécurité sociale','2 94 03 44 109 214 27',{spec:'nir',mono:1,ok:'Clé de contrôle valide, cohérente avec votre date et lieu de naissance'})}</div>`,
+   3:`<div class="eyebrow">Étape 3 sur 15</div><h1>Vos coordonnées</h1>${why('Pour vous envoyer vos documents et vous joindre en cas de besoin.')}${f('ad','Adresse postale','18 rue des Martyrs, 75009 Paris',{help:'Suggestions de la Base adresse nationale pendant la saisie'})}<div class="f2"><div data-spec="email">${f('em','Email personnel','lea.moreau@exemple.fr',{ok:'Email vérifié par code'})}</div>${f('te','Téléphone','06 12 34 56 78')}</div><div class="f2">${f('pu','Personne à prévenir en cas d’urgence','Paul MOREAU (frère)',{req:false})}${f('pt','Son téléphone','06 98 76 12 90',{req:false})}</div>`,
+   4:`<div class="eyebrow">Étape 4 sur 15</div><h1>Votre situation familiale</h1><div data-spec="family">${why('Elle détermine votre formule de mutuelle et vos droits à congés pour événements familiaux. Rien d’autre.')}</div><div class="f2">${f('sm','Situation','Pacsé(e)',{sel:['Célibataire','Marié(e)','Pacsé(e)','Concubinage','Divorcé(e)','Veuf(ve)']})}${f('en','Enfants à charge','1',{sel:['0','1','2','3','4 ou plus']})}</div>${f('dne','Date de naissance de l’enfant','',{req:false,help:'Utile pour les congés pour événements familiaux'})}`,
+   5:`<div class="eyebrow">Étape 5 sur 15</div><h1>Votre pièce d’identité</h1>${why('L’employeur doit conserver une copie de votre pièce d’identité. Nous vous prévenons avant son expiration.')}${f('tp','Type de pièce','Carte nationale d’identité',{sel:['Carte nationale d’identité','Passeport']})}${v==='expiree'?drop('Recto-verso','cni-recto-verso.pdf','30/11/2006','30/11/2016','Ce document a expiré le 30 novembre 2016 : déposez une pièce en cours de validité.'):drop('Recto-verso','cni-recto-verso.pdf','30/11/2016','30/11/2026')}`,
+   6:v==='hors-ue'?`<div class="eyebrow">Étape 6 sur 15</div><h1>Votre droit de travailler en France</h1><div data-spec="rtw">${why('La loi impose à l’employeur de vérifier votre autorisation de travail auprès de la préfecture avant votre embauche.')}</div><div class="banner info">${P.icon('info')}<div class="bt"><b>Votre nationalité demande trois documents</b><span>Le service administratif vérifiera votre titre auprès de la préfecture au moins 2 jours ouvrables avant votre arrivée.</span></div></div>${f('tt','Type de titre','Carte de séjour pluriannuelle « salarié »',{sel:['Carte de séjour pluriannuelle « salarié »','Passeport talent','Carte bleue européenne','Carte de résident','Récépissé ou attestation de prolongation']})}${drop('Titre de séjour (recto-verso)','titre-sejour.pdf','12/09/2025','11/09/2029')}<div style="height:12px"></div>${drop('Passeport','passeport.pdf','03/02/2022','02/02/2032')}<div style="height:12px"></div><div class="drop">${P.icon('file','s22')}<div style="flex:1"><b style="font-size:13.5px">Autorisation de travail</b><div class="muted" style="font-size:12px">Non requise : votre titre vaut autorisation de travail</div></div></div>`
+     :`<div class="eyebrow">Étape 6 sur 15</div><h1>Votre droit de travailler en France</h1><div data-spec="rtw">${why('La loi impose à l’employeur de vérifier votre droit de travailler en France.')}</div><div class="banner ok">${P.icon('check')}<div class="bt"><b>Rien à fournir de plus</b><span>Votre nationalité est française : votre pièce d’identité suffit.</span></div></div>`,
+   7:`<div class="eyebrow">Étape 7 sur 15</div><h1>Sécurité sociale et mutuelle</h1><div data-spec="mutuelle">${why('Pour vous affilier à la mutuelle et à la prévoyance de l’entreprise dès votre arrivée.')}</div>${drop('Attestation de droits à l’Assurance maladie','attestation-ameli.pdf','02/01/2026','')}
+     <div class="lbl" style="margin:18px 0 8px">Mutuelle d’entreprise</div><div style="display:flex;flex-direction:column;gap:8px"><label class="check"><input type="radio" name="mu" checked style="appearance:auto"> J’adhère, avec mes ayants droit (formule famille)</label><label class="check"><input type="radio" name="mu" style="appearance:auto"> Je demande une dispense (cas prévus par la loi, justificatif et date de fin demandés)</label></div>
+     <div class="f2" style="margin-top:14px">${f('ben','Bénéficiaires de la prévoyance','Paul MOREAU',{help:'En cas de décès'})}<div></div></div><label class="check"><input type="checkbox" checked> J’ai reçu les notices d’information mutuelle et prévoyance</label>`,
+   8:`<div class="eyebrow">Étape 8 sur 15</div><h1>Vos coordonnées bancaires</h1><div data-spec="iban">${why('Pour verser votre salaire et vos remboursements de frais.')}</div><div class="f2">${f('ib','IBAN',v==='iban'?'FR76 3000 6000 0112 3456 7890 180':'FR76 3000 6000 0112 3456 7890 189',{mono:1,err:v==='iban'?'Cet IBAN n’est pas valide : vérifiez les deux derniers chiffres (clé de contrôle).':'',ok:v==='iban'?'':'IBAN valide · titulaire conforme à votre nom'})}${f('bic','BIC','BNPAFRPPXXX',{mono:1})}</div>${drop('RIB','rib-lea-moreau.pdf','08/12/2025','')}`,
+   9:`<div class="eyebrow">Étape 9 sur 15</div><h1>Informations complémentaires</h1><div data-spec="optional">${why('Certaines sont facultatives. L’assurance habitation n’est demandée que si vous télétravaillez.')}</div>${f('dip','Diplômes et certifications','Master informatique (2017)',{req:false})}<div class="f2">${f('pc','Permis de conduire','Oui, permis B',{req:false,sel:['Non','Oui, permis B']})}${f('tw','Télétravail prévu','Oui',{sel:['Non','Oui']})}</div>${drop('Attestation d’assurance multirisque habitation (télétravail)','attestation-mrh.pdf','01/01/2026','31/12/2026')}<div class="card" style="padding:14px 16px;margin-top:14px;box-shadow:none"><b style="font-size:13.5px">Reconnaissance de la qualité de travailleur handicapé</b><span class="muted" style="font-size:12.5px"> (facultatif)</span><p class="muted" style="font-size:12.5px;margin:4px 0 8px">Déclaration volontaire, consultée uniquement par le service administratif et la direction.</p><button class="btn sm ghost">Déclarer</button></div>`,
+   10:`<div class="eyebrow">Étape 10 sur 15 · Je lis</div><h1>Règlement intérieur</h1><p class="muted" style="font-size:13.5px">Points clés à retenir, puis le texte complet. Le règlement s’impose par sa publicité : votre signature vaudra accusé de réception.</p>${reader('Règlement intérieur de CELANEO TECH · v03',RI)}`,
+   11:`<div class="eyebrow">Étape 11 sur 15 · Je lis</div><h1>Charte qualité et conduite du groupe CELANEO</h1>${reader('Charte qualité et conduite · v02',[['Nos engagements envers les clients','Qualité de service, confidentialité, respect des engagements de délai.'],['Éthique et conflits d’intérêts','Cadeaux, invitations, prévention de la corruption.'],['Confidentialité et données','Secret professionnel, protection des données des clients.'],['Comportement professionnel','Respect, inclusion, tenue chez le client.']])}`,
+   12:`<div class="eyebrow">Étape 12 sur 15 · Je lis</div><h1>Santé, sécurité et prévention au travail</h1>${reader('Livret santé, sécurité et prévention · v02',[['Consignes de sécurité','Affichées au 9 rue des Halles, à côté de la machine à café ; exercices d’évacuation annuels.'],['Service de santé au travail','Coordonnées de votre service selon votre société employeuse (rubrique Informations entreprise).'],['Visite d’information et de prévention','Elle sera planifiée dans les 3 mois suivant votre arrivée.'],['Document unique','Accessible sur demande au service administratif.'],['Harcèlement','Recours, référent et contacts.'],['Numéros d’urgence','15 · 18 · 112.']])}`,
+   13:`<div class="eyebrow">Étape 13 sur 15 · Je lis</div><h1>Autres informations obligatoires</h1><p class="muted" style="font-size:13.5px;margin-bottom:12px">Ouvrez chaque document, puis cochez « J’ai lu ».</p><ul class="list" data-spec="acks">${['Convention collective Syntec (IDCC 1486) et accords applicables','Éléments essentiels de la relation de travail','Droit à un entretien professionnel tous les 2 ans','Information RGPD et outils de contrôle de l’activité (dont Pulsar)','Charte informatique','Charte de télétravail','Bon de prêt du matériel','Affichages et informations obligatoires (dès 1 salarié)','Composition et contacts du CSE, référent harcèlement (dès 11 salariés)'].map((d,i)=>`<li class="row"><span class="pi t-sky c-sky">${P.icon('file','s16')}</span><span class="rt"><b>${d}</b></span><button class="btn sm ghost" onclick="PULSAR.toast('Document ouvert')">Ouvrir</button><label class="check"><input type="checkbox" ${i<6?'checked':''}> J’ai lu</label></li>`).join('')}</ul>`,
+   14:`<div class="eyebrow">Étape 14 sur 15 · Je signe</div><h1>Signez votre dossier d’accueil</h1><p class="muted" style="font-size:13.5px">Un seul document, une seule signature. Relisez le sommaire, puis signez avec le code reçu par SMS.</p><div class="card" data-spec="sign" style="padding:16px;margin:16px 0;box-shadow:none;display:flex;gap:16px;flex-wrap:wrap"><div style="width:120px;height:160px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:none"><img src="assets/logo-64.png" width="34" height="34" alt=""><b style="font-size:11px;text-align:center">Dossier d’accueil<br>Léa MOREAU</b><span class="muted" style="font-size:10px">32 pages</span></div><ol style="margin:0;padding-left:18px;font-size:13px;flex:1;min-width:200px">${['Page de garde et sommaire','Règlement intérieur','Charte qualité et conduite du groupe CELANEO','Livret santé, sécurité et prévention','Informations obligatoires (Syntec, éléments essentiels, entretien professionnel, RGPD)','Chartes informatique et de télétravail','Bon de prêt du matériel','Récapitulatif de vos informations et pièces déposées'].map(x=>`<li style="margin-bottom:4px">${x}</li>`).join('')}</ol></div>
+     <div class="field"><label>Code reçu par SMS au 06 •• •• 56 78 <span class="req">*</span></label><div class="otp">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Chiffre ${i+1}">`).join('')}</div><span class="help">Code non reçu ? <a href="#" onclick="event.preventDefault();PULSAR.toast('Nouveau code envoyé')">Renvoyer le code</a></span></div>`,
+   15:`<div style="text-align:center;padding:10px 0" data-spec="done"><div style="width:84px;height:84px;margin:0 auto 14px;border-radius:26px;background:var(--mint-2);display:grid;place-items:center;color:var(--green-ink)">${P.icon('check','s22').replace('s22','" style="width:40px;height:40px')}</div><div class="eyebrow" style="justify-content:center">Étape 15 sur 15</div><h1>Bienvenue dans l’équipe, ${me.prenom} !</h1><p class="muted" style="max-width:52ch;margin:6px auto 0">Votre dossier d’accueil est signé et vous a été envoyé par email. Le service administratif vérifie maintenant vos pièces.</p></div>
+     <div class="grid g2" style="margin-top:20px">${[['calendar','Démarrage','Lundi 7 décembre 2026, 9 h 30, au 9 rue des Halles'],['briefcase','Mission','Banque Arcadia · Développeuse Java'],['id','Matériel','Ordinateur portable remis le premier jour (bon de prêt signé)'],['shield','Visite médicale','Visite d’information et de prévention sous 3 mois'],['calendar','Premier CRA','À remplir fin décembre, nous vous le rappellerons'],['check','Vos pièces',`${P.badge('Onboarding','Pièces à valider')}`]].map(x=>`<div class="row" style="border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)"><span class="pi t-green c-green">${P.icon(x[0],'s16')}</span><span class="rt"><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join('')}</div>`
+  };
+  const next = n===14 ? 'Signer mon dossier d’accueil' : n===13 ? 'Passer à la signature' : n===1 ? 'Commencer' : 'Continuer';
+  const block = (v==='expiree' || v==='iban');
+  (document.getElementById('onb-main')||{}).innerHTML = `<div class="mob-prog" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px"><span>Étape ${n} sur 15 · ${ST[n]}</span><span>${Math.round(n/15*100)} %</span></div><div style="height:8px;border-radius:999px;background:var(--surface-3)"><span style="display:block;height:100%;width:${n/15*100}%;background:var(--green);border-radius:999px"></span></div></div>
+  <div class="card onb-card">${C[n]}<div class="onb-foot">${n>1&&n<15?`<button class="btn ghost" onclick="PULSAR.setEtat('e${n-1}')">Précédent</button>`:''}<span style="flex:1"></span>${n<15?`<button class="btn pri mob-block" id="nx" ${block||[10,11,12].includes(n)?'disabled':''} onclick="PULSAR.setEtat('e${n+1}')${n===14?";PULSAR.toast('Dossier d’accueil signé et envoyé par email')":''}">${next}</button>`:`<a class="btn pri mob-block" href="e-70-mon-espace.html">Découvrir mon espace</a>`}</div></div>`;
+  const rd = document.getElementById('rd');
+  if (rd) rd.onscroll = () => { if (rd.scrollTop + rd.clientHeight >= rd.scrollHeight - 8) { const c = document.getElementById('lu'); c.disabled = false; document.getElementById('lu-h').textContent = 'Vous pouvez cocher la case.'; c.onchange = () => document.getElementById('nx').disabled = !c.checked; } };
+  document.querySelectorAll('.otp input').forEach((inp,i,all)=>{ inp.oninput=()=>{ if(inp.value&&all[i+1]) all[i+1].focus(); }; });
+  if (n===15 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const c = document.createElement('div'); c.className='confetti'; const cols=['#30CB88','#7FA6F0','#F0A84E','#A48BE6','#4DBFC8']; c.innerHTML = Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join(''); document.body.appendChild(c); setTimeout(()=>c.remove(),3500); }
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-04', titre:'Centre d’alertes', url:'/alertes', lot:0, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['nominal','Alertes du périmètre'],['canaux','Mes canaux de notification ouverts'],['filtre-vide','Filtres sans résultat'],['vide','Aucune alerte']],
+  refs:['F-006','JOB-20','CA-205','RG-SEC-02'],
+  notes:['La liste dépend du rôle : un Commercial ne voit que les alertes de ses comptes et missions, un Salarié les siennes.','Les boutons « Prendre en charge » et « Résoudre » fonctionnent (avec « Annuler » pendant 5 secondes).'],
+  annotations:{
+    summary:{t:'Compteurs par gravité',d:'Alertes non résolues du périmètre, par gravité. Clic = filtre. Gravité toujours doublée d’une icône et d’un libellé.',refs:['F-006']},
+    filters:{t:'Filtres',d:'Statut (ouvertes, escaladées, prises en charge, résolues — cycle de vie section 4), domaine, recherche texte. Les filtres sont mémorisés pour l’utilisateur.',refs:[]},
+    row:{t:'Alerte et action en un clic',d:'Titre, explication en clair, domaine, ancienneté. Le bouton principal ouvre directement l’écran et l’objet qui permettent de lever l’alerte.',refs:['F-006']},
+    esc:{t:'Escalade automatique',d:'Une alerte non prise en charge dans son délai passe « Escaladée » et part au niveau suivant (manager opérationnel, puis Responsable de BU, puis Administrateurs) sur le canal choisi par chacun.',refs:['JOB-20','CA-205']},
+    take:{t:'Prendre en charge',d:'Affiche le nom de la personne qui traite et arrête l’escalade. Réversible pendant 5 secondes.',refs:['F-006']},
+    solve:{t:'Résoudre',d:'Clôt l’alerte. Une alerte dont la cause disparaît (pièce déposée, plafond levé) se résout automatiquement au passage de la tâche correspondante.',refs:['F-006']},
+    channels:{t:'Canaux choisis par l’utilisateur',d:'Dans Pulsar, email, ou digest. Pas de notification mobile push (pas d’application installable). Les alertes critiques restent toujours visibles dans Pulsar.',refs:['F-006','JOB-18']}
+  },
+  doc:{but:'Le centre d’alertes réunit tout ce qui sort de la normale dans votre périmètre : un plafond atteint, une pièce expirée, un besoin sans CV, un connecteur en panne…',
+    sections:[['Les trois gravités',['Critique : un risque financier ou légal, à traiter aujourd’hui.','Attention : un délai est dépassé ou va l’être.','Information : une décision ou une vérification à prévoir.']],['L’escalade','Si personne ne prend une alerte en charge dans son délai, elle remonte automatiquement au niveau suivant.']],
+    gloss:[['Plafond','Nombre maximal de jours prévu au contrat'],['Vigilance','Pièces obligatoires d’un fournisseur (URSSAF, Kbis)']]}
+};
+<!--@BODY-->
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-02-ma-journee.html">Accueil</a><span class="sep">›</span><span class="cur" aria-current="page">Centre d’alertes</span></nav>
+<div class="ph"><div class="ph-txt"><div class="eyebrow">Accueil</div><h1>Centre d’alertes</h1><p class="sub">Tout ce qui sort de la normale dans votre périmètre, du plus grave au moins grave. Chaque alerte propose l’action qui la lève.</p></div>
+<div class="ph-actions"><button class="btn ghost" onclick="PULSAR.setEtat('canaux')" data-spec="channels"><svg class="ico s16" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Mes canaux de notification</button></div></div>
+<div id="al-body"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+let F = {st:'open', g:'all', dom:'all', q:''};
+const LOCAL = {};
+const G = {crit:['coral','Critique','alert'],warn:['amber','Attention','alert'],info:['sky','Information','info']};
+const st = a => LOCAL[a.id] || a.st;
+function list(etat){
+  if (etat==='vide') return [];
+  return P.alertsFor(P.roles()).map(a => Object.assign({}, a, {st: st(a)}));
+}
+P.renderers.push(function(etat){
+  document.querySelector('.ph .eyebrow').textContent = 'Accueil';
+  const all = list(etat);
+  if (etat==='filtre-vide') F = {st:'open', g:'all', dom:'Paie', q:'zzz'};
+  const open = all.filter(a=>a.st!=='resolue');
+  const cnt = g => open.filter(a=>a.g===g).length;
+  const doms = [...new Set(all.map(a=>a.dom))];
+  const vis = all.filter(a => (F.st==='all' || (F.st==='open' ? a.st!=='resolue' : a.st===F.st)) && (F.g==='all'||a.g===F.g) && (F.dom==='all'||a.dom===F.dom) && (!F.q || (a.t+a.d).toLowerCase().includes(F.q.toLowerCase())))
+    .sort((a,b)=>({crit:0,warn:1,info:2}[a.g]-{crit:0,warn:1,info:2}[b.g]));
+  const tile = (g) => `<button class="card kpi" style="text-align:left;border:${F.g===g?'2px solid var(--ink)':'1px solid var(--line)'}" onclick="PULSAR._alF({g:'${F.g===g?'all':g}'})" aria-pressed="${F.g===g}"><div class="kl"><span class="pi t-${G[g][0]} c-${G[g][0]}">${P.icon(G[g][2],'s14')}</span>${G[g][1]}${g==='crit'?'s':''}</div><div class="kv" data-count="${cnt(g)}">${cnt(g)}</div><div class="kd">${g==='crit'?'à traiter aujourd’hui':g==='warn'?'délai dépassé ou proche':'décision à prévoir'}</div></button>`;
+  const chip = (k,l,n) => `<button class="chip ${F.st===k?'on':''}" onclick="PULSAR._alF({st:'${k}'})">${l} <b>${n}</b></button>`;
+  const row = a => `<li class="card" data-spec="row" style="padding:14px 16px;display:flex;gap:14px;align-items:center;${a.st==='resolue'?'opacity:.65':''}">
+      <span class="pi t-${G[a.g][0]} c-${G[a.g][0]}" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none">${P.icon(G[a.g][2])}</span>
+      <div style="flex:1;min-width:0"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px"><span class="pill t-${G[a.g][0]} c-${G[a.g][0]}">${G[a.g][1]}</span><b style="font-size:14.5px">${a.t}</b></div>
+      <p style="color:var(--ink-2);font-size:13.5px">${a.d}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)"><span class="tag">${a.dom}</span><span>il y a ${a.age}</span><span class="mono">${a.id}</span>
+      ${a.esc && a.st==='escaladee' ? `<span class="pill t-red c-red nd" data-spec="esc">${P.icon('zap','s14')}Escaladée</span><span>${a.esc}</span>` : ''}
+      ${a.st==='prise' ? `<span class="pill t-sky c-sky nd">${P.icon('user-check','s14')}Prise en charge par ${a.by||P.persona().n}</span>` : ''}
+      ${a.st==='resolue' ? `<span class="pill t-green c-green nd">${P.icon('check','s14')}Résolue</span>` : ''}</div></div>
+      <div class="al-act" style="display:flex;gap:6px;align-items:center;flex:none">
+        ${a.st!=='resolue' ? `<a class="btn sm soft" href="#" data-e="${a.e}">${a.a}</a>` : ''}
+        ${(a.st==='ouverte'||a.st==='escaladee') ? `<button class="btn sm ghost icon" data-spec="take" data-tip="Prendre en charge" aria-label="Prendre en charge" onclick="PULSAR._alS('${a.id}','prise','Alerte prise en charge')">${P.icon('user-check','s16')}</button>` : ''}
+        ${a.st!=='resolue' ? `<button class="btn sm ghost icon" data-spec="solve" data-tip="Résoudre" aria-label="Résoudre" onclick="PULSAR._alS('${a.id}','resolue','Alerte résolue')">${P.icon('check','s16')}</button>` : ''}
+      </div></li>`;
+  const body = !all.length
+    ? `<div class="empty" style="padding:48px 20px"><div class="ill">${P.icon('check','s22')}</div><b>Rien à signaler</b><span>Aucune alerte dans votre périmètre. Elles apparaîtront ici dès qu’un délai, un plafond ou une pièce demandera votre attention.</span></div>`
+    : `<div class="grid g3" data-spec="summary" style="margin-bottom:16px">${tile('crit')}${tile('warn')}${tile('info')}</div>
+      <div data-spec="filters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${chip('open','Non résolues',open.length)}${chip('ouverte','Ouvertes',all.filter(a=>a.st==='ouverte').length)}${chip('escaladee','Escaladées',all.filter(a=>a.st==='escaladee').length)}${chip('prise','Prises en charge',all.filter(a=>a.st==='prise').length)}${chip('resolue','Résolues',all.filter(a=>a.st==='resolue').length)}
+      <span style="flex:1"></span><select class="ctl" style="width:auto;min-height:36px;border-radius:999px" aria-label="Domaine" onchange="PULSAR._alF({dom:this.value})"><option value="all">Tous les domaines</option>${doms.concat(F.dom!=='all'&&!doms.includes(F.dom)?[F.dom]:[]).map(d=>`<option ${F.dom===d?'selected':''}>${d}</option>`).join('')}</select>
+      <input class="ctl" style="width:220px;min-height:36px;border-radius:999px" placeholder="Filtrer les alertes" aria-label="Filtrer" value="${F.q}" oninput="PULSAR._alQ(this.value)"></div>
+      ${vis.length ? `<ul class="list" style="display:flex;flex-direction:column;gap:8px">${vis.map((a,i)=>(i===0||vis[i-1].g!==a.g?`<li class="al-sep"><span class="pill t-${G[a.g][0]} c-${G[a.g][0]}">${G[a.g][1]}${a.g!=='info'?'s':''}</span><span>${vis.filter(x=>x.g===a.g).length}</span></li>`:'')+row(a)).join('')}</ul>` : `<div class="empty"><div class="ill">${P.icon('filter','s22')}</div><b>Aucune alerte ne correspond à vos filtres</b><span>Élargissez le domaine ou le statut.</span><button class="btn sm ghost" onclick="PULSAR._alF({st:'open',g:'all',dom:'all',q:''},true)">Effacer les filtres</button></div>`}`;
+  (document.getElementById('al-body')||{}).innerHTML = body;
+  P.countUp(document.getElementById('al-body'));
+  /* Canaux */
+  const ex = document.getElementById('chan'); if (ex) ex.remove();
+  if (etat==='canaux') {
+    const d = document.createElement('aside'); d.className='drawer'; d.id='chan'; d.setAttribute('data-spec','channels');
+    const doms2 = ['Contrats','Activité','Facturation','Conformité','RH','CRM','Système'];
+    d.innerHTML = `<div class="drawer-h"><h3>Mes canaux de notification</h3><button class="btn icon ghost" aria-label="Fermer" onclick="PULSAR.setEtat('nominal')">${P.icon('x')}</button></div><div class="drawer-b"><p class="muted" style="font-size:13px;margin-bottom:14px">Choisissez où recevoir chaque type d’alerte. Les alertes critiques restent toujours visibles dans Pulsar. Pulsar n’envoie pas de notification sur téléphone : il s’utilise dans le navigateur.</p>
+      <div class="tw"><table class="tbl"><thead><tr><th>Domaine</th><th>Pulsar</th><th>Email</th><th>Digest</th></tr></thead><tbody>${doms2.map((x,i)=>`<tr><td><b>${x}</b></td><td><button class="switch" role="switch" aria-checked="true" aria-label="${x} dans Pulsar" disabled style="opacity:.6"></button></td><td><button class="switch" role="switch" aria-checked="${i<3}" aria-label="${x} par email" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"></button></td><td><button class="switch" role="switch" aria-checked="${i>=3}" aria-label="${x} en digest" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"></button></td></tr>`).join('')}</tbody></table></div>
+      <p class="help" style="margin-top:10px">Les emails partent de contact-pulsar@celaneo.com, avec un bouton qui ouvre directement l’objet concerné.</p></div>
+      <div style="padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="PULSAR.setEtat('nominal')">Annuler</button><button class="btn pri" onclick="PULSAR.setEtat('nominal');PULSAR.toast('Préférences enregistrées')">Enregistrer mes préférences</button></div>`;
+    document.body.appendChild(d);
+  }
+});
+P._alF = (p, reset) => { F = reset ? p : Object.assign(F, p); P.apply(); };
+let qt; P._alQ = v => { clearTimeout(qt); qt = setTimeout(()=>{ F.q = v; P.apply(); const i = document.querySelector('[aria-label="Filtrer"]'); if (i){ i.focus(); i.setSelectionRange(v.length,v.length);} }, 250); };
+P._alS = (id, s, msg) => { const prev = LOCAL[id]; LOCAL[id] = s; P.apply(); P.toast(msg, () => { if (prev) LOCAL[id] = prev; else delete LOCAL[id]; P.apply(); }); };
+})();

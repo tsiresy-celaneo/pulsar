@@ -1,0 +1,36 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-73', titre:'Mes documents', url:'/moi/documents', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['signes','Documents signés'],['bulletins','Bulletins de paie'],['releves','Relevés (CRA)'],['nouveau','Nouvel arrivant (peu de documents)']],
+  refs:['F-141','RG-DOC-01','RG-SEC-02'],
+  notes:['Bulletins de paie visibles uniquement par le salarié concerné, l’ADV, les Administrateurs et le Super administrateur (RG-SEC-02).','Les relevés CRA sont les PDF des CRA verrouillés, à la charte.'],
+  annotations:{
+    tabs:{t:'Trois familles de documents',d:'Documents signés électroniquement (onboarding, ordres de mission, avenants, bons de prêt), bulletins de paie, relevés (CRA mensuels verrouillés).',refs:['F-141']},
+    list:{t:'Liste téléchargeable',d:'Nom normalisé (date en tête, _vNN), date de signature ou de période, téléchargement. Lecture seule.',refs:['RG-DOC-01']},
+    payslip:{t:'Bulletins de paie',d:'Issus de PayFit. Réservés au salarié concerné, à l’ADV, aux Administrateurs et au Super administrateur ; toute consultation par un tiers est journalisée.',refs:['RG-SEC-02','CA-207']}
+  },
+  doc:{but:'Tous vos documents en libre-service : ce que vous avez signé, vos bulletins de paie et vos CRA.'}
+};
+<!--@BODY-->
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Mes documents</span></nav>
+<div class="ph"><div class="ph-txt"><div class="eyebrow">Mon espace</div><h1>Mes documents</h1><p class="sub">Vos documents signés, vos bulletins de paie et vos relevés d’activité, téléchargeables à tout moment.</p></div></div>
+<div id="doc-root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, M = P.MOI;
+let cur = 'signes';
+P._dtab = t => { if (P.etat()==='nouveau') { cur = t; P.apply(); } else P.setEtat(t); };
+P.renderers.push(function(etat){
+  const me = P.moiPersona(), nouv = etat==='nouveau';
+  const tab = nouv ? cur : ['bulletins','releves'].includes(etat) ? etat : 'signes';
+  const tabs = [['signes','Documents signés',nouv?1:M.documents.signes.length],['bulletins','Bulletins de paie',nouv?0:10],['releves','Relevés d’activité',nouv?0:(me.productif?10:0)]];
+  const dl = n => `<button class="btn sm ghost" onclick="PULSAR.toast('Téléchargement : ${n}')">${P.icon('download','s14')}Télécharger</button>`;
+  let body = '';
+  if (tab==='signes') { const L = nouv ? [M.documents.signes[0]] : M.documents.signes;
+    body = `<ul class="list" data-spec="list">${L.map(d=>`<li class="row"><span class="pi t-violet c-violet">${P.icon('file','s16')}</span><span class="rt"><b>${d[0]}</b><small class="mono">${d[1]}</small></span><span class="tag">${d[3]}</span><span class="muted hide-mob" style="font-size:12.5px;width:150px">Signé le ${d[2]}</span>${dl(d[1])}</li>`).join('')}</ul>`; }
+  else if (tab==='bulletins') body = nouv ? `<div class="empty"><div class="ill">${P.icon('euro','s22')}</div><b>Pas encore de bulletin</b><span>Votre premier bulletin apparaîtra ici après la paie de votre premier mois.</span></div>` : `<div data-spec="payslip"><div class="pay-grid">${M.documents.bulletins.map((m,k)=>`<button class="pay-t" onclick="PULSAR.toast('Téléchargement : Bulletin ${m} 2026')" title="Télécharger le bulletin ${m} 2026"><span class="pay-i">${P.icon('euro','s14')}</span><span class="pay-x"><b>${m} 2026</b><small>PayFit${k===0?' · nouveau':''}</small></span><span class="pay-d">${P.icon('download','s14')}</span></button>`).join('')}</div></div>`;
+  else body = !me.productif ? `<div class="empty"><div class="ill">${P.icon('calendar','s22')}</div><b>Pas de relevé d’activité</b><span>Votre catégorie (${me.categorie}) ne remplit pas de CRA.</span></div>` : nouv ? `<div class="empty"><div class="ill">${P.icon('calendar','s22')}</div><b>Pas encore de relevé</b><span>Chaque CRA verrouillé sera disponible ici en PDF.</span></div>` : `<ul class="list">${M.documents.releves.map(m=>`<li class="row"><span class="pi t-sky c-sky">${P.icon('calendar','s16')}</span><span class="rt"><b>CRA ${m} 2026</b><small>Banque Arcadia · verrouillé</small></span>${P.badge('CRA','Verrouillé')}${dl('CRA '+m+' 2026')}</li>`).join('')}</ul>`;
+  (document.getElementById('doc-root')||{}).innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px" role="tablist" data-spec="tabs">${tabs.map(t=>`<button class="chip ${tab===t[0]?'on':''}" role="tab" aria-selected="${tab===t[0]}" onclick="PULSAR._dtab('${t[0]}')">${t[1]} <b>${t[2]}</b></button>`).join('')}</div><div class="card"><div class="cb" style="padding-top:16px">${body}</div></div>`;
+});
+})();

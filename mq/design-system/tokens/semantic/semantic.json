@@ -1,0 +1,457 @@
+{
+ "light": {
+  "green": {
+   "$value": "#30CB88",
+   "group": "Marque et actions",
+   "role": "action principale, état actif, accent, focus"
+  },
+  "green-ink": {
+   "$value": "#127A4E",
+   "group": "Marque et actions",
+   "role": "liens, texte sur menthe, eyebrow"
+  },
+  "green-deep": {
+   "$value": "#0B5A3A",
+   "group": "Marque et actions",
+   "role": "texte d’accent foncé"
+  },
+  "on-green": {
+   "$value": "#06231A",
+   "group": "Marque et actions",
+   "role": "texte sur bouton primaire"
+  },
+  "green-hover": {
+   "$value": "#28B077",
+   "group": "Marque et actions",
+   "role": "survol du bouton primaire"
+  },
+  "mint": {
+   "$value": "#EAFBF3",
+   "group": "Marque et actions",
+   "role": "fond doux (bouton soft, illustration, sélection)"
+  },
+  "mint-2": {
+   "$value": "#D2F6E5",
+   "group": "Marque et actions",
+   "role": "fond du ton vert, sélection forte"
+  },
+  "ground": {
+   "$value": "#E9EFEC",
+   "group": "Surfaces et fonds",
+   "role": "fond d’application"
+  },
+  "surface": {
+   "$value": "#FFFFFF",
+   "group": "Surfaces et fonds",
+   "role": "cartes, champs, modales"
+  },
+  "surface-2": {
+   "$value": "#F5F8F7",
+   "group": "Surfaces et fonds",
+   "role": "en-têtes de tableau, survols"
+  },
+  "surface-3": {
+   "$value": "#EDF2F0",
+   "group": "Surfaces et fonds",
+   "role": "étiquettes, rails de progression"
+  },
+  "scrim": {
+   "$value": "rgba(10,16,23,.42)",
+   "group": "Surfaces et fonds",
+   "role": "voile des modales"
+  },
+  "ink": {
+   "$value": "#0A1017",
+   "group": "Texte",
+   "role": "texte principal, fonds sombres (bouton dark, toast, infobulle)"
+  },
+  "ink-2": {
+   "$value": "#34424F",
+   "group": "Texte",
+   "role": "texte secondaire fort"
+  },
+  "ink-3": {
+   "$value": "#6B7A8B",
+   "group": "Texte",
+   "role": "texte tertiaire (alias de --muted)"
+  },
+  "muted": {
+   "$value": "#6B7A8B",
+   "group": "Texte",
+   "role": "texte atténué, libellés"
+  },
+  "line": {
+   "$value": "#E1E8E5",
+   "group": "Bordures et séparateurs",
+   "role": "bordures de cartes et séparateurs"
+  },
+  "line-2": {
+   "$value": "#CFD9D5",
+   "group": "Bordures et séparateurs",
+   "role": "bordures de contrôles et de boutons ghost"
+  },
+  "side": {
+   "$value": "#0A1017",
+   "group": "Menu latéral",
+   "role": "fond du menu"
+  },
+  "side-2": {
+   "$value": "#131C26",
+   "group": "Menu latéral",
+   "role": "survol du menu"
+  },
+  "side-text": {
+   "$value": "#A9B7C4",
+   "group": "Menu latéral",
+   "role": "texte du menu"
+  },
+  "sky": {
+   "$value": "#E9F1FF",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "sky-ink": {
+   "$value": "#2A62C9",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "amber": {
+   "$value": "#FFF3DC",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "amber-ink": {
+   "$value": "#9A5B06",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "violet": {
+   "$value": "#F1ECFF",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "violet-ink": {
+   "$value": "#6A43C7",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "coral": {
+   "$value": "#FFEBE6",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "coral-ink": {
+   "$value": "#BF3B28",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "teal": {
+   "$value": "#E3F6F7",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "teal-ink": {
+   "$value": "#0C7680",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "slate": {
+   "$value": "#EEF1F4",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "slate-ink": {
+   "$value": "#4B5A6A",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "yellow": {
+   "$value": "#FFF5C2",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "yellow-ink": {
+   "$value": "#7A5F00",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "red": {
+   "$value": "#FFE3DF",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "red-ink": {
+   "$value": "#C0271B",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "orange": {
+   "$value": "#FFE9D2",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "orange-ink": {
+   "$value": "#B4530A",
+   "group": "Tons sémantiques (fond / encre)",
+   "role": ""
+  },
+  "ch1": {
+   "$value": "#4FCB93",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "ch2": {
+   "$value": "#F0A84E",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "ch3": {
+   "$value": "#7FA6F0",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "ch4": {
+   "$value": "#E88A78",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "ch5": {
+   "$value": "#A48BE6",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "ch6": {
+   "$value": "#4DBFC8",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "pv1": {
+   "$value": "#A6E9C9",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "pv2": {
+   "$value": "#30CB88",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "pv3": {
+   "$value": "#127A4E",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "cv1": {
+   "$value": "#14A3A8",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "cv2": {
+   "$value": "#7B5BD6",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "cv3": {
+   "$value": "#E0A020",
+   "group": "Données (graphiques)",
+   "role": ""
+  },
+  "focus-ring": {
+   "$value": "2px solid var(--green)",
+   "group": "Focus",
+   "role": "anneau de focus"
+  },
+  "focus-offset": {
+   "$value": "2px",
+   "group": "Focus",
+   "role": "décalage du focus"
+  },
+  "mq-bg": {
+   "$value": "#0A1017",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  },
+  "mq-fg": {
+   "$value": "#F2F5F4",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  },
+  "mq-accent": {
+   "$value": "#FFD43B",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  },
+  "spec": {
+   "$value": "#C026D3",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  },
+  "spec-bg": {
+   "$value": "#FDF0FE",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  },
+  "spec-ink": {
+   "$value": "#86198F",
+   "group": "Outils de maquette (hors produit)",
+   "role": ""
+  }
+ },
+ "dark": {
+  "green": {
+   "$value": "#34D491",
+   "group": "Marque et actions"
+  },
+  "green-ink": {
+   "$value": "#6FE3B0",
+   "group": "Marque et actions"
+  },
+  "green-deep": {
+   "$value": "#A6E9C9",
+   "group": "Marque et actions"
+  },
+  "mint": {
+   "$value": "#0F2A20",
+   "group": "Marque et actions"
+  },
+  "mint-2": {
+   "$value": "#123526",
+   "group": "Marque et actions"
+  },
+  "ground": {
+   "$value": "#05090D",
+   "group": "Surfaces et fonds"
+  },
+  "surface": {
+   "$value": "#0E161F",
+   "group": "Surfaces et fonds"
+  },
+  "surface-2": {
+   "$value": "#121C26",
+   "group": "Surfaces et fonds"
+  },
+  "surface-3": {
+   "$value": "#172230",
+   "group": "Surfaces et fonds"
+  },
+  "scrim": {
+   "$value": "rgba(0,0,0,.6)",
+   "group": "Surfaces et fonds"
+  },
+  "ink": {
+   "$value": "#ECF2EF",
+   "group": "Texte"
+  },
+  "ink-2": {
+   "$value": "#BCC8D2",
+   "group": "Texte"
+  },
+  "muted": {
+   "$value": "#8696A6",
+   "group": "Texte"
+  },
+  "line": {
+   "$value": "#1E2A36",
+   "group": "Bordures et séparateurs"
+  },
+  "line-2": {
+   "$value": "#2A3846",
+   "group": "Bordures et séparateurs"
+  },
+  "side": {
+   "$value": "#070C11",
+   "group": "Menu latéral"
+  },
+  "side-2": {
+   "$value": "#121C26",
+   "group": "Menu latéral"
+  },
+  "side-text": {
+   "$value": "#A9B7C4",
+   "group": "Menu latéral"
+  },
+  "sky": {
+   "$value": "#14233D",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "sky-ink": {
+   "$value": "#8DB4FF",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "amber": {
+   "$value": "#2E2310",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "amber-ink": {
+   "$value": "#F6C46B",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "violet": {
+   "$value": "#221A3A",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "violet-ink": {
+   "$value": "#BCA6FF",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "coral": {
+   "$value": "#351813",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "coral-ink": {
+   "$value": "#FF9A87",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "teal": {
+   "$value": "#0F2A2D",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "teal-ink": {
+   "$value": "#6FD6DE",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "slate": {
+   "$value": "#18222D",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "slate-ink": {
+   "$value": "#B0BECB",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "yellow": {
+   "$value": "#2C2508",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "yellow-ink": {
+   "$value": "#F0D35A",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "red": {
+   "$value": "#3A1410",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "red-ink": {
+   "$value": "#FF8B7D",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "orange": {
+   "$value": "#33200D",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "orange-ink": {
+   "$value": "#FFB066",
+   "group": "Tons sémantiques (fond / encre)"
+  },
+  "pv1": {
+   "$value": "#1C5A40",
+   "group": "Données (graphiques)"
+  },
+  "spec-bg": {
+   "$value": "#2A0E2E",
+   "group": "Outils de maquette (hors produit)"
+  },
+  "spec-ink": {
+   "$value": "#F0ABFC",
+   "group": "Outils de maquette (hors produit)"
+  }
+ }
+}

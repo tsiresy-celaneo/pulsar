@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistiques Solution · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-158', titre:'Statistiques Solution', url:'/commercial-solution/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS'],
+  etats:[['stats','Statistiques Solution (consolidé)']],
+  refs:['Demande du 02/12/2026'],
+  notes:['Pendant des Statistiques ESN pour l’activité au forfait. Différences de métier : pas de TJM ni d’intercontrat, mais un cycle de vente long (RDV → signature), un panier élevé, une prise de commande, un carnet de commandes (reste à facturer) et la tenue des budgets des projets forfait.'],
+  annotations:{
+    'ss-filtres':{t:'Filtres',d:'Vue Consolidé ou Par commercial (liste des commerciaux Solution) et période (mois, trimestre, 12 mois). Les commerciaux du périmètre sont rappelés dessous.',refs:['E-153']},
+    'ss-cycle':{t:'Cycle de vente moyen',d:'Jours entre le RDV obtenu et la signature des affaires signées sur la période ; objectif 100 jours.',refs:[]},
+    'ss-gain':{t:'Taux de gain sur propositions',d:'Signées ÷ propositions envoyées.',refs:[]},
+    'ss-transfo':{t:'Transformation RDV → signature',d:'Signées ÷ RDV obtenus.',refs:[]},
+    'ss-panier':{t:'Panier moyen',d:'Montant moyen d’un forfait signé.',refs:[]},
+    'ss-commandes':{t:'Prise de commande',d:'Σ des affaires signées sur la période.',refs:[]},
+    'ss-pondere':{t:'Pipeline pondéré',d:'Même calcul que le Pipeline Solution ; couverture de 3 mois de prise de commande.',refs:[]},
+    'ss-carnet':{t:'Carnet de commandes',d:'Reste à facturer des projets forfait en cours.',refs:[]},
+    'ss-marge':{t:'Marge projets',d:'Marge réalisée des projets forfait comparée à la marge prévue au chiffrage.',refs:[]},
+    'ss-entonnoir':{t:'Entonnoir Solution',d:'RDV → découverte → atelier → proposition → négociation → signée, avec taux de passage.',refs:[]},
+    'ss-projets':{t:'Tenue des budgets projets',d:'Par projet forfait : vendu, part facturée, part du budget de jours consommée, marge prévue et actuelle, état (dans le budget, à surveiller, en dérive).',refs:[]},
+    'ss-offres':{t:'Répartition par offre',d:'Signé et pipeline pondéré par offre du catalogue.',refs:[]},
+    'ss-comparatif':{t:'Comparatif par commercial',d:'Une ligne par commercial Solution ; un clic passe en vue Par commercial.',refs:[]},
+    'ss-alertes':{t:'À surveiller',d:'Projets en dérive, affaires sans douleur documentée, affaires sans commercial, cycle de vente au-delà de l’objectif.',refs:[]}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.ssPage(); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BU et organigramme · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-101', titre:'BU et organigramme', url:'/parametres/organigramme', lot:7, lotDev:1,
+  roles:['SA','AD','DD','BU'],
+  etats:[['aujourdhui','Organigramme au 10 nov. 2026'],['date','Organigramme au 1er mars 2026'],['changer','Changer la BU d’un commercial'],['creer','Créer une BU']],
+  refs:['F-179','RG-BU-01','RG-VAR-16','RG-SEC-02','UC-46'],
+  notes:['Le Responsable de BU consulte en lecture ; AD et DD modifient.'],
+  annotations:{
+    date:{t:'Organigramme daté',d:'Affiche la situation à une date : rattachements (du, au) des profils commerciaux, avec historique.',refs:['RG-BU-01']},
+    herit:{t:'Héritage de la BU',d:'Le contrat porte la BU du commercial à la date de signature ; le consultant hérite de la BU de son contrat en cours (ou du dernier en intercontrat).',refs:['RG-BU-01']},
+    chg:{t:'Changement de BU',d:'Clôt le rattachement la veille et en ouvre un nouveau ; les contrats déjà signés gardent leur BU. Réaffecter une mission se fait depuis la fiche contrat (E-21).',refs:['UC-46','RG-VAR-16']},
+    scope:{t:'Visibilité',d:'L’organigramme daté fixe le périmètre de chaque utilisateur.',refs:['RG-SEC-02']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<style>.org{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.ocard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}.oper{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.oper:first-of-type{border-top:0}.top-node{display:flex;justify-content:center;margin-bottom:14px}.top-node .ocard{min-width:280px;text-align:center}</style>
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const ro = !P.has('AD','DD');
+  const past = etat==='date';
+  const per = (n,role,from,extra) => `<div class="oper"><span class="av">${K.av(n)}</span><div style="flex:1"><b style="font-size:13.5px">${n}</b><div class="muted" style="font-size:12px">${role} · depuis le ${from}</div></div>${extra||''}</div>`;
+  const cons = l => `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line-2)" data-spec="herit"><div class="lbl" style="margin-bottom:6px">Consultants (BU héritée du contrat)</div><div style="display:flex;gap:6px;flex-wrap:wrap">${l.map(x=>`<span class="tag">${x}</span>`).join('')}</div></div>`;
+  const esn = `<div class="ocard"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="pi t-green c-green">${P.icon('team')}</span><b style="font-size:16px">BU ESN</b><span style="flex:1"></span><span class="tag">CA 2026 : 1,12 M€</span></div>${per('Sophie GIRAUD','Responsable de BU','1er janv. 2026')}${per('Selim BOUAILA','Commercial','1er janv. 2026',ro?'':K.btn('Changer de BU',{cls:'sm ghost',on:"PULSAR.setEtat('changer')"}))}${per('Lucas BERTRAND','Partenaire interne SDR','1er avr. 2026')}${cons(['Léa MOREAU','Hugo PERRIN','Paul GIRARD','Émilie FONTAINE','Lucie BARBIER','+ 21'])}</div>`;
+  const data = `<div class="ocard"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="pi t-sky c-sky">${P.icon('team')}</span><b style="font-size:16px">BU Data & IA</b><span style="flex:1"></span><span class="tag">CA 2026 : 0,62 M€</span></div>${past?'<div class="muted" style="font-size:13px;padding:8px 0">Nathalie GARNIER n’est rattachée qu’à partir du 1er mars.</div>':per('Nathalie GARNIER','Responsable de BU','1er mars 2026')}${per('Guillaume PICARD','Commercial','1er janv. 2026')}${cons(['Alexandre DUPUIS','Marc BLANCHARD','Vincent CARON','Romain DUVAL (freelance)','+ 9'])}</div>`;
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['BU et organigramme']]) + K.ph({eyebrow:'Organisation',title:'BU et organigramme',sub:'Qui est rattaché à quelle BU, et depuis quand. La BU d’un contrat et de son consultant en découle.',actions:ro?'':K.btn('Créer une BU',{cls:'pri',ic:'plus',on:"PULSAR.setEtat('creer')"})});
+  const dateSel = `<div data-spec="date" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap"><span class="lbl">Afficher l’organigramme au</span>${K.chips([['aujourdhui','10 nov. 2026'],['date','1er mars 2026']],past?'date':'aujourdhui','PULSAR.setEtat')}<input class="ctl" type="date" value="${past?'2026-03-01':'2026-11-10'}" style="width:170px" aria-label="Date"></div>`;
+  const top = `<div class="top-node"><div class="ocard"><span class="av lg" style="margin:0 auto 8px;display:grid">SP</span><b>Sébastien PARISE</b><div class="muted" style="font-size:12.5px">Directeur du développement</div></div></div>`;
+  const hist = K.card('Historique des rattachements',K.table({tools:false,spec:'chg',cols:[{l:'Personne',f:r=>`<b>${r[0]}</b>`},{l:'BU',f:r=>r[1]},{l:'Du',f:r=>r[2]},{l:'Au',f:r=>r[3]},{l:'Modifié par',f:r=>r[4]}],rows:[['Nathalie GARNIER','BU Data & IA','1er mars 2026','—','Mathieu DELIN'],['Guillaume PICARD','BU Data & IA','1er janv. 2026','—','Sébastien PARISE'],['Guillaume PICARD','BU ESN','1er sept. 2025','31 déc. 2025','Sébastien PARISE']]}),{ic:'clock',tone:'slate'});
+  (document.getElementById('root')||{}).innerHTML = head + (ro?K.banner('info','Lecture seule','Les rattachements sont modifiés par un Administrateur ou le Directeur du développement.',null):'') + dateSel + top + `<div class="org">${esn}${data}</div>` + `<div style="height:16px"></div>` + hist;
+  K.clear('ch');
+  if (etat==='changer'&&!ro) K.modal('ch','Changer la BU de Selim BOUAILA',K.grid(180,K.field('nb','Nouvelle BU','BU Data & IA',{sel:['BU Data & IA','BU ESN']})+K.field('dd','À partir du','01/01/2027',{req:1}))+K.dl([['Rattachement actuel','BU ESN · clos le 31 déc. 2026'],['Contrats déjà signés','Gardent la BU ESN (5 contrats)'],['Nouveaux contrats','Porteront la BU Data & IA'],['Missions en cours','Restent à Selim BOUAILA ; pour en réaffecter une : fiche contrat, « Réaffecter »']],180),K.btn('Annuler',{on:"PULSAR.setEtat('aujourdhui')"})+K.btn('Enregistrer le changement',{cls:'pri',on:"PULSAR.setEtat('aujourdhui');PULSAR.toast('Rattachement enregistré au 1er janvier 2027')"}),{spec:'chg',w:580,close:"PULSAR.setEtat('aujourdhui')"});
+  if (etat==='creer'&&!ro) K.modal('ch','Créer une BU',K.field('bn','Nom','BU Cloud & Infrastructure',{req:1})+K.grid(180,K.field('br','Responsable','',{sel:['À choisir','Sophie GIRAUD','Nathalie GARNIER']})+K.field('bd','Active à partir du','01/01/2027',{req:1})),K.btn('Annuler',{on:"PULSAR.setEtat('aujourdhui')"})+K.btn('Créer la BU',{cls:'pri',on:"PULSAR.setEtat('aujourdhui');PULSAR.toast('BU créée')"}),{w:520,close:"PULSAR.setEtat('aujourdhui')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

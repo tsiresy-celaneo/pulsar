@@ -1,0 +1,22 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-156', titre:'Mémo', url:'/memo', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','ADV','AV','AVS'],
+  etats:[['tableau','Tableau de mémos']],
+  refs:['Demande du 01/12/2026'],
+  notes:['Tableau personnel façon Trello : listes en colonnes, cartes déplaçables par glisser-déposer entre les listes et dans une liste. Chaque utilisateur a ses propres listes ; une carte partagée avec d’autres personnes de l’équipe interne apparaît aussi sur leur tableau (dans leur première liste, puis là où ils la rangent). Rendu : assets/v2-agenda.js (P.memoPage).'],
+  annotations:{
+    'mm-listes':{t:'Listes',d:'Ajouter, renommer (clic sur le titre), supprimer une liste (confirmation ; ses cartes créées par moi sont supprimées, les cartes partagées avec moi reviennent dans ma première liste). Glisser-déposer des cartes entre listes.'},
+    'mm-carte':{t:'Carte',d:'Titre, description, personnes liées (toute l’équipe interne), fil de discussion. Créée par moi : fond blanc. Créée pour moi : bandeau violet « De … » et fond teinté.'},
+    'mm-droits':{t:'Droits',d:'Seul le créateur supprime la carte (confirmation) et choisit les personnes liées. Une personne liée peut modifier le titre et la description, commenter, et se détacher de la carte (confirmation) : la carte n’est pas supprimée.'},
+    'mm-fil':{t:'Fil de discussion',d:'Commentaires de toutes les personnes liées, avec auteur, date et heure.'}
+  },
+  doc:{but:'Noter, ranger et partager des mémos avec l’équipe, sans quitter Pulsar.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.memoPage(); });
+})();

@@ -1,0 +1,22 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-146', titre:'Hébergement et infogérance', url:'/hebergement', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS','AVS','DLS','ADV'],
+  etats:[['liste','Toutes les prestations'],['a-facturer','Filtre : à facturer ce mois-ci'],['en-retard','Filtre : en retard de facturation']],
+  refs:['Demande du 26/11/2026','D282','Pennylane'],
+  notes:['Prestations récurrentes vendues aux clients : hébergement, infogérance, noms de domaine. Accès : avant-vente Solution, ADV, Delivery Solution, Commercial Solution, Directeur du développement, administrateurs. Rendu : assets/v2-heb.js.','Code affaire : HEB-{5 lettres du client}-{numéro incrémental sur 5 chiffres, unique pour toutes les prestations d’hébergement : 00001, 00002…}. Il doit être rappelé dans chaque facture Pennylane (libellé ou référence) : la synchronisation Pennylane rattache les factures à la prestation et met à jour la dernière période facturée.'],
+  annotations:{
+    'heb-liste':{t:'Liste des prestations',d:'Colonnes : code affaire HEB, prestation (intitulé et type : hébergement, infogérance, hébergement et infogérance, noms de domaine), société (forcément du CRM), périodicité (mensuelle, tous les 2 mois, trimestrielle, semestrielle, annuelle, tous les X mois), dernière période facturée, prochaine facture (début et fin de la période), montant HT de la période (tarif en vigueur à cette date), statut de facturation. Tri par prochaine facture. Clic : fiche de la prestation.',refs:['D282']},
+    'heb-filtres':{t:'Filtres',d:'Statut : toutes, à facturer (dont retard), en retard, à facturer ce mois-ci, à jour (avec leur nombre) ; client ; périodicité ; période de la prochaine facture (du … au …). Statut : « En retard » si la période suivant la dernière facture a commencé depuis plus de 7 jours ; « À facturer » si elle commence dans les 30 jours ; sinon « À jour ».',refs:['D282']},
+    'heb-ca':{t:'Chiffre d’affaires HT',d:'En haut à droite du tableau : chiffre d’affaires HT annualisé des prestations affichées (montant de la période × 12 ÷ nombre de mois), filtres compris, et montant HT restant à facturer pour celles à facturer ou en retard.',refs:['D282']},
+    'heb-retard':{t:'Alerte de retard',d:'Bandeau si au moins une prestation est en retard de facturation, avec accès direct au filtre.',refs:['D282']}
+  },
+  doc:{but:'Suivre et facturer à temps les hébergements et l’infogérance vendus aux clients.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.hebList(etat); });
+})();

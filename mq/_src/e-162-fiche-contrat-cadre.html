@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-162', titre:'Fiche contrat cadre', url:'/commercial-esn/contrats-cadres/:id', lot:4, lotDev:'V2', parent:'E-161',
+  roles:['SA','AD','DD','BU','CO','DL','ADV'],
+  etats:[['contrat','Contrat et conditions'],['contacts','Contacts'],['documents','Documents'],['lies','Contrats ESN liés']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Documents ajoutés un par un (type Contrat, Avenant, Annexe ou Autre ; description obligatoire de 20 caractères au plus pour Annexe et Autre ; date du document), renommés selon la règle Client_Date_Type[_Description]. Commentaire modifiable par fichier. Seul le super administrateur supprime un fichier.'],
+  annotations:{'cc-documents':{t:'Documents',d:'Un fichier à la fois, règle de nommage affichée, commentaire par fichier, suppression réservée au super administrateur.',refs:[]},'cc-lies':{t:'Contrats ESN liés',d:'Contrats ESN de la même société rattachés depuis « Modifier le contrat ».',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(etat){ const r = document.getElementById('root'); if (r) r.innerHTML = P.ccFiche(etat); }); })();

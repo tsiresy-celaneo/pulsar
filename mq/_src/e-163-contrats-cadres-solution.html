@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-163', titre:'Contrats cadres Solution', url:'/commercial-solution/contrats-cadres', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','DLS','ADV','COS'],
+  etats:[['liste','Contrats cadres Solution']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Un contrat cadre est lié à une société et un contact du CRM ; il encadre facultativement un ou plusieurs contrats Solution de la même société.'],
+  annotations:{'cc-filtres':{t:'Filtres',d:'Recherche, société (autocomplétion), statut (Actif, Expiré).',refs:[]},'cc-table':{t:'Liste',d:'Référence et intitulé, société, contact, période, nombre de contrats Solution liés, nombre de documents, statut ; clic = fiche.',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(){ const r = document.getElementById('root'); if (r) r.innerHTML = P.ccsList(); }); })();

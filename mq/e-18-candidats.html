@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CVthèque · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-18', titre:'CVthèque', url:'/sourcing/candidats', lot:3, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL','AV'],
+  etats:[['cvtheque','CVthèque'],['verifier','File « à vérifier »'],['filtres','Filtres par tags (filtre enregistré appliqué)'],['ajout','Ajouter un candidat : choix de la méthode'],['enregistrer','Enregistrer les filtres']],
+  notes:['CVthèque enrichie automatiquement par la lecture des emails (connecteur Gmail, toutes les heures) pour les Delivery ESN qui ont connecté leur boîte. Création d’un candidat « À vérifier » seulement si le CV contient le nom ET le prénom : les CV anonymisés (sociétés en sous-traitance de rang 2) sont ignorés (D269). L’IA estampille « à l’étranger » un candidat créé automatiquement dont le téléphone a un indicatif étranger, avec le pays déduit de l’indicatif (D270).'],
+  refs:['F-127','F-186','JOB-16','RG-GM-03','D236'],
+  annotations:{
+    'maj-indicateur':{t:'Profil mis à jour par le candidat',d:'Quand le candidat met à jour son profil via le lien sécurisé (E-83), un badge vert « Mis à jour aujourd’hui / hier / il y a N jours » s’affiche sous son nom, dans la colonne Candidat, pendant 8 jours glissants après la mise à jour. Au survol : date exacte et nombre de jours restants.',refs:['D271','D247']},
+    'maj-filtre':{t:'Filtre « Mise à jour par le candidat »',d:'Dans Autres critères : Indifférent (défaut), « 8 derniers jours » (glissants, avec le nombre de candidats concernés) ou « Période » avec date de début et date de fin (chacune facultative, pas de date future). Compte comme critère actif ; « Tout effacer » le remet à Indifférent.',refs:['D271']},
+    'etr-icone':{t:'Icône « à l’étranger »',d:'Petite icône globe à droite du nom dans la colonne Candidat (et dans la file « À vérifier »). Au survol ou au focus : calque « Candidat à l’étranger », pays s’il est connu, et origine (détecté par l’IA ou indiqué sur la fiche).',refs:['D270']},
+    'etr-filtre':{t:'Localisation des profils',d:'Dans Autres critères : « France uniquement » (par défaut, les profils à l’étranger sont masqués, leur nombre est rappelé) ou « France et étranger ». Ce filtre ne vaut que pour la liste de la CVthèque (recherche IA comprise, puisqu’elle filtre cette liste) : le matching des candidats sur une fiche besoin et les statistiques du sourcing prennent tous les profils. Le compteur « Tous les candidats · N » suit ce filtre. Choisir « France et étranger » compte comme un critère actif.',refs:['D270']},
+    'vf-suppr':{t:'Supprimer un candidat à vérifier',d:'Icône corbeille à droite du bouton « Vérifier », sur chaque ligne de la file « À vérifier ». Visible seulement pour Delivery ESN et au-dessus (BU, DD, administrateurs). Supprime le candidat définitivement de la base, immédiatement et sans pop-in de confirmation (CV hors cible, doublon, CV anonymisé passé au travers). Toast de confirmation après coup.',refs:['D269']},
+    'gmail-enrichissement':{t:'CVthèque enrichie par la lecture des emails',d:'La CVthèque est alimentée automatiquement par le connecteur Gmail (lecture toutes les heures), uniquement depuis les boîtes Gmail des Delivery ESN qui les ont connectées (Mon compte › Connexion Gmail, accord signé) ; les CV reçus par les autres profils ne créent pas de candidat. Un CV reçu en pièce jointe crée un candidat au statut « À vérifier » SEULEMENT si le CV contient le nom ET le prénom de la personne. Les CV anonymisés (envoyés par des sociétés qui veulent placer leurs consultants en sous-traitance de rang 2) sont ignorés : aucun candidat créé. Si l’email du CV existe déjà dans la CVthèque, pas de nouveau candidat : le CV est ajouté comme nouvelle version de ce candidat (« capté par email dans la boîte Gmail de … »). Estampille IA « à l’étranger » : si le téléphone du CV a un indicatif étranger (ex. +32, +41, +212), le candidat est marqué à l’étranger et le pays est déduit de l’indicatif (icône globe dans la liste).',refs:['D269','D270','D236']},
+    'crt-critere':{t:'Critère Certifications',d:'Dans « Autres critères » : choix multiple (avec recherche) parmi le référentiel Paramètres › Certifications. Contrainte cumulative : seuls les candidats qui ont TOUTES les certifications choisies restent affichés. Chaque certification choisie apparaît en puce retirable ; « Tout effacer » vide aussi ce critère.',refs:['D268']},
+    table:{t:'CVthèque',d:'Recherche plein texte et filtres combinés (compétences, disponibilité, localisation, TJM, statut).',refs:['F-127']},
+    queue:{t:'File « à vérifier »',d:'Candidats créés automatiquement par le connecteur Gmail (JOB-16, toutes les heures) : CV reçu en pièce jointe dans la boîte d’un Delivery ESN connecté, email du CV absent de la CVthèque. Colonne « Reçu via » (boîte, date) ; « Vérifier » ouvre le contrôle : valider (statut Qualifié), corriger dans le formulaire ou rejeter.',refs:['F-127','JOB-16','RG-GM-03']},
+    'cvq-bascule':{t:'Afficher : Tous / À vérifier',d:'Bascule à droite de la ligne des filtres enregistrés. « À vérifier » affiche uniquement les candidats arrivés seuls par le connecteur Gmail, avec leur nombre (pastille rouge si au moins un). Survol : calque qui explique la logique.',refs:['D236']},
+    'vf-flag':{t:'Icône « à vérifier »',d:'Petit drapeau rouge à droite du nom des candidats arrivés automatiquement par lecture d’email ; survol : calque explicatif. Même icône sur la fiche, à droite du nom ; elle disparaît une fois le candidat vérifié.',refs:['D236']},
+    import:{t:'Ajouter un candidat',d:'Trois points de départ : URL du profil LinkedIn, import d’un CV (PDF ou Word) ou formulaire vierge. Tous mènent au même formulaire, prérempli selon la source. LinkedIn et CV : animation de traitement IA (étapes et barre de progression) pendant l’extraction, puis ouverture du formulaire prérempli.',refs:['F-127','D194','D213']},
+    'filtre-tags':{t:'Filtres par tags et niveaux',d:'Pour chaque catégorie, les tags les plus utilisés en pastilles : un clic allume le tag au niveau Débutant, chaque clic suivant monte le niveau minimum (Intermédiaire, Avancé, Expert, retour à Débutant), le cadenas rend ce niveau minimum obligatoire (candidats en dessous exclus), ✕ le retire. Chiffre = candidats à ce niveau ou au-dessus. « + N autres » ouvre tous les tags. Seuil de matching 30 / 50 / 70 % / Parfait ; icône « i » = règles de matching.',refs:['D196','D198','D202']},
+    'filtres-enregistres-liste':{t:'Tags affichés dans la liste des filtres enregistrés',d:'Chaque option montre au plus 5 tags du filtre, choisis par niveau recherché décroissant : d’abord les tags Expert, puis Avancé, Intermédiaire, Débutant jusqu’à 5. À niveau égal : ordre des catégories (écran Tags candidats), puis tag le plus utilisé, puis ordre alphabétique. Au-delà de 5 : « +N ». Suivent le seuil de matching et les autres critères.',refs:['D200']},
+    'tags-colonne':{t:'Tags affichés dans la colonne Tags',d:'Au plus 4 tags par candidat. Quand des tags sont allumés dans les filtres : d’abord les tags du candidat qui font partie de la recherche, puis ses autres tags. Dans chaque groupe : niveau du candidat décroissant (Expert, Avancé, Intermédiaire, Débutant), puis ordre des catégories, puis tag le plus utilisé, puis ordre alphabétique. Sans filtre : même ordre sur tous ses tags. Au-delà de 4 : « +N ». Survol, focus ou clic sur la cellule : calque avec toutes les catégories de tags et tous les tags du candidat (niveau et jauge), triés selon la même règle. Le clic sur la cellule ouvre la fiche du candidat, comme les autres cellules (D234).',refs:['D200','D201']},
+    'vue-carte':{t:'Vue carte',d:'Bascule Tableau / Carte au-dessus de la liste. La carte de France affiche les candidats filtrés dont la localisation est renseignée (repère coloré selon le matching). Survol d’un repère : carte d’information (nom, titre, expérience, adresse, disponibilité, TJM et salaire, matching, tags) avec un lien qui ouvre la fiche dans un nouvel onglet. Champ adresse : centre la carte sur l’adresse avec une vue d’environ 10 km autour (cercle de 10 km).',refs:['D207']},
+    'filtres-tjm-dispo':{t:'TJM, salaire et disponibilité',d:'TJM HT min et max, salaire brut annuel min et max (k€), disponibilité : Tous, Disponibles, Indisponibles, et « disponibles au plus tard le » (date). Un candidat indisponible jusqu’à une date passée est considéré disponible.',refs:['D208']},
+    'recherche-ia':{t:'Recherche IA',d:'Phrase libre (prompt) décrivant le profil recherché, combinable avec les filtres par tags. L’IA en extrait des critères (affichés sous le champ) et calcule un matching IA par candidat. Une seule colonne « Matching » : une ligne par matching disponible (Tag, IA, Tag + IA), sans cadre, densifiée ; clic sur Tag ou IA = détail. Bouton de tri dans l’en-tête : choix du matching et du sens.',refs:['D203']},
+    'matching-detail':{t:'Détail du matching',d:'Clic sur le pourcentage : jauge, puis pour chaque tag recherché niveau demandé / niveau du candidat / écart / points, regroupés par catégorie ; autres compétences du candidat hors recherche.',refs:['D198']},
+    'filtres-enregistres':{t:'Filtres enregistrés',d:'Nommer et enregistrer les filtres affichés (tags, mode, critères) ; un clic les rejoue. Après modification d’un filtre rappelé, « Enregistrer « nom » » met à jour le même enregistrement, ou crée un nouveau nom.',refs:['D197']}
+  },
+  doc:{but:'Votre vivier de candidats, à jour et facile à filtrer.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.cvAdd = () => K.modal('cvadd','Ajouter un candidat',`<p class="help" style="margin:0 0 12px">Choisissez un point de départ : le formulaire suivant est le même dans les trois cas, prérempli selon la source.</p>
+  <div class="cva">
+    <div class="cva-o" data-spec="source-linkedin"><span class="cva-ic">${P.icon('link','s22')}</span><div class="cva-t"><b>Depuis un profil LinkedIn</b><span>Collez l’URL du profil : identité, poste, expérience et compétences sont récupérés.</span>
+      <div class="cva-in"><input class="ctl" id="cva-li" placeholder="https://www.linkedin.com/in/prenom-nom" aria-label="URL du profil LinkedIn" value="https://www.linkedin.com/in/hugues-tessier" onkeydown="if(event.key==='Enter'){event.preventDefault();PULSAR.cvGoLi()}"><button type="button" class="btn sm pri" onclick="PULSAR.cvGoLi()">Récupérer</button></div></div></div>
+    <button type="button" class="cva-o cva-b" data-spec="source-cv" onclick="PULSAR.cvProc('import')"><span class="cva-ic">${P.icon('upload','s22')}</span><span class="cva-t"><b>Importer un CV</b><span>Glissez un PDF ou un Word (10 Mo maximum) : l’IA lit le CV et propose les champs et les tags.</span></span><span class="cva-drop">${P.icon('download','s16')}Glisser ou choisir un fichier</span></button>
+    <button type="button" class="cva-o cva-b" data-spec="source-vierge" onclick="PULSAR.cvGo('manuel')"><span class="cva-ic">${P.icon('edit','s22')}</span><span class="cva-t"><b>Remplir le formulaire</b><span>Formulaire vierge, idéal pendant un appel : tags en un clic.</span></span>${P.icon('chevron-right','s16')}</button>
+  </div>`, `<button type="button" class="btn" onclick="PULSAR.cvAddClose()">Annuler</button>`, {w:640, spec:'import', noLine:1, close:'PULSAR.cvAddClose()'});
+P.cvAddClose = () => { K.clear('cvadd'); if (P.etat() === 'ajout') P.setEtat('cvtheque'); };
+P.cvGo = e => P.nav('e-18c-creer-candidat.html?etat=' + e);
+P.cvGoLi = () => { const v = (document.getElementById('cva-li').value || '').trim(); if (!/linkedin\.com\/in\/[\w%-]+/i.test(v)) { P.toast('Collez l’URL d’un profil LinkedIn (linkedin.com/in/…)', null, 'warn'); document.getElementById('cva-li').focus(); return; } P.state.cvLi = v; P.cvProc('linkedin'); };
+/* Traitement IA (CV ou LinkedIn) : animation de latence avant le formulaire prérempli */
+P.cvProc = kind => { const li = kind === 'linkedin', steps = li ? ['Connexion au profil LinkedIn','Lecture de l’identité et du poste actuel','Analyse des expériences et de la durée','Extraction des compétences en tags','Estimation des niveaux d’expertise','Recherche de doublons dans la CVthèque'] : ['Lecture du fichier CV_Hugues_TESSIER.pdf','Extraction de l’identité et des coordonnées','Analyse des expériences et de la durée','Extraction des compétences en tags','Estimation des niveaux d’expertise','Recherche de doublons dans la CVthèque'];
+  K.modal('cvadd', li ? 'Récupération du profil LinkedIn' : 'Analyse du CV par l’IA', `<div class="aip" data-spec="traitement-ia"><div class="aip-h"><span class="aip-orb">${P.icon('sparkle','s22')}</span><div><b>${li ? 'L’IA lit le profil LinkedIn' : 'L’IA lit le CV'}</b><span class="muted">${li ? esc2(P.state.cvLi) : 'CV_Hugues_TESSIER.pdf · 2 pages'}</span></div></div><div class="aip-bar"><i id="aip-p"></i></div><ol class="aip-l">${steps.map((t, i) => `<li id="aip-${i}"><span class="aip-s"></span>${t}</li>`).join('')}</ol><p class="help" style="margin:10px 0 0">Durée habituelle : 5 à 15 secondes. Le formulaire s’ouvrira prérempli ; chaque champ reste à vérifier.</p></div>`,
+    `<button type="button" class="btn" onclick="clearTimeout(PULSAR._aipT);PULSAR.cvAddClose()">Annuler</button>`, {w:560, noLine:1, close:'clearTimeout(PULSAR._aipT);PULSAR.cvAddClose()'});
+  let i = 0; const tick = () => { const prev = document.getElementById('aip-' + (i - 1)), cur = document.getElementById('aip-' + i), bar = document.getElementById('aip-p'); if (!bar) return; if (prev) { prev.classList.remove('on'); prev.classList.add('ok'); }
+    if (i >= steps.length) { bar.style.width = '100%'; P._aipT = setTimeout(() => P.cvGo(kind), 450); return; } cur.classList.add('on'); bar.style.width = Math.round(100 * (i + .5) / steps.length) + '%'; i++; P._aipT = setTimeout(tick, 650 + (i % 3) * 250); };
+  P._aipT = setTimeout(tick, 250); };
+const esc2 = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+P.renderers.push(function(etat){
+  const money = K.money();
+  if (etat === 'filtres' && P._cvE !== etat) { const v = P.state.cvViews[0]; if (v) { P.state.cvView = v.n; P.state.cvF = P.cvCopy(v); } }
+  P._cvE = etat;
+  const F = P.state.cvF;
+  P.cvOkApply();
+  let base = P.CANDIDATS; if (etat==='verifier') base = base.filter(c=>c.st==='À vérifier');
+  const tjmN = c => parseInt(String(c.tjm).replace(/\D/g,''),10)||0, dispoN = c => c.dispo==='Immédiate'?0:parseInt(c.dispo.replace(/\D/g,''),10)||0;
+  const CRIT = {loc:['Ville',[...new Set(P.CANDIDATS.map(c=>c.loc))].sort(),(c,v)=>c.loc===v],
+    st:['Statut',[...new Set(P.CANDIDATS.map(c=>c.st))].sort(),(c,v)=>c.st===v]};
+  P._cfDel = i => { F.cf.splice(i,1); P.apply(); };
+  P._cfAdd = () => { const k = document.getElementById('cf-k').value, v = document.getElementById('cf-v').value; if (!k||!v) return; F.cf = F.cf.filter(f=>f[0]!==k).concat([[k,v]]); P.apply(); };
+  P._cfKey = k => { const s = document.getElementById('cf-v'); s.innerHTML = '<option value="">Valeur…</option>'+(CRIT[k]?CRIT[k][1].map(v=>`<option>${v}</option>`).join(''):''); s.disabled = !CRIT[k]; };
+  F.cf = F.cf.filter(f => CRIT[f[0]]); F.cf.forEach(f => { base = base.filter(c=>CRIT[f[0]][2](c,f[1])); });
+  base = base.filter(P.cvRangeOk).filter(P.certOk).filter(P.etrOk).filter(P.majOk);
+  const hasT = Object.keys(F.tags).length, dN = c => c.dispo==='Immédiate'?0:parseInt(c.dispo.replace(/\D/g,''),10)||0;
+  const hasI = !!(F.iaQ||'').trim(), SP = '<'+'span';
+  const so = P.mSort();
+  const rows = (etat==='verifier' ? P.CANDIDATS.filter(c=>c.st==='À vérifier') : base.filter(P.tfMatch)).map(c => Object.assign(c, {_m: so.k ? P.mVals(c)[so.k] : null})).sort((a,b) => so.k ? so.dir * (a._m - b._m) || ((P.avNow(a)?0:1) - (P.avNow(b)?0:1)) || a.n.localeCompare(b.n,'fr') : 0);
+  const fbar = `<div class="cf-bar2" data-spec="table"><span class="lbl" style="margin:0">Autres critères</span>${F.cf.map((f,i)=>`<span class="chip on cf-chip">${CRIT[f[0]]?CRIT[f[0]][0]:f[0]} : ${f[1]}<button type="button" aria-label="Retirer le filtre ${f[1]}" onclick="PULSAR._cfDel(${i})">✕</button></span>`).join('')}
+    <span class="cf-add"><select id="cf-k" class="ctl" data-cbx="0" onchange="PULSAR._cfKey(this.value)" aria-label="Critère"><option value="">+ Critère</option>${Object.entries(CRIT).map(([k,c])=>`<option value="${k}">${c[0]}</option>`).join('')}</select><select id="cf-v" class="ctl" disabled aria-label="Valeur"><option value="">Valeur…</option></select><button type="button" class="btn sm soft" onclick="PULSAR._cfAdd()">Ajouter</button></span>
+    ${(F.cf.length||hasT||hasI)?`<button type="button" class="btn sm link" onclick="PULSAR.tfClear()">Tout effacer</button>`:''}</div>`;
+  const R0 = P.state.cvR, nC = F.cf.length + ['tjm0','tjm1','sal0','sal1','by'].filter(k => R0[k]).length + (R0.av !== 'all' ? 1 : 0) + ((P.state.cvCert||[]).length ? 1 : 0) + (P.state.cvEtr === 'all' ? 1 : 0) + ((P.state.cvMaj||{}).m && P.state.cvMaj.m !== 'all' ? 1 : 0);
+  const crit = `<div class="card crit-box${P.foldCls('crit')}" data-spec="criteres"><div class="tf-h"><b class="fold-t" onclick="PULSAR.foldT('crit')">${P.icon('filter','s16')}Autres critères</b><span style="flex:1"></span>${P.foldBtn('crit', nC ? nC + ' critère' + (nC > 1 ? 's' : '') + ' actif' + (nC > 1 ? 's' : '') : '')}</div>${fbar.replace('<span class="lbl" style="margin:0">Autres critères</span>','')}${P.cvRangeBar()}${P.etrCrit()}${P.majCrit()}${P.certCrit()}</div>`;
+  const nV = P.CANDIDATS.filter(c=>c.st==='À vérifier').length;
+  const chipsHtml = '', vq = etat==='verifier';
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Sourcing'],['CVthèque']]) +
+    K.ph({eyebrow:'Sourcing',title:'CVthèque',sub:'La CVthèque : filtrez par tags en un clic, enregistrez vos filtres. Les CV reçus par email arrivent dans la file « à vérifier ».',actions:`<button type="button" class="btn pri" data-spec="import" onclick="PULSAR.cvAdd()">${P.icon('plus','s16')}Ajouter un candidat</button>`}) +
+    P.cvBar().replace(/<\/div>$/, '<span style="flex:1"></span>' + P.cvQSw(etat, P.CANDIDATS.filter(P.etrOk).length, nV) + '</div>') + (vq ? K.banner('info','Candidats à vérifier', 'Créés automatiquement par le connecteur Gmail (seulement si le CV indique le nom et le prénom ; les CV anonymisés sont ignorés) : un CV reçu par email dans la boîte d’un Delivery ESN, dont l’email n’existait pas dans la CVthèque. Cliquez sur « Vérifier » pour contrôler la fiche et la valider.', '', 'gmail-enrichissement') : P.tfBar(base) + P.iaBox() + crit) +
+    (etat!=='verifier' && P.state.cvView2==='map' ? P.cvMap(rows, P.cvViewSw() + chipsHtml) : K.table({spec:etat==='verifier'?'queue':'table',title:etat==='verifier'?'À vérifier':'',cols:[{l:'Candidat',f:r=>`<span hidden data-cid="${r.id}"></span><span class="cand-nm"><b>${r.n}</b>${r.st==='À vérifier'?P.vfFlag():''}${P.etrIcon(r)}</span>${P.majBadge(r)} ${P.statPill(r)}<div class="muted" style="font-size:var(--fs-sm)">${r.t} · ${r.xp}</div>`},vq?null:{l:'MATCHHEAD',f:r=>P.mCell(r)},{l:'Tags',f:r=>`<span class="tg-cell" tabindex="0" aria-label="Tags de ${r.n}" data-tip-cls="tip-tags" data-tip-t="Tags de ${r.n} · ${P.tgOf(r.id).length}" data-tip="${P.tgAllTip(r.id)}" ${r===rows[0]?'data-spec="tags-colonne"':''}>${P.tgPills(r.id,4,hasT?F.tags:null)}</span>`},{l:'Disponibilité',f:r=>P.avPill(r)},{l:'Ville',f:r=>r.loc},money&&!vq?{l:'TJM HT',r:1,f:r=>P.tjmCell(r)}:null,money&&!vq?{l:'Salaire brut',r:1,f:r=>P.salCell(r)}:null,vq?null:{l:'Statut',f:r=>`<span class="tag">${r.st}</span>`}, vq?{l:'Reçu via',f:r=>`<div class="cvq-cell">${P.cvSrcCell(r)}<span class="cvq-acts"><button type="button" class="btn sm pri" onclick="event.stopPropagation();PULSAR.cvVerAsk('${r.id}')">${P.icon('check','s14')}Vérifier</button>${P.cvCanDel() ? `<button type="button" class="btn sm icon ghost cvq-del" data-spec="vf-suppr" aria-label="Supprimer définitivement ${r.n}" data-tip="Supprimer définitivement (sans confirmation)" onclick="event.stopPropagation();PULSAR.cvDel('${r.id}')">${P.icon('trash','s14')}</button>` : ''}</span></div>`}:null].filter(Boolean),rows,rowE:'E-19',select:true,empty:['Aucun candidat','Aucun candidat ne correspond à ces tags et critères. Baissez le matching minimum ou le niveau d’un tag.'],filters:(vq?'':P.cvViewSw()) + chipsHtml}).replace('<table class="tbl stack">','<table class="tbl stack" data-noaug="1" data-flt="-">').replace('MATCHHEAD <span aria-hidden="true" style="opacity:.4">↕</span>', P.mHead()).replace(/data-l="MATCHHEAD"/g,'data-l="Matching"'));
+  K.clear('im');
+  if (P.state.cvView2==='map' && etat!=='verifier') P.mapCards('cvm', rows);
+  if (etat==='ajout') P.cvAdd(); else K.clear('cvadd');
+  if (etat==='enregistrer') P.cvSaveAsk(); else if (!document.getElementById('cvsave') || P._cvE2 === 'enregistrer') K.clear('cvsave');
+  P._cvE2 = etat;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

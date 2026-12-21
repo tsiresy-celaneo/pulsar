@@ -1,0 +1,23 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-97', titre:'Export contrôle', url:'/parametres/export-controle', lot:8, lotDev:2,
+  roles:['SA','AD'],
+  etats:[['parametres','Préparer l’export'],['encours','Génération en cours'],['pret','Export prêt'],['recalcul','Recalcul à date avec écarts']],
+  refs:['F-165','RG-CONF-16','RG-CONF-12'],
+  annotations:{exp:{t:'Export contrôle',d:'Par société et exercice : un CSV par objet (UTF-8, point-virgule) et le dictionnaire des champs.',refs:['RG-CONF-16']},rec:{t:'Recalcul à date',d:'Recalcule avec les paramètres en vigueur à la date choisie et affiche l’écart avec les valeurs enregistrées.',refs:['RG-CONF-16']},cons:{t:'Conservation',d:'6 ans pour CRA, relevés, primes, frais… ; 10 ans pour factures, avoirs, contrats. Aucune purge avant l’échéance.',refs:['RG-CONF-12']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const objs = [['contrats.csv','Contrats et avenants',142],['cra.csv','CRA et relevés',1866],['factures.csv','Factures et avoirs (lus dans Pennylane)',512],['primes.csv','Primes et variables',318],['frais.csv','Notes de frais',774],['titres.csv','Titres-restaurant',552],['dictionnaire.csv','Dictionnaire des champs',1]];
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Export contrôle']]) + K.ph({eyebrow:'Contrôle fiscal ou social',title:'Export contrôle',sub:'Tout ce que demande un vérificateur, par société et par exercice, dans un format lisible.'});
+  const form = K.card('Paramètres de l’export',K.grid(200,K.field('so','Société','CELANEO TECH',{sel:['CELANEO TECH','CELANEO CONSEIL']})+K.field('ex','Exercice','2025',{sel:['2026 (en cours)','2025','2024']})+K.field('rd','Recalcul à date','31/12/2025',{help:'Paramètres en vigueur à cette date'}))+`<div style="display:flex;justify-content:flex-end">${K.btn('Lancer l’export',{cls:'pri',on:"PULSAR.setEtat('encours')"})}</div>`,{ic:'download',tone:'green',spec:'exp'});
+  let body = form + K.banner('info','Durées de conservation','Les données sont conservées 6 ou 10 ans selon leur nature ; aucune purge avant l’échéance.',null,'cons');
+  if (etat==='encours') body = form + K.card('Génération',`${K.bar(62,100,'var(--green)',10)}<p class="muted" style="font-size:13px;margin-top:8px">4 fichiers sur 7 · environ 2 minutes. Vous recevrez un email quand l’export sera prêt.</p>`,{ic:'clock',tone:'sky'});
+  if (etat==='pret'||etat==='recalcul') body = K.table({spec:'exp',title:'Export CELANEO TECH · exercice 2025',cols:[{l:'Fichier',f:r=>`<b>${r[0]}</b>`},{l:'Contenu',f:r=>r[1]},{l:'Lignes',r:1,f:r=>r[2].toLocaleString('fr-FR')},{l:'',f:r=>K.btn('Télécharger',{cls:'sm ghost',ic:'download'})}],rows:objs,extra:K.btn('Tout télécharger (ZIP)',{cls:'sm pri',ic:'download'})}) + (etat==='recalcul'?K.card('Écarts du recalcul au 31/12/2025',K.table({tools:false,spec:'rec',cols:[{l:'Objet',f:r=>`<b>${r[0]}</b>`},{l:'Valeur enregistrée',r:1,f:r=>r[1]},{l:'Valeur recalculée',r:1,f:r=>r[2]},{l:'Cause',f:r=>r[3]}],rows:[['Prime F-2025-0288 · Selim BOUAILA','412 €','398 €','Taux du plan v1 modifié après le versement (régularisé)'],['Titres-restaurant · mars 2025','21','21','—']]}),{ic:'alert',tone:'amber'}):'');
+  (document.getElementById('root')||{}).innerHTML = head + body;
+});
+})();

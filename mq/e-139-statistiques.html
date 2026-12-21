@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistiques appels · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-139', parent:'E-128', titre:'Statistiques appels', url:'/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','AV','AVS'],
+  etats:[['appels','Volume d’appels Aircall']],
+  refs:['Demande du 25/11/2026','D257','D259'],
+  notes:['Statistiques des appels Aircall agrégées sur une période. Onglets Prospection, Sourcing, Commercial ; filtres sur une ligne : période (liste discrète ou dates personnalisées) et appelants (une ou plusieurs personnes, cases à cocher). Les blocs reprennent le rendu des statistiques d’une liste d’appels (E-129). Rendu : assets/v2-stats.js.'],
+  annotations:{
+    'stat-droits':{t:'Vos chiffres',d:'Un commercial, un SDR ou un Delivery ne voit que ses propres chiffres, dans l’onglet de son profil (pas de choix d’équipe). Managers, responsables de BU, DD et administrateurs voient leur équipe : tous les onglets et le choix des personnes.',refs:['D278']},
+    'stat-comparer':{t:'Comparer deux périodes',d:'Texte d’aide permanent. En période personnalisée : interrupteur, période 2 (par défaut la période de même durée juste avant), contrôle de durée (tolérance 5 %) et de chevauchement avec un message clair, bouton « Lancer la comparaison » actif seulement si la période 2 est valable. Une fois lancée : chaque valeur affiche P2 et l’évolution en %.',refs:['D262']},
+    'stat-onglets':{t:'Onglets par type de profil',d:'Les onglets filtrent les appels selon le profil de l’appelant : Prospection = appels des SDR, Sourcing = appels des Delivery, Commercial = appels des commerciaux. Un profil non manager ne voit que l’onglet de son profil.',refs:['D259','D278']},
+    'stat-filtres':{t:'Filtres sur une ligne',d:'Période dans une liste discrète (semaine en cours par défaut, semaine passée, mois en cours, mois passé, année en cours, période personnalisée) ; en période personnalisée, la liste est remplacée par les dates de début et de fin et un lien « Période prédéfinie » pour revenir. Rappel des dates, jours ouvrés et appelants.',refs:['D259']},
+    'stat-appelants':{t:'Appelants',d:'Liste à cases à cocher : « Toute l’équipe » (par défaut) ou une ou plusieurs personnes de l’équipe du périmètre.',refs:['D259']},
+    'stat-jours':{t:'Appels par jour',d:'Même bloc que « Premier appel / Dernier appel » des statistiques d’une liste : un jour par colonne avec le nombre d’appels, week-ends grisés, jour le plus actif, défilement ; totaux et moyenne par jour.',refs:['D257']},
+    'st-pie':{t:'Issues des appels (prospection, commercial)',d:'Camembert et tableau des issues, comme dans les statistiques d’une liste ; affiché pour les onglets Prospection et Commercial.',refs:['D257']},
+    'st-jours':{t:'Appels par jour et par issue (prospection, commercial)',d:'Barres empilées par jour et par issue ; affiché pour la prospection et le commercial, pour une période de 31 jours au plus.',refs:['D257']},
+    'st-hist':{t:'Étalement des appels par durée',d:'Histogramme du nombre d’appels par tranche de durée, dans tous les cas.',refs:['D257']},
+    'stat-indicateurs':{t:'Indicateurs',d:'Même présentation que le bloc « Autres indicateurs » d’une liste : joignabilité, numéros valides, numéros invalides, appels passés, appels par jour ouvré, durée moyenne, tentatives, taux de RDV (prospection).',refs:['D257']}
+  },
+  doc:{but:'Suivre le volume et les résultats des appels Aircall sur une période.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.stPage(); setTimeout(() => document.querySelectorAll('.st-strip').forEach(P.stStrip), 30); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

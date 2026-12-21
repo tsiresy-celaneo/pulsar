@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dossiers d’alerte de charge · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-106', titre:'Dossiers d’alerte de charge', url:'/ressources/alertes-charge', lot:5, lotDev:2,
+  roles:['SA','AD','ADV','MGR'],
+  etats:[['liste','Dossiers ouverts'],['dossier','Dossier en cours'],['entretien','Compte rendu d’entretien'],['clos','Dossier clos']],
+  refs:['F-180','RG-CRA-06','RG-ALC-01','F-065'],
+  notes:['Confidentiel : visible par le salarié, son manager opérationnel, l’ADV et les Administrateurs seulement (RG-ALC-01).'],
+  annotations:{
+    open:{t:'Ouverture',d:'Toute réponse « non » aux questions de suivi de charge (forfait jours) ou tout signalement du salarié crée le dossier, attribué au manager opérationnel ; ADV et Administrateurs informés ; le CRA n’est pas modifié.',refs:['RG-CRA-06','F-065']},
+    rdv:{t:'Entretien sous 7 jours',d:'L’entretien est planifié dans les 7 jours (relance EM-52 par JOB-43). Statuts : Ouvert → Entretien planifié → Mesures décidées → Clos.',refs:['RG-ALC-01']},
+    cr:{t:'Compte rendu',d:'Faits, mesures décidées, date de suivi. Contenu confidentiel.',refs:['RG-ALC-01','F-180']},
+    'ach-aide':{t:'Comment ça marche ?',d:'Bouton en haut à droite : pop-in de mode d’emploi (déclenchement par le salarié dans son CRA, étapes du dossier, confidentialité, rôles), avec un lien vers le suivi de charge du CRA.',refs:['RG-ALC-01','RG-CRA-06']},
+    close:{t:'Clôture',d:'Les mesures décidées et appliquées, le manager clôt le dossier ; historique conservé.',refs:['RG-ALC-01']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.achHelp = () => { const st = (n, t, d, ic, tone) => `<li class="hw-s"><span class="hw-n t-${tone} c-${tone}">${n}</span><div><b>${P.icon(ic,'s14')}${t}</b><p>${d}</p></div></li>`;
+  K.modal('achhelp', 'Comment ça marche · alertes de charge', `<div class="hw">
+    <p class="hw-lead">Pour les salariés au <b>forfait jours</b>, l’employeur doit suivre la charge de travail. Pulsar le fait chaque mois dans le CRA : dès qu’un salarié signale une difficulté, un <b>dossier d’alerte de charge</b> s’ouvre et doit être traité par son manager.</p>
+    <h4>${P.icon('user','s16')}Comment le salarié déclenche un dossier</h4>
+    <div class="hw-2">
+      <div class="hw-c"><span class="hw-tag t-teal c-teal">Voie 1 · réponse « Non »</span><ol><li>Il ouvre <b>Mon espace › Mon CRA</b>.</li><li>Dans le bloc <b>« Suivi de ma charge de travail »</b>, il répond aux 3 questions :<ul><li>Ma charge de travail ce mois-ci est restée raisonnable</li><li>J’ai pu respecter mes repos quotidien (11 h) et hebdomadaire (35 h)</li><li>J’ai pu exercer mon droit à la déconnexion</li></ul></li><li>Une seule réponse <b>« Non »</b> suffit : un message l’informe qu’un dossier sera ouvert.</li><li>Il <b>signe et soumet</b> son CRA : le dossier est créé.</li></ol></div>
+      <div class="hw-c"><span class="hw-tag t-violet c-violet">Voie 2 · signalement libre</span><ol><li>Même en répondant « Oui » partout, il peut écrire dans <b>« Signaler un dépassement »</b> (même bloc du CRA).</li><li>Il décrit la situation : période, charge, horaires tardifs…</li><li>À la soumission du CRA, le dossier est créé avec ce texte comme déclencheur.</li></ol><p class="hw-note">${P.icon('info','s14')}Le CRA n’est pas modifié et aucune heure n’est créée : l’alerte est un dossier à part.</p></div>
+    </div>
+    <h4>${P.icon('clock','s16')}Ce qui se passe ensuite</h4>
+    <ol class="hw-tl">${st(1,'Ouverture (jour J)','Le dossier est attribué au <b>manager opérationnel</b> du salarié ; l’ADV et les Administrateurs sont informés (cloche et Ma journée).','alert','coral')}${st(2,'Entretien sous 7 jours','Le manager planifie un entretien avec le salarié. Sans date au bout de 7 jours : relance automatique (EM-52) avec copie à l’ADV.','calendar','sky')}${st(3,'Compte rendu et mesures','Après l’entretien, le manager saisit les faits constatés, les mesures décidées (récupération, lissage de la charge, renfort…) et une date de suivi.','book','amber')}${st(4,'Clôture','Une fois les mesures appliquées, le manager clôt le dossier. L’historique est conservé.','check','green')}</ol>
+    <div class="hw-2">
+      <div class="hw-c"><h5>${P.icon('shield','s14')}Qui voit le dossier</h5><p>Le salarié, son manager opérationnel, l’ADV et les Administrateurs. Personne d’autre, pas même le commercial ni le client.</p></div>
+      <div class="hw-c"><h5>${P.icon('users','s14')}Qui fait quoi</h5><p><b>Salarié</b> : signale dans son CRA. <b>Manager</b> : planifie l’entretien, rédige le compte rendu, clôt. <b>ADV</b> : veille au respect du délai de 7 jours.</p></div>
+    </div>
+    <p class="hw-note">${P.icon('info','s14')}Un signalement n’entraîne aucune sanction. Il est possible chaque mois, et plusieurs dossiers peuvent se succéder pour un même salarié.</p>
+  </div>`, `<button type="button" class="btn" onclick="PULSAR.K.clear('achhelp');PULSAR.nav('e-30-mon-cra.html?etat=alerte-charge')">${P.icon('arrow-right','s14')}Voir le suivi de charge dans le CRA</button><button type="button" class="btn pri" onclick="PULSAR.K.clear('achhelp')">J’ai compris</button>`, {w:820, spec:'ach-aide', close:"PULSAR.K.clear('achhelp')"}); };
+const HELPB = () => K.btn('Comment ça marche ?', {ic:'info', on:'PULSAR.achHelp()', spec:'ach-aide'});
+P.renderers.push(function(etat){
+  const rows = [['ACH-2026-004','Paul GIRARD','Réponse « non » au suivi de charge (CRA d’octobre)','4 nov.',etat==='clos'?'Clos':'Ouvert','Planifier l’entretien avant le 11 nov.'],['ACH-2026-003','Léa MOREAU','Signalement depuis son espace','21 oct.','Mesures décidées','Point de suivi le 25 nov.'],['ACH-2026-001','Hugo PERRIN','Signalement depuis son espace','2 sept.','Clos','—']];
+  const pill = s => { const c = s==='Clos'?'green':s==='Ouvert'?'coral':s==='Entretien planifié'?'sky':'amber'; return `<span class="pill t-${c} c-${c}">${s}</span>`; };
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Ressources','e-26-ressources.html'],['Alertes de charge',"e-106-alertes-charge.html"]].concat(etat==='liste'?[]:[['ACH-2026-004']]));
+  if (etat==='liste') { (document.getElementById('root')||{}).innerHTML = head + K.ph({eyebrow:'Ressources · confidentiel',title:'Dossiers d’alerte de charge',sub:'Quand un salarié signale une charge trop élevée, un dossier s’ouvre : entretien sous 7 jours, mesures, clôture.',actions:HELPB()}) + K.banner('info','Données confidentielles','Visibles par le salarié, son manager opérationnel, l’ADV et les Administrateurs uniquement.',null) + K.table({spec:'open',title:'Dossiers',cols:[{l:'Dossier',f:r=>`<b>${r[0]}</b>`},{l:'Salarié',f:r=>r[1]},{l:'Déclencheur',f:r=>r[2]},{l:'Ouvert le',f:r=>r[3]},{l:'Statut',f:r=>pill(r[4])},{l:'Prochaine étape',f:r=>r[5]}],rows,rowE:r=>"PULSAR.setEtat('dossier')"}); return; }
+  const step = {dossier:1,entretien:2,clos:4}[etat];
+  (document.getElementById('root')||{}).innerHTML = head + K.ph({eyebrow:'Alerte de charge · ACH-2026-004',title:'Paul GIRARD',badge:pill(etat==='clos'?'Clos':etat==='entretien'?'Entretien planifié':'Ouvert'),sub:'Groupe Hélios · manager Jessica VASSEUR',actions:HELPB()}) + K.steps(['Ouvert','Entretien planifié (7 j)','Mesures décidées','Clos'],{dossier:0,entretien:1,clos:3}[etat]) +
+   K.grid(320, K.card('Ce qui a déclenché l’alerte',K.dl([['Source','Questions de suivi de charge du CRA d’octobre (forfait jours)'],['Question','« Votre charge de travail est-elle compatible avec vos temps de repos ? »'],['Réponse','<b>Non</b>'],['Commentaire du salarié','« Mise en production du lot 3, deux samedis travaillés. »'],['Informés','Jessica VASSEUR (manager), Isabelle MARCHAL (ADV), Administrateurs'],['CRA','Non modifié']]),{ic:'alert',tone:'coral',spec:'open'}) +
+   (etat==='dossier' ? K.card('Planifier l’entretien',K.dl([['Responsable','Jessica VASSEUR (manager opérationnel à la date de l’alerte)'],['Ouvert le','4 nov. 2026'],['À planifier avant','11 nov. 2026 (7 jours), sinon relance EM-52 avec copie à l’ADV']])+K.grid(160,K.field('pd','Date de l’entretien','12/11/2026',{req:1})+K.field('ph','Heure','14:00'))+`<div style="margin-top:4px">${K.btn('Planifier l’entretien',{cls:'pri sm',on:"PULSAR.setEtat('entretien');PULSAR.toast('Entretien planifié le 12 nov. : Paul GIRARD est invité')"})}</div>`,{ic:'calendar',tone:'amber',spec:'rdv'})
+   : K.card('Compte rendu d’entretien',K.field('cf','Faits constatés','Mise en production du lot 3 chez Groupe Hélios, samedis 31 oct. et 7 nov. travaillés.',{area:2})+K.field('cm','Mesures décidées','Récupération de 2 jours en novembre ; point avec le client pour lisser le lot 4.',{area:2})+K.field('cs','Date de suivi','25/11/2026',{help:'Contenu confidentiel (salarié, manager, ADV, Administrateurs).'}),{ic:'book',tone:'violet',spec:'cr',action:etat==='entretien'?K.btn('Enregistrer les mesures',{cls:'sm'})+' '+K.btn('Clore le dossier',{cls:'sm pri',on:"PULSAR.setEtat('clos')"}):'<span class="pill t-green c-green" data-spec="close">Clos le 25 nov.</span>'})));
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

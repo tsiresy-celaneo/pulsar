@@ -1,0 +1,25 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-32', titre:'Astreintes', url:'/activite/astreintes', lot:5, lotDev:1,
+  roles:['SA','AD','ADV','CO','BU','SAL','CSE'],
+  etats:[['demandes','Demandes et validations'],['demander','Demander une astreinte'],['urgence','Demande sous le délai de prévenance'],['hors','File hors autorisation']],
+  refs:['F-066','RG-AST-01','RG-AST-02','RG-AST-03','EM-09'],
+  notes:['Salarié : ses demandes ; ADV : décideur unique de la validation et de la file hors autorisation.'],
+  annotations:{req:{t:'Demande',d:'Mission, dates, plages, heures prévues, motif, refacturation client oui / non.',refs:['F-066']},delay:{t:'Délai de prévenance',d:'Validation au moins 15 jours avant le début (param.) ; en dessous, motif d’urgence obligatoire et minimum 1 jour franc.',refs:['RG-AST-02']},val:{t:'Validation ADV',d:'Décideur unique ; programmation envoyée au consultant (EM-09), demandeur et manager en copie.',refs:['RG-AST-02','EM-09']},out:{t:'Hors autorisation',d:'Heures au-delà de l’enveloppe ou sans astreinte validée : ni payées ni facturées jusqu’à décision écrite de l’ADV. L’intervention est du temps de travail effectif : elle doit être examinée.',refs:['RG-AST-01','RG-AST-03']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const adv = P.hasStrict('ADV','SA','AD');
+  const rows = [['AST-2026-014','Léa MOREAU','Banque Arcadia','21-22 nov.','12 h','Validée','Isabelle MARCHAL · 2 nov.'],['AST-2026-016','Hugo PERRIN','Transports Ligériens','28 nov.','6 h','Demandée','Selim BOUAILA (à la demande du client)'],['AST-2026-012','Alexandre DUPUIS','Caisse Régionale Atlantique','24-25 oct.','12 h','Réalisée','15 h déclarées : 3 h hors autorisation'],['AST-2026-015','Marc BLANCHARD','Caisse Régionale Atlantique','5-6 déc.','12 h','Refusée','Isabelle MARCHAL · enveloppe annuelle atteinte']];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Activité'],['Astreintes']]) + K.ph({eyebrow:'Activité',title:'Astreintes',sub:'Une astreinte n’existe que si elle est demandée et validée avant. Les heures au-delà sont examinées par l’ADV.',actions:K.btn('Demander une astreinte',{cls:'pri',ic:'plus',on:"PULSAR.setEtat('demander')"})}) +
+    `<div style="margin-bottom:14px">${K.chips([['demandes','Demandes',3]].concat(adv?[['hors','Hors autorisation',1]]:[]),etat==='hors'?'hors':'demandes','PULSAR.setEtat')}</div>` +
+    (etat==='hors'?K.card('File hors autorisation',K.rows([{ic:'clock',tone:'coral',t:'Alexandre DUPUIS · 3 h d’intervention au-delà de l’enveloppe',s:'AST-2026-012 · nuit du 24 au 25 oct. · incident de production signalé par le client',right:K.btn('Accepter',{cls:'sm soft',on:"PULSAR.reasonAsk('Accepter les 3 h hors autorisation','Motif de l’acceptation','Intervention acceptée : payée en éléments variables et facturée avec la majoration du contrat',this)"})+' '+K.btn('Rejeter',{cls:'sm ghost',on:"PULSAR.reasonAsk('Rejeter les 3 h hors autorisation','Motif du rejet','Intervention rejetée : consultant et client notifiés',this)"})}])+`<p class="help" style="margin-top:8px">Décision écrite obligatoire (motif). Acceptées : payées (éléments variables) et facturées avec la majoration du contrat.</p>`,{ic:'alert',tone:'coral',spec:'out'})
+    : K.table({spec:'val',title:'Astreintes',cols:[{l:'Astreinte',f:r=>`<b class="mono">${r[0]}</b>`},{l:'Consultant',f:r=>`<b>${r[1]}</b><div class="muted" style="font-size:12px">${r[2]}</div>`},{l:'Période',f:r=>r[3]},{l:'Enveloppe',r:1,f:r=>r[4]},{l:'Statut',f:r=>`<span class="pill t-${r[5]==='Validée'?'green':r[5]==='Demandée'?'amber':r[5]==='Refusée'?'coral':'sky'} c-${r[5]==='Validée'?'green':r[5]==='Demandée'?'amber':r[5]==='Refusée'?'coral':'sky'}">${r[5]}</span>`},{l:'Suivi',f:r=>r[6]},{l:'',f:r=>r[5]==='Demandée'&&adv?K.btn('Valider',{cls:'sm soft'}):''}],rows}));
+  K.clear('as');
+  if (etat==='demander'||etat==='urgence') K.drawer('as','Demander une astreinte',K.field('am','Mission','CM-2026-0038 · Transports Ligériens',{sel:['CM-2026-0038 · Transports Ligériens']})+K.grid(160,K.field('ad','Du',etat==='urgence'?'18/11/2026':'28/11/2026')+K.field('af','Au',etat==='urgence'?'18/11/2026':'28/11/2026'))+K.field('ap','Plages','08:00 – 20:00')+K.field('ah','Heures prévues','6')+K.field('ar','Refacturable au client','Oui',{sel:['Oui','Non']})+(etat==='urgence'?`<div data-spec="delay">${K.banner('warn','Moins de 15 jours avant le début','Motif d’urgence obligatoire. Un jour franc minimum est exigé.')}${K.field('au','Motif d’urgence','Mise en production avancée par le client',{req:1})}</div>`:K.field('amo','Motif','Bascule de l’ordonnanceur le samedi'))+`<p class="help">La décision revient à l’ADV ; vous recevrez la programmation par email.</p>`,K.btn('Annuler',{on:"PULSAR.setEtat('demandes')"})+K.btn('Envoyer la demande',{cls:'pri',on:"PULSAR.setEtat('demandes');PULSAR.toast('Demande envoyée à l’ADV')"}),{spec:'req',close:"PULSAR.setEtat('demandes')"});
+});
+})();

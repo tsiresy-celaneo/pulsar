@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rôles et droits · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-102', titre:'Rôles et droits', url:'/parametres/roles', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['matrice','Matrice des droits'],['attribuer','Attribuer un rôle'],['sa','Rôle Super administrateur']],
+  refs:['F-184','RG-SEC-01','RG-SEC-02','RG-SEC-03','RG-SEC-05','RG-SEC-06'],
+  annotations:{mat:{t:'Matrice',d:'Droits par rôle et par domaine, consultable ; L = lecture, É = écriture, P = périmètre, — = aucun.',refs:['F-184','RG-SEC-02']},sa:{t:'Super administrateur',d:'Réservé aux Super administrateurs ; un Administrateur ne peut pas se l’attribuer ; compte primaire toujours SA.',refs:['RG-SEC-06','RG-SEC-03']},av:{t:'Avant-vente',d:'Aucun montant financier affiché.',refs:['RG-SEC-05']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const R = ['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE','FRL','PSDR'];
+  const M = [['CRM (sociétés, affaires)','É','É','É','P','—','P','P','L','L','P','—','—','—','P'],['Montants (TJM, marge)','É','É','É','P','—','P','—','L','L','—','—','—','—','—'],['Contrats et avenants','É','É','É','P','L','P','—','É','É','—','—','—','—','—'],['CRA et activité','É','É','L','P','P','—','—','L','É','—','É*','É*','É*','—'],['Paie, bulletins','É','L','—','—','—','—','—','—','É','—','P','P','—','—'],['Coût des productifs régie','É','É','L','P','—','P','—','L','É','—','—','—','—','—'],['Facturation, encaissements','É','É','L','P','—','P','—','—','É','—','—','—','—','—'],['Variable','É','É','P','P','—','P','P','—','L','—','—','—','—','—'],['Conformité','É','É','—','—','—','—','—','—','É','—','—','—','—','—'],['Paramètres, droits','É','É','—','—','—','—','—','—','P','—','—','—','—','—'],['Journal d’audit','É','L','—','—','—','—','—','—','—','—','—','—','—','—']];
+  const cell = v => `<span style="display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;font-weight:800;font-size:11.5px;background:${v.startsWith('É')?'var(--green-50,#E6F8EF)':v==='L'?'var(--sky-50,#EAF3FF)':v==='P'?'var(--amber-50,#FFF6E5)':'transparent'};color:${v.startsWith('É')?'var(--green-ink)':v==='L'?'var(--sky-ink)':v==='P'?'var(--amber-ink)':'var(--muted)'}">${v}</span>`;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Rôles et droits']]) + K.ph({eyebrow:'Paramètres · sécurité',title:'Rôles et droits',sub:'Ce que chaque rôle voit et peut faire. Les rôles se cumulent : on retient le droit le plus large.',actions:K.btn('Attribuer un rôle',{cls:'pri',on:"PULSAR.setEtat('attribuer')"})}) +
+    `<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px">${[['É','Écriture'],['L','Lecture'],['P','Son périmètre'],['—','Aucun accès'],['É*','Les siens seulement']].map(x=>`<span>${cell(x[0])} ${x[1]}</span>`).join('')}</div>` +
+    K.card('',`<div class="tbl-wrap" data-spec="mat"><table class="tbl"><thead><tr><th>Domaine</th>${R.map(r=>`<th class="r" title="${P.ROLES[r].nom}">${r}</th>`).join('')}</tr></thead><tbody>${M.map(m=>`<tr><td><b ${m[0].startsWith('Montants')?'data-spec="av"':''}>${m[0]}</b></td>${m.slice(1).map(v=>`<td class="r">${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,{});
+  K.clear('rr');
+  if (etat==='attribuer') K.drawer('rr','Attribuer un rôle',K.field('u','Utilisateur','Manon PETIT',{sel:['Manon PETIT','Hugo PERRIN','Jessica VASSEUR']})+K.field('r','Rôle','Delivery',{sel:R.filter(x=>x!=='SA').map(x=>P.ROLES[x].nom)})+K.field('d','À partir du','10/11/2026'),K.btn('Annuler',{on:"PULSAR.setEtat('matrice')"})+K.btn('Attribuer (code demandé)',{cls:'pri',on:"PULSAR.setEtat('matrice');PULSAR.toast('Rôle attribué : action journalisée')"}),{close:"PULSAR.setEtat('matrice')"});
+  if (etat==='sa') K.modal('rr','Rôle Super administrateur',P.hasStrict('SA')?`<p>Accès total, sans garde-fou, à tous les écrans et objets verrouillés. Chaque action est journalisée.</p>${K.field('su','Attribuer à','Mathieu DELIN',{sel:['Mathieu DELIN']})}`:K.banner('crit','Réservé aux Super administrateurs','Un Administrateur ne peut ni attribuer ni s’attribuer ce rôle. Le compte primaire admin-pulsar@celaneo.com le conserve toujours.',null),K.btn('Fermer',{on:"PULSAR.setEtat('matrice')"})+(P.hasStrict('SA')?K.btn('Attribuer',{cls:'pri'}):''),{spec:'sa',w:520,close:"PULSAR.setEtat('matrice')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

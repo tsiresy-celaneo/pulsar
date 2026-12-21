@@ -1,0 +1,69 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'EXT', titre:'Extension Chrome Pulsar (simulation)', url:'ext-chrome.html', lot:10, lotDev:'V2', shell:false, generic:false,
+  roles:['SA','AD','DD','BU','CO','COS','SDR'],
+  etats:[['install','Installer et se connecter'],['gmail-connu','Gmail · contact connu'],['gmail-inconnu','Gmail · contact inconnu'],['gmail-relance','Gmail · créer une relance datée'],['gmail-logger','Gmail · rattacher un email'],['gmail-perso','Gmail · domaine exclu'],['linkedin','LinkedIn · profil connu'],['linkedin-relance','LinkedIn · créer une relance'],['linkedin-nouveau','LinkedIn · créer le contact et la société'],['deconnecte','Session expirée']],
+  refs:['D22','EXT-01 à EXT-09','EXT-11','CR du 20/11/2026'],
+  notes:['Simulation de l’extension Chrome unique (D22) : un panneau Pulsar dans Gmail et sur LinkedIn. Les interfaces Gmail et LinkedIn sont représentées de façon neutre, sans reproduire leur charte.'],
+  doc:{but:'Mettre à jour Pulsar sans quitter Gmail ni LinkedIn.'}
+};
+<!--@BODY-->
+<div class="xb">
+  <div class="xb-top"><a href="accueil.html" class="btn ghost">← Accueil de la maquette</a><b style="font-size:18px">Extension Chrome Pulsar · simulation</b><span class="muted" style="font-size:13px">Changez de situation avec les boutons ci-dessous ou la barre de maquette.</span></div>
+  <div id="xb-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
+  <div id="xb"></div>
+</div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+const b = (l, o={}) => `<button type="button" class="btn ${o.cls||'ghost'} ${o.sm===false?'':'sm'}" onclick="${o.on||`PULSAR.toast('${(o.t||l).replace(/'/g,'’')}')`}">${o.ic?P.icon(o.ic,'s14'):''}${l}</button>`;
+const card = (t, body, foot) => `<div class="card" style="box-shadow:none"><div class="ch"><div class="ch-txt"><h3 style="font-size:14px">${t}</h3></div></div><div class="cb">${body}</div>${foot?`<div class="cf" style="display:flex;gap:6px;flex-wrap:wrap">${foot}</div>`:''}</div>`;
+const head = (act) => `<div style="display:flex;align-items:center;gap:8px"><img src="assets/logo-64.png" width="24" height="24" alt="" style="border-radius:7px"><b>Pulsar</b><span class="muted" style="font-size:12px;flex:1">${P.persona().n}</span>${act?`<span class="pill ${act==='Solution'?'t-violet c-violet':'t-sky c-sky'}">${act}</span>`:''}</div>`;
+const act = () => P.roles().includes('COS') ? 'Solution' : 'ESN';
+const field = (l, v, sel) => `<div class="field" style="margin-bottom:8px"><label>${l}</label>${sel?`<select class="ctl">${sel.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`:`<input class="ctl" value="${v}">`}</div>`;
+const relance = (who, objet) => card('Nouvelle relance', `${field('Date','Mardi 17 novembre 2026')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${field('Début','10 h 00')}${field('Fin','10 h 30')}</div>${field('Objet',objet)}<div class="field" style="margin-bottom:8px"><label>Description (facultatif)</label><textarea class="ctl" rows="3">Point sur le calendrier de déploiement évoqué dans son email.</textarea></div><p class="help">Liée à <b>${who}</b> dans Pulsar et ajoutée à votre planning.</p>`, b('Annuler',{on:"PULSAR.setEtat(PULSAR.etat().startsWith('linkedin')?'linkedin':'gmail-connu')"})+b('Créer la relance',{cls:'pri',t:'Relance créée le mar. 17 nov. de 10 h à 10 h 30 : dans votre planning et sur la fiche de '+who}));
+const openP = (url) => `PULSAR.nav('${url}')`;
+function gmail(e){
+  const known = !['gmail-inconnu','gmail-perso'].includes(e);
+  const from = e==='gmail-perso' ? ['Léa MOREAU','lea.moreau.perso@exemple-mail.fr','Photos du week-end'] : known ? ['Claire MORVAN','c.morvan@banque-arcadia.example','Re : proposition One Crew'] : ['Philippe ROUX','p.roux@pharmavie.example','Agent IA pour le service qualité'];
+  const host = `<div class="lbl" style="margin-bottom:10px">Boîte de réception (simulation)</div><div class="xb-mail"><h3>${from[2]}</h3><div class="muted" style="font-size:13px;margin-bottom:12px"><b style="color:var(--ink)">${from[0]}</b> &lt;${from[1]}&gt; · aujourd’hui 9 h 41</div><p>Bonjour,</p><p style="margin-top:8px">${known?'Nous avons relu la proposition. Pouvez-vous nous préciser le calendrier de déploiement ? Nous souhaitons démarrer en décembre.':'Nous cherchons à automatiser le traitement des non-conformités qualité. Seriez-vous disponible pour en parler ?'}</p><p style="margin-top:12px">Cordialement,<br>${from[0]}${known?'<br>DSI adjointe · Banque Arcadia':'<br>Directeur qualité · Groupe Pharmavie<br>06 12 48 73 20'}</p></div>`;
+  let panel = head(act());
+  if (e==='gmail-perso') panel += card('Email non capturé', `<p style="font-size:13px">Le domaine de l’expéditeur est dans la liste d’exclusion (domaines personnels, RH, banques). Rien n’est enregistré dans Pulsar.</p>`, b('Rattacher quand même',{t:'Rattachement manuel : choisissez le contact'}));
+  else if (!known) panel += card('Contact inconnu', `<p style="font-size:13px;margin-bottom:8px">Champs pré-remplis depuis la signature :</p>${field('Nom','Philippe ROUX')}${field('Fonction','Directeur qualité')}${field('Société','Groupe Pharmavie (société existante)')}${field('Téléphone','06 12 48 73 20')}<p class="help">Le contact est créé dans Pulsar. L’ajout à une séquence Lemlist se fait depuis Pulsar (Prospection), pas depuis l’extension.</p>`, b('Créer le contact',{cls:'pri',t:'Philippe ROUX créé dans Pulsar et rattaché à Groupe Pharmavie'}));
+  else {
+    panel += card('Claire MORVAN · DSI adjointe', `<div style="font-size:13px">Banque Arcadia · client ${act()==='Solution'?'Solution':'ESN'}<br><span class="muted">Dernière activité : RDV comité projets, 12 nov.</span></div>`, b('Ouvrir dans Pulsar',{on:openP('e-12-fiche-contact.html')}));
+    panel += card('Affaires ouvertes', act()==='Solution' ? `<div style="font-size:13px"><b>One Crew — pilotage projets</b><br>Négociation · 142 000 €</div>` : `<div style="font-size:13px"><b>Renfort data engineer</b><br>Entretien client · 118 000 €</div>`, '');
+    panel += card('Tâches', `<div style="font-size:13px">Relancer la proposition · 18 nov.</div>`, '');
+    panel += card('Appels Aircall', `<ul class="xb-calls">${[['9 nov. · 14 h 30','Sébastien PARISE','28 min','Négociation One Crew'],['5 nov. · 9 h 05','Julie LEROY','19 min','Démo One Crew planifiée'],['21 oct. · 11 h 12','Selim BOUAILA','6 min','Point mission data engineer']].filter(r=>act()==='Solution'?r[1]!=='Selim BOUAILA':true).map(r=>`<li><a href="e-128-appels.html?etat=appel-sol" onclick="event.preventDefault();PULSAR.nav('e-128-appels.html?etat=appel-sol')"><b>${r[0]}</b> · ${r[1]} · ${r[2]}<small>${r[3]} › synthèse dans Pulsar</small></a></li>`).join('')}</ul>`, '');
+    if (e==='gmail-relance') panel += relance('Claire MORVAN','Relancer sur le calendrier de déploiement');
+    if (e==='gmail-logger') { const aff = (act()==='Solution' ? [['AF-2026-044 · One Crew — pilotage projets','ouverte · Négociation'],['AF-2025-071 · Hub IA — preuve de concept','fermée · signée'],['AF-2025-058 · Portail fournisseurs','fermée · perdue']] : [['AF-2026-038 · Renfort data engineer','ouverte · Entretien client'],['AF-2025-087 · Data platform — 2 consultants','fermée · signée'],['AF-2025-061 · TMA Java','fermée · perdue']]);
+      panel += card('Rattacher l’email', `<div class="lbl" style="margin-bottom:6px">Rattacher à</div><div class="xb-opts"><label class="check" style="align-items:center"><input type="radio" name="xr" onclick="document.getElementById('xb-aff').style.display='none'"> Contact (Claire MORVAN)</label><label class="check" style="align-items:center"><input type="radio" name="xr" checked onclick="document.getElementById('xb-aff').style.display=''"> Une affaire du contact</label></div><div id="xb-aff" class="field" style="margin-bottom:8px"><label>Affaire (ouvertes et fermées)</label><input class="ctl" list="xb-affl" value="${aff[0][0]}" placeholder="Tapez un code ou un nom"><datalist id="xb-affl">${aff.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')}</datalist></div><div class="xb-mailprev"><b>Re : proposition One Crew</b><span>Contenu de l’email et du fil · 2 pièces jointes : Planning_deploiement.pdf, Questions_DSI.docx</span></div><p class="help">Enregistré avec la date et l’heure de l’ajout et votre nom (${P.persona().n}).</p>`, b('Rattacher',{cls:'pri',t:'Email et 2 pièces jointes rattachés · 10 nov. 2026 à 10 h 48 · par '+P.persona().n}));
+    }
+    panel += `<div style="display:flex;gap:6px;flex-wrap:wrap">${b('Créer une affaire',{on:openP(act()==='Solution'?'e-14c-creer-affaire.html?etat=v2-type':'e-14c-creer-affaire.html')})}${b('Créer une relance',{on:"PULSAR.setEtat('gmail-relance')"})}${b('Rattacher l’email',{on:"PULSAR.setEtat('gmail-logger')"})}</div>`;
+  }
+  return ['mail.google.com (simulation)', host, panel];
+}
+function linkedin(e){
+  const known = e!=='linkedin-nouveau';
+  const p = known ? ['Olivier MOREL','Responsable achats IT · Groupe Hélios','OM'] : ['Hélène DUMAS','Directrice des opérations · Mutuelle des Hauts-de-Seine','HD'];
+  const host = `<div class="lbl" style="margin-bottom:10px">Profil (simulation)</div><div class="xb-mail"><div class="xb-li"><span class="ph">${p[2]}</span><div><h3 style="margin:0">${p[0]}</h3><div class="muted">${p[1]}</div><div class="muted" style="font-size:12.5px">Lyon · 500+ relations</div></div></div></div>`;
+  let panel = head(act());
+  if (!known) panel += card('Nouveau contact', `${field('Nom',p[0])}${field('Fonction','Directrice des opérations')}${field('Société','Mutuelle des Hauts-de-Seine (existant)')}${field('Activité de la société','Solution et ESN')}`, b('Créer le contact',{cls:'pri',t:'Contact créé ; société existante rattachée (aucun doublon)'}));
+  else {
+    panel += card('Fonction différente de Pulsar', `<div style="font-size:13px"><b>${p[0]}</b> · Groupe Hélios<div style="display:grid;grid-template-columns:70px 1fr;gap:4px 8px;margin-top:8px"><span class="muted">Pulsar</span><span data-fn style="text-decoration:line-through">Acheteur IT</span><span class="muted">LinkedIn</span><b>Responsable achats IT</b></div><p class="help" style="margin-top:8px">Sans clic, rien ne change dans Pulsar. L’ancienne fonction reste dans l’historique.</p></div>`, b('Mettre à jour dans Pulsar',{cls:'pri',on:"const c=this.closest('.card'),f=c.querySelector('[data-fn]');f.style.textDecoration='none';f.innerHTML='Responsable achats IT <span class=\\'pill t-green c-green\\'>à jour</span>';c.querySelector('.cf').remove();PULSAR.toast('Fonction récupérée de LinkedIn et mise à jour dans Pulsar : Responsable achats IT')"}));
+    if (e==='linkedin-relance') panel += relance('Olivier MOREL','Relancer sur la proposition React senior');
+    panel += `<div style="display:flex;gap:6px;flex-wrap:wrap">${b('Ouvrir dans Pulsar',{on:openP('e-12-fiche-contact.html')})}${b('Créer une relance',{on:"PULSAR.setEtat('linkedin-relance')"})}</div>`;
+  }
+  return ['linkedin.com (simulation)', host, panel];
+}
+function render(){
+  const e = P.etat();
+  (document.getElementById('xb-chips')||{}).innerHTML = PAGE.etats.map(x=>`<button class="chip ${x[0]===e?'on':''}" onclick="PULSAR.setEtat('${x[0]}')">${x[1]}</button>`).join('');
+  let url, host, panel;
+  if (e==='install') { url='chrome://extensions (simulation)'; host=`<h3 style="font-size:20px;font-weight:800">Installer l’extension Pulsar</h3><ol class="list" style="padding-left:18px;margin-top:10px"><li>Déployée par l’administrateur Google Workspace (aucune action si déjà installée).</li><li>Cliquez l’icône Pulsar et connectez-vous : email, mot de passe, code de double authentification.</li><li>Elle s’active dans Gmail et sur LinkedIn uniquement.</li></ol>`; panel = head() + card('Connexion', `${field('Email','selim.bouaila@celaneo.com')}<input class="ctl" type="password" value="motdepasse" aria-label="Mot de passe" style="margin-bottom:8px">${field('Code de double authentification','')}`, b('Se connecter',{cls:'pri',on:"PULSAR.setEtat('gmail-connu')"})); }
+  else if (e==='deconnecte') { url='mail.google.com (simulation)'; host='<div class="muted">Boîte de réception</div>'; panel = head() + `<div class="banner warn">${P.icon('alert')}<div class="bt"><b>Session expirée</b><span>Reconnectez-vous pour afficher les données Pulsar. Aucune donnée n’est gardée dans le navigateur.</span></div></div>` + b('Se reconnecter',{cls:'pri',on:"PULSAR.setEtat('install')"}); }
+  else [url, host, panel] = e.startsWith('linkedin') ? linkedin(e) : gmail(e);
+  (document.getElementById('xb')||{}).innerHTML = `<div class="xb-win" data-spec="win"><div class="xb-chrome"><span class="xb-dot"></span><span class="xb-dot"></span><span class="xb-dot"></span><span class="xb-url">${url}</span><span class="xb-ext"><img src="assets/logo-64.png" width="16" height="16" alt="">Pulsar</span></div><div class="xb-body"><div class="xb-host">${host}</div><aside class="xb-panel" aria-label="Panneau Pulsar">${panel}</aside></div></div>`;
+}
+P.renderers.push(render);
+})();

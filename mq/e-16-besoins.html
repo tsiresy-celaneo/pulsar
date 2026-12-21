@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Besoins ESN · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-16', titre:'Besoins ESN', url:'/esn/besoins', lot:3, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL','AV'],
+  etats:[['tous','Tous les besoins'],['ouverts','Besoins ouverts (hors signés et perdus)'],['vide','Aucun besoin ouvert']],
+  refs:['F-126','RG-CRM-02','RG-CRM-03','JOB-25'],
+  annotations:{
+    'recu-le':{t:'Colonne Reçu le',d:'Date de réception du besoin avec le mois abrégé et l’année (ex. 6 nov. 2026), et dessous, en petit, l’heure de réception (ex. 9 h 10), qui fait démarrer le chrono des 48 h.',refs:['D286']},
+    delay:{t:'Délai écoulé',d:'Heures ouvrées (9 h-18 h, jours ouvrés) entre la réception et le premier positionnement « candidat présenté » ; rouge au-delà de 48 h. Vérifié toutes les heures ouvrées.',refs:['RG-CRM-02','JOB-25']},
+    table:{t:'Liste des besoins',d:'Colonnes : besoin (tag « À préparer » en première ligne si un candidat positionné doit être préparé à son entretien, intitulé, référence, lieu), client (société et contact, liens), étape du pipeline (Besoin reçu, Besoin qualifié, Candidat présenté, Entretien client, Retenu, Contrat signé, Perdu), reçu le, délai, nombre de candidats positionnés (en gras, centré, lien vers l’onglet Candidats de la fiche besoin), équipe. (Delivery, commercial). Pas de bouton Exporter. Clic : fiche besoin.',refs:['F-126','D293']},
+    'bes-tjm':{t:'TJM visé',d:'TJM visé du besoin (fourchette possible), HT par jour. Visible seulement par les rôles qui voient les montants.',refs:['D300']},
+    'bes-pondere':{t:'Montant pondéré',d:'Montant × probabilité de l’étape (Besoin reçu 5 %, Besoin qualifié 15 %, Candidat présenté 30 %, Entretien client 50 %, Retenu 80 %, Contrat signé 100 %, Perdu 0 %), sur le milieu de la fourchette. Sous le montant : « 30 % de 162 k€ ». Visible seulement par les rôles qui voient les montants.',refs:['D301']},
+    'bes-montant':{t:'Montant',d:'TJM visé × durée (20 jours ouvrés par mois) × nombre de postes ; fourchette si le TJM est une fourchette. Sous le montant : durée en mois et nombre de jours.',refs:['D300']},
+    'bes-exclu':{t:'Exclusivité',d:'Petit rond discret à droite de l’intitulé quand CELANEO TECH a l’exclusivité ; calque au survol.',refs:['D318']},
+    'bes-exclu-filtre':{t:'Filtre Exclusivité',d:'Bouton bascule avec le nombre de besoins : n’affiche que les besoins en exclusivité.',refs:['D318']},
+    'bes-menu':{t:'Menu de la ligne',d:'Icône « ⋯ » en fin de ligne : Voir le besoin (fiche), Voir le calendrier (planning filtré sur les tâches liées au besoin), Modifier le besoin (formulaire).',refs:['D328']},
+    'bes-recherche':{t:'Recherche',d:'Champ sur sa propre ligne, au-dessus des filtres, de largeur réduite : recherche dans l’intitulé, la référence, la description, le lieu et la note du besoin.',refs:['D293']},
+    'bes-client':{t:'Filtre client',d:'Liste avec autocomplétion : chaque ligne présente le client (initiales, nom, type, secteur, ville, contacts des besoins) et son nombre de besoins. Le filtre « Besoin » automatique est supprimé.',refs:['D293']},
+    'bes-recu':{t:'Filtre Reçu le',d:'Dates de début et de fin (« Reçu du … au … »), effaçables d’un clic.',refs:['D293']},
+    'bes-etape':{t:'Pipeline',d:'Filtre « Pipeline » (ex-« Étape ») : liste déroulante où chaque étape est affichée avec son étiquette colorée (point de couleur avant le libellé) et le nombre de besoins. Étiquette dans la cellule Besoin (sous « À préparer »), calque de pondération au survol, et filtre (liste déroulante) sur l’étape du Pipeline ESN.',refs:['D293','D280']},
+    'bes-prep-filtre':{t:'Filtre À préparer',d:'Bouton bascule « À préparer » avec le nombre de besoins concernés : n’affiche que les besoins ayant au moins un candidat positionné à préparer à son entretien.',refs:['D293']},
+    'prep-tag':{t:'Tag À préparer',d:'Préparation entretien : signale un candidat positionné qu’il faut préparer à son entretien client (préparation menée par le commercial et le Delivery ESN). Visible dans la liste des besoins (colonne Besoin, avec le nombre de candidats) et dans l’onglet Candidats de la fiche besoin. Il reste allumé tant qu’une personne ne l’a pas éteint, même après une ou plusieurs séances.',refs:['D293']},
+    create:{t:'Créer un besoin',d:'Rattaché à une société et à une affaire ; le chrono des 48 h démarre à la réception déclarée.',refs:['F-126']}
+  },
+  doc:{but:'Les demandes de profils des clients, avec le chrono de 48 h pour présenter un premier CV.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = P.besListPage(etat);
+  K.clear('nb');
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

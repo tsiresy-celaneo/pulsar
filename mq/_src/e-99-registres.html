@@ -1,0 +1,24 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-99', titre:'Registres obligatoires', url:'/conformite/registres', lot:8, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['personnel','Registre unique du personnel'],['duerp','DUERP'],['signalement','Canal de signalement'],['detachement','Détachements (A1)']],
+  refs:['F-174','F-175','RG-EFF-04','RG-EFF-05','RG-EFF-02'],
+  annotations:{rup:{t:'Registre unique du personnel',d:'Tenu à partir de PayFit : entrées, sorties, emplois, contrats, salariés étrangers.',refs:['RG-EFF-04']},duerp:{t:'DUERP',d:'Versionné, revue annuelle.',refs:['RG-EFF-04']},sig:{t:'Canal de signalement',d:'Lanceurs d’alerte : activé dès 50 salariés (12 mois consécutifs).',refs:['RG-EFF-04','RG-EFF-02']},a1:{t:'Détachement',d:'Toute mission hors de France exige un formulaire A1 valide sur la période avant activation du contrat ; alerte 30 jours avant expiration.',refs:['RG-EFF-05','F-175']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Conformité'],['Registres obligatoires']]) + K.ph({eyebrow:'Conformité · CELANEO TECH',title:'Registres obligatoires',sub:'Tenus automatiquement à partir des données de Pulsar et de PayFit.',actions:K.btn('Exporter (PDF)',{ic:'download'})});
+  const chips = `<div style="margin-bottom:14px">${K.chips([['personnel','Registre du personnel'],['duerp','DUERP'],['signalement','Signalement'],['detachement','Détachements',1]],etat,'PULSAR.setEtat')}</div>`;
+  let body;
+  if (etat==='personnel') body = K.table({spec:'rup',title:'Registre unique du personnel',cols:[{l:'Nom',f:r=>`<b>${r[0]}</b>`},{l:'Emploi',f:r=>r[1]},{l:'Contrat',f:r=>r[2]},{l:'Entrée',f:r=>r[3]},{l:'Sortie',f:r=>r[4]},{l:'Nationalité',f:r=>r[5]}],rows:[['Émilie FONTAINE','Développeuse Java','CDI','19 août 2026','—','Française'],['Marie LAMBERT','Cheffe de projet','CDI','4 sept. 2026','—','Hors UE (titre)'],['Alexandre DUPUIS','Data engineer','CDI','2 mai 2024','—','Hors UE (titre)'],['Laura CHEVALIER','Assistante commerciale','CDD','3 mars 2026','31 août 2026','Française']]});
+  if (etat==='duerp') body = K.card('Document unique d’évaluation des risques',K.dl([['Version en vigueur','v04 · 12 janv. 2026'],['Prochaine revue annuelle','12 janv. 2027'],['Risques principaux','Travail sur écran, déplacements chez les clients, charge de travail (lien avec les alertes de charge)']])+`<div style="margin-top:12px">${K.btn('Nouvelle version',{cls:'sm pri'})} ${K.btn('Historique (4)',{cls:'sm ghost'})}</div>`,{ic:'shield',tone:'green',spec:'duerp'});
+  if (etat==='signalement') body = K.banner('info','Canal non encore obligatoire','Effectif mensuel : 46,4 ETP. Le canal sera activé dès 12 mois consécutifs à 50 salariés (projection : mars 2027). Vous pouvez l’activer dès maintenant.',K.btn('Activer le canal',{cls:'sm dark'}),'sig');
+  if (etat==='detachement') body = K.banner('warn','Formulaire A1 à renouveler : Marc BLANCHARD','Mission à Luxembourg (Caisse Régionale Atlantique, site de Luxembourg) : A1 valable jusqu’au 30 nov. 2026, mission jusqu’au 31 mars 2027.',K.btn('Déposer le nouveau A1',{cls:'sm dark'}),'a1') + K.table({tools:false,cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Pays',f:r=>r[1]},{l:'Mission',f:r=>r[2]},{l:'A1 valable jusqu’au',f:r=>K.due('o',r[3])}],rows:[['Marc BLANCHARD','Luxembourg','CM-2026-0046','30 nov. 2026']]});
+  (document.getElementById('root')||{}).innerHTML = head + chips + body;
+});
+})();

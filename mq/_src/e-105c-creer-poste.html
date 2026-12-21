@@ -1,0 +1,35 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-105C', parent:'E-105', titre:'Créer un poste', url:'/equipe/recrutement/nouveau', lot:3, lotDev:1,
+  roles:['SA','AD','DD','BU','DL'],
+  etats:[['saisie','Saisie']],
+  refs:['F-131','RG-EFF-03'],
+  annotations:{
+    poste:{t:'Poste à pourvoir',d:'Profil, BU, nombre, échéance ; peut être lié à un besoin client.',refs:['F-131']},
+    seuil:{t:'Projection d’effectif',d:'À l’enregistrement, Pulsar recalcule la projection : si un seuil d’effectif est atteint dans les 6 mois, une alerte anticipée est levée.',refs:['RG-EFF-03']}
+  },
+  doc:{but:'Ajouter un poste au plan de recrutement.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Équipe'],['Plan de recrutement','E-105'],['Créer un poste']],
+    eyebrow:'Équipe', title:'Créer un poste', sub:'Il rejoint le plan de recrutement et la projection d’effectif.',
+    back:['Plan de recrutement','E-105'],
+    sections:[
+      {t:'Poste',spec:'poste',html: F('pp','Profil','Développeur Java senior',{req:1})+G(160,F('pb','BU','BU ESN',{sel:['BU ESN','BU Data & IA']})+F('pn','Nombre','2',{num:1})+F('pc','Contrat','CDI',{sel:['CDI','CDD','Freelance','Portage']}))},
+      {t:'Calendrier',html: G(200,F('pe','Échéance','31/03/2027',{req:1})+F('pl','Besoin lié','—',{sel:['—','BES-0217','BES-0219','BES-0220']}))},
+      {t:'Budget',html: G(200,F('ps','Salaire visé brut annuel','55–60 k€')+F('pt','TJM cible HT','650 €'))},
+      {t:'Recrutement',html: G(200,F('pr','Responsable','Camille MAROIS',{sel:['Camille MAROIS','Sophie GIRAUD']})+F('pca','Canaux','Cooptation, LinkedIn, jobboards'))}
+    ],
+    aside: K.card('Projection d’effectif',`<p style="font-size:12.5px;margin:0">Avec ce poste : <b>50 salariés</b> atteints en avril 2027 (seuil des 50).</p>`,{ic:'alert',tone:'amber',spec:'seuil'}) + K.next(null,['Le poste apparaît dans le plan de recrutement.','La projection d’effectif est recalculée.']),
+    submit:['Créer le poste',"PULSAR.done('Poste créé','e-105-plan-recrutement.html','E-105','seuil')"]
+  });
+});
+
+})();

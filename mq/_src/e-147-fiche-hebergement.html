@@ -1,0 +1,23 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-147', parent:'E-146', titre:'Prestation d’hébergement', url:'/hebergement/:code', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS','AVS','DLS','ADV'],
+  etats:[['fiche','Fiche de la prestation'],['revalorisation','Ajouter une revalorisation tarifaire']],
+  refs:['D282','Pennylane'],
+  annotations:{
+    'heb-tete':{t:'En-tête',d:'Intitulé, type, société, statut de facturation, périodicité, date de début, prochaine facture ; indicateurs : montant HT par période (tarif en vigueur), chiffre d’affaires annuel, dernière période facturée, prochaine période.',refs:['D282']},
+    'heb-code':{t:'Code affaire Pennylane',d:'HEB-{5 lettres client}-{n° sur 5 chiffres}, bien mis en avant avec un bouton Copier : à rappeler dans chaque facture Pennylane (libellé ou référence). La synchronisation nocturne avec Pennylane rattache les factures contenant ce code.',refs:['D282']},
+    'heb-tarifs':{t:'Historique des tarifs',d:'Colonne de gauche : tarifs successifs, du plus récent au plus ancien, avec leur date d’effet et leur motif ; « En vigueur » et « À venir ». Un tarif s’applique jusqu’à la veille de la date d’effet du suivant ; les périodes déjà facturées gardent leur tarif. « Revalorisation » ajoute un tarif à partir d’une date.',refs:['D282']},
+    'heb-revalorisation':{t:'Revalorisation tarifaire',d:'Pop-in : date d’effet (« à partir du »), nouveau montant HT par période, motif. Le tarif actuel reste appliqué jusqu’à la veille.',refs:['D282']},
+    'heb-infos':{t:'Prestation',d:'Code, société du CRM (lien vers la fiche), intitulé, type, périodicité, début, statut de facturation.',refs:['D282']},
+    'heb-factures':{t:'Factures Pennylane',d:'Remontées automatiquement depuis Pennylane grâce au code HEB : numéro, date, période couverte, montant HT, statut (payée, en attente de paiement). La plus récente fixe la dernière période facturée.',refs:['D282','Pennylane']}
+  },
+  doc:{but:'Le détail d’une prestation récurrente, son tarif dans le temps et ses factures.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.hebPage(etat); });
+})();

@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-165', titre:'Contrats fournisseurs', url:'/fournisseurs/contrats', lot:4, lotDev:'V2',
+  roles:['SA','AD','DD','ADV','DLS'],
+  etats:[['liste','Contrats fournisseurs']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Un contrat fournisseur lie un fournisseur (auto-entrepreneur, freelance ou société) et la personne qui intervient au contrat client qu’il sert (contrat ESN ou Solution) : période, tarif d’achat, frais de gestion pour le portage, conditions de paiement.'],
+  annotations:{}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(etat){ const r = document.getElementById('root'); if (r) r.innerHTML = P.cfList(); }); })();

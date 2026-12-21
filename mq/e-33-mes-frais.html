@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes frais · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-33', titre:'Mes frais', url:'/moi/frais', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['brouillon','Note du mois en brouillon'],['ajout','Ajouter une dépense'],['ajout-plafond','Dépense au-delà du plafond'],['ajout-ik','Indemnités kilométriques'],['soumise','Note soumise'],['refusee','Note refusée (août)'],['vide','Aucune dépense ce mois-ci']],
+  refs:['F-045','RG-NDF-01','RG-NDF-02','RG-NDF-03','RG-NDF-04','RG-CONF-05','RG-TR-01','EM-33'],
+  notes:['Choisissez le rôle Responsable de BU, Directeur du développement, Administrateur ou Super administrateur : la note est validée automatiquement (RG-NDF-04).','Remboursement par la paie (export des éléments variables) ou par virement.'],
+  annotations:{
+    status:{t:'Statut de la note',d:'Brouillon → Soumise → Validée (validation unique, ou automatique pour BU, DD, AD, SA) → Remboursée ; ou Refusée avec motif.',refs:['F-045','RG-NDF-04']},
+    lines:{t:'Lignes de dépense',d:'Une ligne par dépense avec justificatif obligatoire. HT = TTC − TVA récupérable. Mission pré-remplie depuis la mission active.',refs:['RG-NDF-01']},
+    ref:{t:'Refacturable au client',d:'Proposé selon la clause de frais du contrat actif à la date. Les refacturables validés partent sur la pré-facture suivante en « frais refacturés », hors CA et hors marge.',refs:['RG-NDF-02']},
+    tr:{t:'Repas et titre-restaurant',d:'Un repas remboursé un jour où un titre est attendu : simple avertissement à la saisie ; à la validation, le titre du jour passe à 0 (pas de double avantage).',refs:['RG-CONF-05','RG-TR-01']},
+    ik:{t:'Indemnités kilométriques',d:'Kilomètres × barème de l’année selon la puissance fiscale déclarée. Calcul affiché en direct.',calc:'46 km × 0,636 € = 29,26 €',refs:['RG-NDF-03']},
+    plafond:{t:'Plafond de la politique de frais',d:'Une ligne au-delà du plafond n’est pas bloquée : elle est signalée au valideur, qui voit le justificatif.',refs:['RG-NDF-04']},
+    submit:{t:'Soumettre la note du mois',d:'Contrôles : plafonds, doublons, jour d’absence. Puis validation unique par un utilisateur de rôle autre que Salarié, jamais l’auteur. Email EM-33 à chaque décision.',refs:['RG-NDF-04','EM-33']},
+    hist:{t:'Notes précédentes',d:'Statut, valideur, mode de remboursement, motif de refus éventuel.',refs:['EM-33']},
+    auto:{t:'Validation automatique',d:'Les notes des Responsables de BU, du Directeur du développement, des Administrateurs et des Super administrateurs sont validées automatiquement (mode « automatique » tracé).',refs:['RG-NDF-04']}
+  },
+  doc:{but:'Déclarez vos dépenses professionnelles au fil du mois, puis soumettez la note en fin de mois pour être remboursé.',sections:[['En 3 gestes',['« Ajouter une dépense » : photo du justificatif, date, catégorie, montant.','Vérifiez la mission et le caractère refacturable proposés.','En fin de mois : « Soumettre ma note ».']]],gloss:[['TTC','Montant payé, taxes comprises'],['TVA récupérable','Indiquée sur le justificatif'],['Refacturable','Dépense reportée sur la facture du client']]}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Mes frais</span></nav>
+<div id="ndf-root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+const CAT = {Transport:'send',Repas:'ticket','Indemnités kilométriques':'map',Hébergement:'home',Autre:'receipt'};
+P.renderers.push(function(etat){
+  const me = P.moiPersona(), F = M.frais;
+  const vide = etat==='vide', soum = etat==='soumise', ref = etat==='refusee';
+  const L = vide ? [] : F.lignes;
+  const ttc = L.reduce((a,l)=>a+l.ttc,0), tva = L.reduce((a,l)=>a+l.tva,0), rf = L.filter(l=>l.ref).reduce((a,l)=>a+l.ttc,0);
+  const statut = soum ? 'Soumise' : 'Brouillon';
+  const row = l => `<li class="row" data-spec="lines" style="flex-wrap:wrap"><span class="pi t-amber c-amber">${P.icon(CAT[l.cat]||'receipt','s16')}</span><span class="rt" style="min-width:200px"><b>${l.lib}</b><small>${l.d} · ${l.cat} · ${M.mission.client}${l.ik?' · 0,636 €/km (5 CV)':''}</small>${l.warnTR?`<small data-spec="tr" style="color:var(--amber-ink);display:flex;gap:4px;align-items:center">${P.icon('alert','s14')}Un titre-restaurant est attendu ce jour : à la validation, il passera à 0.</small>`:''}</span>
+    <span class="tag" title="Justificatif">${P.icon('file','s14')}${l.just}</span>${l.ref?`<span class="pill t-teal c-teal nd" data-spec="ref">Refacturable</span>`:`<span class="pill t-slate c-slate nd">Non refacturable</span>`}<span class="num" style="width:90px;text-align:right;font-weight:800">${P.euro(l.ttc)}</span>${soum?'':`<button class="btn icon sm ghost" aria-label="Modifier la dépense" style="width:30px;height:30px" onclick="PULSAR.setEtat('ajout')">${P.icon('more','s14')}</button>`}</li>`;
+  (document.getElementById('ndf-root')||{}).innerHTML = `
+  <div class="ph"><div class="ph-txt"><div class="eyebrow">Mon espace</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1>Mes frais · novembre 2026</h1><span data-spec="status">${P.badge('Note de frais',statut)}</span></div><p class="sub">Ajoutez vos dépenses au fil du mois avec leur justificatif, puis soumettez la note pour être remboursé.</p></div>
+    <div class="ph-actions">${soum?'':`<button class="btn soft" onclick="PULSAR.setEtat('ajout')">${P.icon('plus','s16')}Ajouter une dépense</button>`}</div></div>
+  ${me.autoNdf?`<div class="banner info" data-spec="auto">${P.icon('check')}<div class="bt"><b>Vos notes sont validées automatiquement</b><span>En tant que ${P.roles().map(r=>P.ROLES[r].nom).join(' + ')}, votre note est validée à la soumission (validation tracée) puis remboursée.</span></div></div>`:''}
+  ${soum?`<div class="banner ok">${P.icon('check')}<div class="bt"><b>Note soumise le 30 novembre</b><span>${me.autoNdf?'Validée automatiquement.':'Elle sera validée une seule fois par votre manager '+M.manager+' ou une autre personne habilitée, jamais par vous-même. Vous recevrez un email à chaque décision.'}</span></div></div>`:''}
+  ${ref?`<div class="banner crit">${P.icon('alert')}<div class="bt"><b>Votre note d’août 2026 a été refusée</b><span>${F.historique[2].motif}</span></div><div class="ba"><button class="btn sm dark" onclick="PULSAR.setEtat('ajout')">Déposer un nouveau justificatif</button></div></div>`:''}
+  <div class="grid g3"><div class="span2" style="min-width:0">
+    <div class="card"><div class="ch"><span class="pi t-amber c-amber">${P.icon('receipt')}</span><div class="ch-txt"><h3>Dépenses du mois</h3><div class="cs">${L.length} dépense${L.length>1?'s':''} · mission ${M.mission.client}</div></div></div>
+      <div class="cb">${L.length?`<ul class="list">${L.map(row).join('')}</ul>`:`<div class="empty"><div class="ill">${P.icon('receipt','s22')}</div><b>Aucune dépense ce mois-ci</b><span>Ajoutez une dépense en 30 secondes : une photo du justificatif suffit pour commencer.</span><button class="btn sm pri" onclick="PULSAR.setEtat('ajout')">Ajouter une dépense</button></div>`}</div></div>
+    <div class="card" data-spec="hist" style="margin-top:16px"><div class="ch"><span class="pi t-slate c-slate">${P.icon('clock')}</span><div class="ch-txt"><h3>Mes notes précédentes</h3></div></div><div class="cb"><ul class="list">${F.historique.map(h=>`<li class="row"><span class="rt"><b>${h.mois} · ${h.total}</b><small>${h.par}${h.remb?' · '+h.remb:''}${h.motif?' · Motif : '+h.motif:''}</small></span>${P.badge('Note de frais',h.st)}</li>`).join('')}</ul></div></div>
+  </div>
+  <div style="min-width:0"><div class="card" data-spec="submit"><div class="ch"><span class="pi t-green c-green">${P.icon('euro')}</span><div class="ch-txt"><h3>Total de la note</h3></div>${P.i('Montant HT','HT = TTC − TVA récupérable, ligne par ligne.','RG-NDF-01')}</div><div class="cb">
+    <div style="font-size:34px;font-weight:800;letter-spacing:-.03em" class="num">${P.euro(ttc)}</div><div class="muted" style="font-size:12.5px;margin-bottom:12px">TTC</div>
+    <dl class="gloss"><dt>TVA récupérable</dt><dd class="num">${P.euro(tva)}</dd><dt>Montant HT</dt><dd class="num">${P.euro(ttc-tva)}</dd><dt>Refacturable</dt><dd class="num">${P.euro(rf)}</dd><dt>Remboursement</dt><dd>Sur la paie de novembre</dd></dl>
+    ${soum?'':`<button class="btn pri block mob-block" style="margin-top:16px" ${L.length?'':'disabled'} onclick="PULSAR.setEtat('soumise');PULSAR.toast('Note de frais soumise')">${P.icon('send','s16')}Soumettre ma note de novembre</button><p class="help" style="margin-top:8px">${me.autoNdf?'Validation automatique à la soumission.':'Validée par une seule personne habilitée, jamais par vous.'}</p>`}</div></div></div></div>`;
+  const ex = document.getElementById('add'); if (ex) ex.remove();
+  if (etat.startsWith('ajout')) {
+    const ik = etat==='ajout-ik', pl = etat==='ajout-plafond';
+    const d = document.createElement('aside'); d.className='drawer'; d.id='add';
+    d.innerHTML = `<div class="drawer-h"><h3>Ajouter une dépense</h3><button class="btn icon ghost" aria-label="Fermer" onclick="PULSAR.setEtat('brouillon')">${P.icon('x')}</button></div><div class="drawer-b">
+      ${ik?'':`<div style="border:1.5px ${pl?'solid var(--green)':'dashed var(--line-2)'};background:${pl?'var(--mint)':'var(--surface-2)'};border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:14px">${P.icon(pl?'check':'download','s22')}<div style="flex:1"><b style="font-size:13.5px">${pl?'facture-hotel-lyon.pdf':'Photo du justificatif'}</b><div class="muted" style="font-size:12px">${pl?'Justificatif ajouté':'Prenez une photo ou choisissez un fichier'}</div></div><button class="btn sm ghost">${pl?'Remplacer':'Ajouter'}</button></div>`}
+      <div class="field"><label>Catégorie <span class="req">*</span></label><div style="display:flex;flex-wrap:wrap;gap:6px">${Object.keys(CAT).map(c=>`<button class="chip ${(ik&&c==='Indemnités kilométriques')||(pl&&c==='Hébergement')||(!ik&&!pl&&c==='Repas')?'on':''}" onclick="PULSAR.setEtat('${c==='Indemnités kilométriques'?'ajout-ik':c==='Hébergement'?'ajout-plafond':'ajout'}')">${c}</button>`).join('')}</div></div>
+      <div class="field"><label for="dd">Date <span class="req">*</span></label><input id="dd" class="ctl" value="${pl?'18/11/2026':ik?'12/11/2026':'10/11/2026'}"></div>
+      ${ik?`<div data-spec="ik"><div class="field"><label for="tr">Trajet <span class="req">*</span></label><input id="tr" class="ctl" value="Paris 9e – Saint-Denis (site client secondaire), aller-retour"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="km">Kilomètres <span class="req">*</span></label><input id="km" class="ctl num" value="46"></div><div class="field"><label for="cv">Puissance fiscale</label><select id="cv" class="ctl"><option>5 CV</option></select><span class="help">Déclarée dans Mon dossier</span></div></div><div class="card" style="padding:12px 14px;box-shadow:none;margin-bottom:14px"><div class="lbl">Montant calculé</div><b style="font-size:20px" class="num">46 km × 0,636 € = 29,26 €</b><div class="help">Barème kilométrique 2026 (paramétrable)</div></div></div>`
+      :`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="ttc">Montant TTC <span class="req">*</span></label><input id="ttc" class="ctl num" value="${pl?'189,00 €':'16,90 €'}"></div><div class="field"><label for="tva">TVA récupérable</label><input id="tva" class="ctl num" value="${pl?'17,18 €':'1,54 €'}"><span class="help">HT : ${pl?'171,82 €':'15,36 €'}</span></div></div>
+      ${pl?`<div class="banner warn" data-spec="plafond" style="margin:0 0 14px">${P.icon('alert')}<div class="bt"><b>Au-delà du plafond de la politique de frais (150 € la nuit)</b><span>Votre dépense n’est pas bloquée : elle sera signalée à la personne qui valide, avec votre justificatif. Ajoutez une explication si besoin.</span></div></div><div class="field"><label for="ex">Explication</label><textarea id="ex" class="ctl" rows="2">Salon professionnel à Lyon : tous les hôtels proches du site étaient au-delà du plafond.</textarea></div>`
+      :`<div class="banner warn" data-spec="tr" style="margin:0 0 14px">${P.icon('ticket')}<div class="bt"><b>Un titre-restaurant est attendu ce jour-là</b><span>Si ce repas est remboursé, le titre-restaurant du 10 novembre passera à 0 : pas de double avantage. Vous pouvez continuer.</span></div></div>`}`}
+      <div class="field"><label for="mi">Mission</label><select id="mi" class="ctl"><option>${M.mission.client} · ${M.mission.contrat}</option><option>Interne · CELANEO TECH</option></select><span class="help">Pré-remplie avec votre mission active</span></div>
+      <label class="check" data-spec="ref"><input type="checkbox" ${ik?'':'checked'}> <span><b>Refacturable au client</b><br><span class="muted" style="font-size:12.5px">${ik?'Non proposé : le contrat ne prévoit pas la refacturation des trajets locaux.':'Proposé car le contrat prévoit la refacturation des frais de déplacement.'}</span></span></label>
+      </div><div style="padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="PULSAR.setEtat('brouillon')">Annuler</button><button class="btn pri" onclick="PULSAR.setEtat('brouillon');PULSAR.toast('Dépense ajoutée à la note de novembre')">Ajouter la dépense</button></div>`;
+    document.body.appendChild(d);
+  }
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

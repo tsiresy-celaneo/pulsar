@@ -1,0 +1,45 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-53', titre:'Simulateur', url:'/simulateur', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL'],
+  etats:[['salarie','Salarié : simulation'],['alerte-marge','Marge sous la marge minimum'],['alerte-syntec','Salaire sous le minimum Syntec'],['comparaison','Comparer salarié, freelance, portage'],['enregistrer','Enregistrer sur un positionnement']],
+  refs:['F-102','RG-COUT-01','RG-COUT-02','RG-COUT-06','RG-COUT-07','RG-VAR-14','RG-TR-04'],
+  notes:['Paramètres affichés (taux de charges 45 %, jours facturables 210, barème mutuelle…) : valeurs d’exemple, administrables sur E-90 avec date d’effet.','Le calcul est réel : modifiez les champs à gauche.'],
+  annotations:{
+    inputs:{t:'Entrées',d:'Depuis un positionnement ou de zéro : statut, rémunération (brut ou net souhaité), primes, TJM, jours.',refs:['F-102']},
+    cost:{t:'Coût employeur',d:'Coût = brut × (1 + taux de charges) + prime de vacances Syntec × (1 + taux de charges) + part patronale des titres-restaurant + part patronale mutuelle + part patronale prévoyance, en lignes séparées.',refs:['F-102','RG-COUT-01','RG-TR-04']},
+    margin:{t:'Marge et taux',d:'Marge = CA − coût ; taux arrondi à 0,01 point ; TJM minimum pour 15 % et 20 % de marge.',refs:['RG-COUT-06','RG-COUT-07']},
+    alerts:{t:'Alertes',d:'Minimum Syntec, minimum lié au titre de séjour, marge sous la « marge minimum par mission » du plan de commission (pas de commission).',refs:['RG-VAR-14']},
+    compare:{t:'Comparaison des statuts',d:'Salarié, freelance, portage côte à côte : coût jour, marge, taux. Coût freelance = tarif d’achat (+ frais de gestion du portage).',refs:['RG-COUT-08']},
+    save:{t:'Enregistrer sur un positionnement',d:'La simulation enregistrée sert de coût prévisionnel tant qu’aucune paie n’est clôturée.',refs:['RG-COUT-02']}
+  },
+  doc:{but:'Fixez le bon TJM : à partir d’un salaire, voyez le coût réel, la marge et la commission avant de proposer un consultant.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+let S = null, last = null;
+const init = e => ({brut: e==='alerte-syntec'?28000:64000, prime:3000, tjm: e==='alerte-marge'?560:680, jours:200, statut:'Salarié CDI'});
+const calc = s => { const ch=.45, m=s.brut/12, pv=s.brut*.01/12, tr=118, mu=60, pr=35; const charges=m*ch, cpv=pv*(1+ch), primes=s.prime/12*(1+ch); const cout=m+charges+cpv+tr+mu+pr+primes; const an=cout*12; const cj=an/s.jours; const ca=s.tjm*s.jours; const marge=ca-an; return {m,charges,cpv,tr,mu,pr,primes,cout,an,cj,ca,marge,taux:marge/ca*100,min15:cj/0.85,min20:cj/0.80,net:s.brut*0.78/12,com:Math.max(0,marge)*0.05}; };
+const f = n => Math.round(n).toLocaleString('fr-FR');
+P._sim = (k,v) => { S[k] = +String(v).replace(/\s/g,'').replace(',','.')||0; P.apply(); const el=document.getElementById('s-'+k); if(el){el.focus();} };
+P.renderers.push(function(etat){
+  if (etat!==last) { S = init(etat); last = etat; }
+  const R = calc(S), low = R.taux < 15, syn = S.brut < 34000;
+  const inp = (k,l,u,h) => `<div class="field"><label for="s-${k}">${l}</label><div style="display:flex;align-items:center;gap:8px"><input id="s-${k}" class="ctl num" value="${f(S[k])}" onchange="PULSAR._sim('${k}',this.value)"><span class="muted" style="font-weight:700">${u}</span></div>${h?`<span class="help">${h}</span>`:''}</div>`;
+  const line = (l,v,b) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;${b?'font-weight:800':''}"><span>${l}</span><span class="num">${v}</span></div>`;
+  const compare = `<div class="grid g3" data-spec="compare">${[['Salarié CDI',R.cj,R.taux],['Freelance',560,(S.tjm-560)/S.tjm*100],['Portage',590*1.05,(S.tjm-590*1.05)/S.tjm*100]].map((c,i)=>`<div class="card" style="padding:16px;${i===0?'border:2px solid var(--green)':''}"><div class="lbl">${c[0]}</div><div style="font-size:26px;font-weight:800;margin:6px 0" class="num">${f(c[1])} €<small class="muted" style="font-size:13px"> / jour</small></div>${K.bar(Math.max(0,c[2]),40,c[2]<15?'var(--coral-ink)':'var(--green)')}<div style="margin-top:6px;font-weight:800;color:${c[2]<15?'var(--coral-ink)':'var(--green-ink)'}">${c[2].toFixed(2).replace('.',',')} % de marge</div><p class="muted" style="font-size:12px;margin-top:4px">${i===0?'Coût employeur complet ÷ jours facturables':i===1?'Tarif d’achat de DUVAL CONSEIL':'Tarif 590 € + 5 % de frais de gestion'}</p></div>`).join('')}</div>`;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Simulateur']]) +
+    K.ph({eyebrow:'Outil',title:'Simulateur',sub:'Du salaire au TJM : coût réel, marge et commission, avant de proposer un consultant.',actions:K.btn('Comparer les statuts',{ic:'layers',on:"PULSAR.setEtat('comparaison')"})+K.btn('Enregistrer sur un positionnement',{cls:'pri',on:"PULSAR.setEtat('enregistrer')",spec:'save'})}) +
+    `<div class="grid g3"><div>${K.card('Entrées',K.field('st','Statut',S.statut,{sel:['Salarié CDI','Freelance','Portage']})+inp('brut','Salaire brut annuel','€','Ou saisissez un net souhaité')+inp('prime','Primes annuelles','€')+inp('tjm','TJM visé','€')+inp('jours','Jours facturables par an','j','Paramètre : 200 jours'),{ic:'calc',tone:'sky',spec:'inputs',sub:'Positionnement : Antoine MORIN · AF-2026-031'})}</div>
+    <div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      ${(low||syn)?`<div data-spec="alerts">${syn?K.banner('crit','Salaire sous le minimum conventionnel Syntec','Pour un ingénieur cadre position 2.2, le minimum annuel est supérieur à ce montant (grille administrable).'):''}${low?K.banner('warn',`Marge de ${R.taux.toFixed(2).replace('.',',')} % : sous la marge minimum par mission (15 %)`,'Cette mission ne générerait aucune commission. TJM minimum pour 15 % : '+f(R.min15)+' €.'):''}</div>`:''}
+      ${etat==='comparaison'?compare:`<div class="grid g2">${K.card('Coût employeur',line('Brut mensuel',f(R.m)+' €')+line('Charges patronales (45 %)',f(R.charges)+' €')+line('Prime de vacances Syntec chargée',f(R.cpv)+' €')+line('Primes chargées',f(R.primes)+' €')+line('Titres-restaurant (part patronale)',f(R.tr)+' €')+line('Mutuelle (part patronale)',f(R.mu)+' €')+line('Prévoyance (part patronale)',f(R.pr)+' €')+line('Coût mensuel',f(R.cout)+' €',1)+line('Coût annuel',f(R.an)+' €',1)+line('Coût par jour facturable',f(R.cj)+' €',1),{ic:'coins',tone:'amber',spec:'cost',sub:'Net estimé : '+f(R.net)+' € par mois'})}
+      ${K.card('Marge',`<div style="font-size:40px;font-weight:800;letter-spacing:-.03em;color:${low?'var(--coral-ink)':'var(--green-ink)'}" class="num">${R.taux.toFixed(2).replace('.',',')} %</div><div class="muted" style="margin-bottom:10px">soit ${f(R.marge)} € par an · ${f(R.marge/S.jours)} € par jour</div>`+line('CA annuel ('+S.jours+' j × '+f(S.tjm)+' €)',f(R.ca)+' €')+line('TJM minimum pour 15 %',f(R.min15)+' €')+line('TJM minimum pour 20 %',f(R.min20)+' €')+line('Commission estimée',low?'0 € (sous la marge minimum)':f(R.com)+' €',1),{ic:'chart',tone:'green',spec:'margin'})}</div>`}
+    </div></div>`;
+  K.clear('sv');
+  if (etat==='enregistrer') K.modal('sv','Enregistrer la simulation',K.field('ps','Positionnement','Antoine MORIN · AF-2026-031 · Groupe Hélios',{sel:['Antoine MORIN · AF-2026-031 · Groupe Hélios','Céline FAURE · AF-2026-031 · Groupe Hélios']})+K.dl([['Salaire','64 000 € brut annuel'],['TJM','680 €'],['Marge','26,00 %']],90)+`<p class="help" style="margin-top:10px">Ce coût servira de prévisionnel jusqu’à la première paie clôturée, puis sera remplacé par le coût réel PayFit (écart affiché).</p>`,K.btn('Annuler',{on:"PULSAR.setEtat('salarie')"})+K.btn('Enregistrer',{cls:'pri',on:"PULSAR.setEtat('salarie');PULSAR.toast('Simulation enregistrée sur le positionnement')"}),{spec:'save',w:520});
+});
+})();

@@ -1,0 +1,17 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-149', titre:'TVA des frais', url:'/parametres/tva-frais', lot:9, lotDev:1,
+  roles:['SA','AD','ADV','DD'],
+  etats:[['liste','TVA par catégorie de frais']],
+  refs:['D292'],
+  annotations:{tva:{t:'TVA des frais',d:'Taux et récupérabilité par catégorie de frais. Accès direct depuis le menu Paramètres.',refs:['F-161','RG-CONF-08','D292']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['TVA des frais']]) + K.ph({eyebrow:'Paramètres',title:'TVA des frais',sub:'Taux de TVA et récupérabilité par catégorie de frais.'}) + K.table({spec:'tva',title:'TVA par catégorie de frais',cols:[{l:'Catégorie',f:r=>`<b>${r[0]}</b>`},{l:'Taux',r:1,f:r=>r[1]},{l:'Récupérable',f:r=>r[2]}],rows:[['Train, avion (France)','10 %','Oui'],['Repas au restaurant','10 %','Oui'],['Hébergement','10 %','Non pour les salariés en déplacement hors mission'],['Carburant (véhicule de tourisme)','20 %','80 %'],['Indemnités kilométriques','—','Non applicable']]});
+});
+})();

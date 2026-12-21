@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Créer un besoin · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-16C', parent:'E-16', titre:'Créer un besoin', url:'/esn/besoins/nouveau', lot:3, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['saisie','Création directe (canal à choisir)'],['depuis-prospection','Création depuis la prospection (canal tracé, verrouillé)'],['edition','Modifier un besoin']],
+  refs:['F-126','RG-CRM-02','CDC CRM §6.1','D287'],
+  annotations:{
+    'bes-exclu':{t:'Exclusivité',d:'Interrupteur dans l’onglet Besoin : « Nous avons l’exclusivité sur ce besoin ». Affiche le pictogramme d’exclusivité dans la liste et la fiche, et permet de filtrer la liste.',refs:['D318']},
+    'bes-onglets-form':{t:'Onglets du formulaire',d:'Mêmes onglets que la fiche du besoin, dans le même ordre : Besoin (identité et réception), Profil recherché, Tags, Certifications, Conditions, Équipe (et note), Candidats, Pipeline (en modification seulement). La saisie est conservée d’un onglet à l’autre ; rien n’est enregistré avant le bouton du bas, sauf Candidats et Pipeline, enregistrés immédiatement comme dans la fiche. Fiche et formulaire en miroir, comme pour un candidat.',refs:['D312']},
+    'bes-identite':{t:'Besoin',d:'Intitulé ; société obligatoirement du CRM (autocomplétion) ; contact client obligatoirement du CRM, parmi les contacts de cette société. Pas d’affaire liée : le besoin est l’affaire ESN et suit le Pipeline ESN.',refs:['D287','CDC §6.1']},
+    'bes-canal':{t:'Réception et canal',d:'Date et heure de réception (départ du chrono de 48 h). Canal d’acquisition au choix (Appel SDR, Référencement client, Salon, Réseautage, Développement d’un client existant, Autre) seulement pour un besoin créé directement. Quand le besoin vient d’un déroulé tracé (lead du site ou d’un salon → liste d’appels → appel SDR → RDV), le canal est fixé à « Appel SDR », non modifiable, et la traçabilité complète est affichée : origine du lead, liste d’appels et son origine, appel du SDR (date, issue), rendez-vous.',refs:['D287']},
+    'bes-tags':{t:'Tags',d:'Mêmes catégories et même saisie que dans la création d’un candidat (niveau minimum attendu par tag). Utilisés par le matching avec la CVthèque.',refs:['D287','D222']},
+    'bes-certifications':{t:'Certifications du besoin',d:'Requises et appréciées, choisies dans le référentiel ; elles comptent dans le matching.',refs:['D278']}
+  },
+  doc:{but:'Enregistrer une demande de profil d’un client (l’affaire ESN) et lancer le chrono de 48 heures.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.besForm(etat); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

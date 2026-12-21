@@ -1,0 +1,32 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-135', titre:'Tags candidats', url:'/sourcing/tags', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','CO','DL'],
+  etats:[["tags", "Toutes les catégories"], ["modifier", "Renommer un tag"], ["supprimer", "Supprimer un tag lié à des candidats"], ["categorie", "Nouvelle catégorie"]],
+  refs:["Demande du 25/11/2026", "D195", "D196"],
+  notes:['Référentiel des tags candidats : catégories ordonnées par glisser-déposer, tags renommables et supprimables. Accès : Delivery ESN, Commercial ESN et tous les profils au-dessus (BU, DD, administrateurs). Rendu : assets/v2-tags.js.'],
+  annotations:{
+    categorie:{t:'Catégories de tags',d:'Compétences techniques, fonctionnelles, IA, soft skills, et toute catégorie ajoutée. Cliquer sur le nom pour le renommer. L’ordre (glisser-déposer ou flèches) s’applique partout : formulaire candidat et filtres.',refs:['D195']},
+    ordre:{t:'Ordre des catégories',d:'Glisser-déposer une carte (poignée) ou flèches haut / bas au clavier ; enregistré immédiatement.',refs:['D195']},
+    'tag-edit':{t:'Renommer un tag',d:'Clic sur un tag : renommage (appliqué à tous les candidats liés) ou suppression. Un nom déjà existant dans la catégorie est refusé : fusionner en supprimant avec remplacement.',refs:['D195']},
+    'tag-suppression':{t:'Supprimer un tag',d:'Affiche le nombre de candidats liés. Deux choix : retirer le tag de tous les candidats, ou le remplacer par un autre tag (existant ou créé à la volée) pour ces candidats.',refs:['D195']}
+  },
+  doc:{but:'Tenir à jour les tags qui servent à décrire et retrouver les candidats.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Tags candidats']]) +
+    K.ph({eyebrow:'Paramètres · sourcing',title:'Tags candidats',sub:'Les tags décrivent les compétences des candidats et servent aux filtres de la CVthèque. Glissez les catégories pour les ordonner ; cliquez sur un tag pour le renommer ou le supprimer.',actions:`<button type="button" class="btn pri" onclick="PULSAR.tgAddCat()">${P.icon('plus','s16')}Nouvelle catégorie</button>`}) +
+    P.tgPage(etat);
+  P.tgDnd();
+  const T = P.TG(), big = T.tags.map(t => [t, P.tgUse(t.id)]).sort((a,b) => b[1]-a[1]);
+  if (etat==='modifier') P.tgEdit(big[3][0].id);
+  else if (etat==='supprimer') P.tgDelAsk(big[5][0].id);
+  else if (etat==='categorie') P.tgAddCat();
+  else { K.clear('tged'); K.clear('tgdel'); K.clear('tgcat'); }
+});
+})();

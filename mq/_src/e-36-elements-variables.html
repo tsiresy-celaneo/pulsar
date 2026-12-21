@@ -1,0 +1,26 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-36', titre:'Éléments variables de paie', url:'/activite/primes', lot:5, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['recap','Récapitulatif du mois'],['regles','Règles de primes'],['saisie','Marquer « Saisie PayFit »'],['constat','Constat sur bulletin (anomalies)']],
+  refs:['F-044','F-050','F-168','RG-PAIE-01','RG-PAIE-02','RG-PRI-01','RG-PRI-02','RG-PRI-03','RG-PRI-04','JOB-10','JOB-11','UC-21','UC-41'],
+  notes:['L’API PayFit ne permet pas d’écrire les variables : Pulsar prépare un récapitulatif unique, l’ADV le saisit à la main dans PayFit. Aucune case « saisi » cochée à la main : le statut vient de l’export puis du constat sur bulletin.'],
+  annotations:{recap:{t:'Récapitulatif unique',d:'Prêt le 25 : primes salariés dues, primes commerciales validées, astreintes et interventions, remboursements de frais ; détail par salarié ; clôture le dernier jour du mois.',refs:['RG-PAIE-01','JOB-11']},expl:{t:'Explication de chaque prime',d:'Ex. « intercontrat du 03/10 au 21/10 : prorata 44/64 » ; prorata des jours en mission, toute la période, dernier jour.',refs:['RG-PRI-01','RG-PRI-02','UC-21']},status:{t:'Statuts',d:'À exporter → Saisie PayFit (à l’export) → Versé ou Constaté (lecture du bulletin, JOB-10) ; sinon Anomalie.',refs:['RG-PAIE-02','JOB-10']},rules:{t:'Règles de primes',d:'Conditions de présence en mission, montants nets convertis en brut estimé (taux 0,78), périodicité.',refs:['F-044','RG-PRI-03']},anom:{t:'Anomalies au constat',d:'Prime due non trouvée sur le bulletin ou prime sans règle : anomalie, tâche ADV.',refs:['RG-PRI-04']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const saisi = etat==='saisie'||etat==='constat';
+  const L = [['Léa MOREAU','Prime de mission','150 €','En mission tout le mois','Salarié'],['Vincent CARON','Prime de mission','85,94 €','Intercontrat du 3/11 au 30/11 : prorata 1/21 jours','Salarié'],['Selim BOUAILA','Commission de mission (F-2026-0386)','612 €','Facture soldée le 29 oct. · validée par Mathieu DELIN','Commerciale'],['Lucas BERTRAND','Prime RDV qualifié (AF-2026-022)','150 €','1re facture soldée · plan SDR','Commerciale'],['Léa MOREAU','Astreinte AST-2026-014','12 h','Réalisée 21-22 nov.','Astreinte'],['Hugo PERRIN','Remboursement de frais','412,60 €','Note d’octobre validée','Frais']];
+  const st = i => etat==='constat' ? (i===1?'<span class="pill t-coral c-coral">Anomalie</span>':'<span class="pill t-green c-green">Constaté</span>') : saisi ? '<span class="pill t-violet c-violet">Saisie PayFit</span>' : '<span class="pill t-amber c-amber">À exporter</span>';
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Activité'],['Éléments variables de paie']]) + K.ph({eyebrow:'Activité · paie de novembre',title:'Éléments variables de paie',sub:'Un seul récapitulatif, prêt le 25, à reporter à la main dans PayFit avant la clôture du dernier jour du mois.',actions:(saisi?'':K.btn('Valider en lot (5)',{ic:'check',on:"PULSAR.toast('5 éléments validés : export disponible')"}))+K.btn('Exporter (format PayFit)',{ic:'download'})+(saisi?'':K.btn('Marquer « Saisie PayFit »',{cls:'pri',on:"PULSAR.setEtat('saisie')"}))}) +
+    K.steps(['Calcul le 25','Validation ADV','Saisie dans PayFit','Clôture (30 nov.)','Constat sur bulletin'],etat==='constat'?4:saisi?3:1) +
+    (etat==='constat'?K.banner('crit','1 anomalie au constat sur bulletin','Prime de mission de Vincent CARON (85,94 €) absente du bulletin de novembre : à saisir en rectificatif ou sur la paie suivante.',K.btn('Ouvrir les rectificatifs',{cls:'sm dark',e:'E-100'}),'anom'):'') +
+    `<div style="margin-bottom:14px">${K.chips([['recap','Récapitulatif',6],['regles','Règles de primes',4]],etat==='regles'?'regles':'recap','PULSAR.setEtat')}</div>` +
+    (etat==='regles'?K.table({spec:'rules',title:'Règles de primes salariés',cols:[{l:'Règle',f:r=>`<b>${r[0]}</b>`},{l:'Condition',f:r=>r[1]},{l:'Montant',r:1,f:r=>r[2]},{l:'Périodicité',f:r=>r[3]},{l:'Population',f:r=>r[4]}],rows:[['Prime de mission','Au prorata des jours en mission (absences neutralisées)','150 € brut','Mensuelle','Productifs régie'],['Prime d’assiduité trimestrielle','En mission sur toute la période','300 € net (≈ 385 € brut estimé)','Trimestrielle','Productifs régie'],['Prime Macron (partage de la valeur)','En mission le dernier jour de la période','500 €','Annuelle','Tous'],['Prime de cooptation','Coopté confirmé après période d’essai','1 000 € brut','Ponctuelle','Tous']],extra:K.btn('Ajouter une règle',{cls:'sm pri',ic:'plus',e:'E-36C'})})
+    :K.table({spec:'recap',title:'Récapitulatif de novembre',cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Élément',f:r=>r[1]},{l:'Type',f:r=>`<span class="tag">${r[4]}</span>`},{l:'Montant',r:1,f:r=>r[2]},{l:'Explication',f:r=>`<span data-spec="expl" style="font-size:12.5px">${r[3]}</span>`},{l:'Statut',f:(r)=>`<span data-spec="status">${st(L.indexOf(r))}</span>`},{l:'',f:r=>saisi?'':K.btn('Ajuster',{cls:'sm ghost',on:"PULSAR.toast('Ajustement : nouveau montant et motif obligatoire')"})}],rows:L,select:true})+(saisi?K.banner('info','Élément validé après l’export','La prime de cooptation d’Hugo PERRIN, validée le 27 nov., s’ajoutera au récapitulatif de décembre.',null,'recap'):''));
+});
+})();

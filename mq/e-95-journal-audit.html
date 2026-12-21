@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Journal d’audit · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-95', titre:'Journal d’audit', url:'/parametres/audit', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['journal','Journal'],['filtre','Actions du Super administrateur'],['detail','Détail d’une entrée']],
+  refs:['F-008','RG-SEC-03','F-003'],
+  notes:['Super administrateur : consultation et export ; Administrateur : lecture.'],
+  annotations:{per:{t:'Périmètre',d:'Connexions, rôles et droits, accès aux données de paie et de coût, validations, corrections, exports, paramètres, actions du Super administrateur.',refs:['F-008']},sa:{t:'Actions du Super administrateur',d:'Accès total sans garde-fou ; chaque action est journalisée avec motif.',refs:['RG-SEC-03']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  let L = [['10 nov. 9 h 52','Isabelle MARCHAL','Correction','CRA d’octobre de Léa MOREAU · v1 → v2','Motif : journée du 27 oct. travaillée'],['10 nov. 9 h 40','Nicolas ROLLAND','Voir en tant que','Léa MOREAU (lecture seule)','Vérification d’un signalement'],['10 nov. 9 h 31','Mathieu DELIN','Paramètre','Seuil de trésorerie : 300 000 € → 350 000 € au 1er janv. 2027','Hausse de la masse salariale'],['10 nov. 8 h 58','Selim BOUAILA','Accès données de coût','Simulateur · coût de Paul GIRARD','—'],['10 nov. 8 h 12','Jessica VASSEUR','Connexion','Double authentification réussie','—'],['9 nov. 18 h 03','Nicolas ROLLAND','Déverrouillage','Prime versée F-2025-0288 · régularisation','Erreur de plan corrigée'],['9 nov. 17 h 20','Mathieu DELIN','Export','Export contrôle · exercice 2025','Préparation contrôle URSSAF']];
+  if (etat==='filtre') L = L.filter(r=>r[1]==='Nicolas ROLLAND');
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Journal d’audit']]) + K.ph({eyebrow:'Paramètres · sécurité',title:'Journal d’audit',sub:'Qui a fait quoi, quand et pourquoi. Non modifiable.',actions:P.hasStrict('SA')?K.btn('Exporter',{ic:'download'}):''}) +
+    `<div style="margin-bottom:14px">${K.chips([['journal','Toutes les entrées'],['filtre','Super administrateur']],etat==='detail'?'journal':etat,'PULSAR.setEtat')}</div>` +
+    K.table({spec:etat==='filtre'?'sa':'per',title:'Entrées',cols:[{l:'Date',f:r=>r[0]},{l:'Utilisateur',f:r=>`<b>${r[1]}</b>`},{l:'Action',f:r=>`<span class="tag">${r[2]}</span>`},{l:'Objet',f:r=>r[3]},{l:'Motif',f:r=>`<span class="muted">${r[4]}</span>`}],rows:L,rowE:()=>"PULSAR.setEtat('detail')"});
+  K.clear('ad');
+  if (etat==='detail') K.drawer('ad','Correction · CRA d’octobre de Léa MOREAU',K.dl([['Date','10 nov. 2026 · 9 h 52 min 14 s'],['Utilisateur','Isabelle MARCHAL (ADV)'],['Adresse IP','82.64.•••.•••'],['Avant','27 oct. : 0'],['Après','27 oct. : 1'],['Motif','Journée du 27 oct. travaillée (confirmée par le manager)'],['Conséquences','Rectificatifs paie et titres-restaurant créés ; rattrapage +1 jour sur la pré-facture de novembre']]),K.btn('Fermer',{on:"PULSAR.setEtat('journal')"}),{spec:'per',close:"PULSAR.setEtat('journal')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

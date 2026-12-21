@@ -1,0 +1,15 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-119', titre:'Mode appels', url:'/prospection/appels', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','SDR','CO','COS','BU'],
+  etats:[["choix", "Choisir une liste d’appels"], ["session", "Prospect pas encore dans le CRM"], ["societe", "Lead, société connue du CRM"], ["connu", "Contact déjà dans le CRM"]],
+  refs:["D29", "SDR-05"],
+  notes:['Écran V2 (analyse d’impact du 16/11/2026). Rendu : assets/v2-screens.js.'],
+  annotations:{
+    'urgent-etiquette':{t:'Étiquette Urgent',d:'Sur chaque prospect de la liste des appels à traiter : bouton « Marquer urgent » / « Urgent » (activer ou désactiver) ; au survol, qui l’a posée et quand. Les urgents remontent en tête de liste et le filtre « Urgents seulement » s’applique.',refs:['D281']},
+    'urgent-issue':{t:'Urgent dans l’issue d’appel',d:'Popin « Confirmer l’issue de l’appel », issue « Joint · intéressé » : interrupteur « Urgent ». Il pose l’étiquette sur le prospect et sur l’affaire créée dans le pipeline (Solution ou ESN).',refs:['D281']},},
+  doc:{but:'File d’appels, script, numéro cliquable, issue en un clic.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->

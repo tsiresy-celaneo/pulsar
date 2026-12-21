@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connexion · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-01', titre:'Connexion', url:'/connexion', lot:0, lotDev:1, shell:false, generic:false,
+  etats:[['connexion','Connexion : email et mot de passe'],['totp','Code de double authentification'],['totp-erreur','Code erroné (2 essais restants)'],['verrouille','Compte verrouillé 15 minutes'],['secours','J’ai perdu mon téléphone : code de secours'],['oubli','Mot de passe oublié'],['oubli-envoye','Mot de passe oublié : email envoyé'],['act-mdp','Activation 1/3 : créer le mot de passe'],['act-totp','Activation 2/3 : application d’authentification'],['act-codes','Activation 3/3 : codes de secours'],['lien-expire','Lien d’invitation expiré'],['ferme','Compte désactivé']],
+  refs:['F-001','UC-01','RG-SEC-01','RG-SEC-06','CA-001','CA-002','EM-01','EM-02'],
+  notes:['Connexion par email et mot de passe pour tous, internes compris (décision du 10/11) : plus de connexion Google Workspace. L’OAuth Google reste utilisé pour l’agenda et la boîte sourcing.','Pas d’application installable : accès par le navigateur.','Les boutons de l’écran enchaînent réellement les états : essayez « Se connecter » puis un code faux.'],
+  annotations:{
+    form:{t:'Connexion email + mot de passe',d:'Pour tous les comptes, internes et externes. L’email est l’identifiant unique ; une personne peut avoir plusieurs comptes.',refs:['F-001','RG-SEC-06']},
+    forgot:{t:'Mot de passe oublié',d:'Envoie un lien à usage unique valable 1 h. Message identique que l’email existe ou non (pas de divulgation des comptes).',refs:['F-001']},
+    totp:{t:'Code TOTP à 6 chiffres',d:'Obligatoire pour tout compte. Saisie case par case avec collage possible ; passage automatique à la case suivante. Un compte sans TOTP actif est redirigé vers l’activation.',refs:['RG-SEC-01','CA-001']},
+    tries:{t:'Essais restants',d:'Verrouillage 15 minutes après 5 codes faux ; l’événement est écrit au journal d’audit.',refs:['RG-SEC-01','CA-002']},
+    lock:{t:'Compte verrouillé',d:'Compte à rebours de 15 minutes, puis nouvelle tentative possible. Email de sécurité EM-02 envoyé à l’utilisateur.',refs:['CA-002','EM-02']},
+    rescue:{t:'Code de secours',d:'Un des 10 codes fournis à l’activation, à usage unique. Après connexion, l’utilisateur est invité à réactiver son application (réinitialisation possible par un Super administrateur).',refs:['UC-01','EM-02']},
+    pwd:{t:'Règles du mot de passe',d:'12 caractères minimum, une majuscule, un chiffre, un caractère spécial. Contrôle en direct, bouton actif seulement quand tout est vert.',refs:['UC-01']},
+    qr:{t:'QR code et clé en clair',d:'Compatible avec toute application TOTP (Google Authenticator, Microsoft Authenticator…). La clé est affichée pour une saisie manuelle.',refs:['UC-01','RG-SEC-01']},
+    codes:{t:'10 codes de secours',d:'À télécharger ; case « J’ai conservé mes codes » obligatoire pour terminer. Ensuite : redirection vers Ma journée (E-02), ou vers l’onboarding (E-71) si un onboarding est en cours.',refs:['UC-01']},
+    expire:{t:'Lien d’invitation expiré',d:'Le lien de l’invitation EM-01 est valable 7 jours. « Renvoyer une invitation » notifie l’ADV.',refs:['UC-01','EM-01']},
+    closed:{t:'Accès fermé',d:'Compte désactivé (par exemple à la date de sortie). Aucune information sur la raison.',refs:['UC-01']}
+  }
+};
+</script>
+</head>
+<body>
+<div id="page">
+<style>
+.auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--ground)}
+.auth-art{background:var(--side);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-art h2{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.08;max-width:17ch;margin-top:48px}
+.auth-art h2 em{font-style:normal;color:var(--green)}
+.auth-art p{color:var(--side-text);max-width:44ch;margin-top:14px;font-size:15px}
+.pulse-line{position:absolute;left:0;right:0;bottom:120px;height:140px;opacity:.9}
+.auth-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative}
+.auth-facts div{background:rgba(255,255,255,.05);border:1px solid #1B2631;border-radius:16px;padding:12px 14px}
+.auth-facts b{display:block;font-size:20px;font-weight:800;color:#fff}
+.auth-facts span{font-size:12px;color:var(--side-text)}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:40px max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.auth-card{width:min(440px,100%);padding:30px 30px 26px}
+.auth-card h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.auth-card .sub{color:var(--muted);font-size:13.5px;margin-bottom:22px}
+.pw-rules{list-style:none;padding:0;margin:4px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pw-rules li{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.pw-rules li.ok{color:var(--green-ink);font-weight:700}
+.codes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.codes span{font-family:var(--mono);font-size:13px;text-align:center;padding:4px;background:var(--surface);border-radius:8px}
+@media (max-width:900px){.auth{grid-template-columns:1fr}.auth-art{padding:28px max(16px,env(safe-area-inset-left,0px));min-height:auto}.auth-art h2{font-size:26px;margin-top:20px}.auth-facts,.pulse-line{display:none}.auth-form{padding-top:20px}}
+</style>
+<div class="auth">
+  <section class="auth-art" aria-hidden="false">
+    <div class="brand" style="padding:0"><img class="brand-logo" src="assets/logo-64.png" alt="Pulsar" width="34" height="34"><span><b>Pulsar</b><small>CELANEO TECH</small></span></div>
+    <div><h2>Toute votre activité, pilotée <em>au jour près</em>.</h2><p>Contrats, CRA, paie, facturation et variable : un seul outil, et chaque chiffre explique d’où il vient.</p></div>
+    <svg class="pulse-line" viewBox="0 0 600 140" preserveAspectRatio="none"><path d="M0 90 H170 L200 30 L240 120 L270 60 L300 90 H600" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" opacity=".85"/><path d="M0 100 H600" stroke="#1B2631"/></svg>
+    <div class="auth-facts"><div><b>100 %</b><span>des jours produits facturés, c’est l’objectif</span></div><div><b>3 clics</b><span>maximum pour toute action du quotidien</span></div><div><b>i</b><span>sur chaque calcul : la règle et la source</span></div></div>
+  </section>
+  <section class="auth-form"><div class="card auth-card" id="auth-card"></div></section>
+</div>
+</div>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+const MAIL = {SA:'nicolas.rolland@celaneo.com',AD:'mathieu.delin@celaneo.com',DD:'sebastien.parise@celaneo.com',BU:'francois.giraud@celaneo.com',MGR:'claire.vasseur@celaneo.com',CO:'baptiste.faure@celaneo.com',SDR:'lucas.bertrand@celaneo.com',DL:'camille.rousseau@celaneo.com',ADV:'sylvie.marchal@celaneo.com',AV:'thomas.lemaire@celaneo.com',SAL:'lea.moreau@celaneo.com',CSE:'hugo.perrin@celaneo.com',FRL:'romain@duval-conseil.fr',PSDR:'pauline.roche@axe-capital.fr',CAN:'—'};
+const go = e => P.setEtat(e);
+const steps = n => `<ol class="steps" aria-label="Étapes de l’activation">${['Mot de passe','Application d’authentification','Codes de secours'].map((s,i)=>`${i?'<span class="arrow" aria-hidden="true">›</span>':''}<li class="${i<n?'done':i===n?'cur':''}"><span class="n">${i<n?'✓':i+1}</span>${s}</li>`).join('')}</ol>`;
+const otp = (err) => `<div class="otp ${err?'err':''}" role="group" aria-label="Code à 6 chiffres">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Chiffre ${i+1}" value="${err?'418273'[i]:''}">`).join('')}</div>`;
+function qr(){ let s=''; let seed=7; const rnd=()=> (seed=(seed*9301+49297)%233280)/233280; for(let y=0;y<25;y++)for(let x=0;x<25;x++){ const fin=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17); const ring=fin&&((x%18===0||x%18===6||y%18===0||y%18===6)||((x%18>1&&x%18<5)&&(y%18>1&&y%18<5))); if(fin?ring:rnd()>.52) s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`; } return `<svg viewBox="-2 -2 29 29" width="150" height="150" role="img" aria-label="QR code de démonstration" style="background:#fff;border-radius:12px;border:1px solid var(--line)"><g fill="#0A1017">${s}</g></svg>`; }
+P.renderers.push(function(etat){
+  const c = document.getElementById('auth-card'), mail = MAIL[P.state.role];
+  const V = {
+  'connexion':`<div class="eyebrow">Connexion</div><h1>Bon retour sur Pulsar</h1><p class="sub">Connectez-vous avec votre email professionnel.</p>
+    <form data-spec="form" onsubmit="event.preventDefault();PULSAR.setEtat('totp')"><div class="field"><label for="em">Email <span class="req">*</span></label><input id="em" class="ctl" type="email" value="${mail}" autocomplete="username"></div>
+    <div class="field"><label for="pw">Mot de passe <span class="req">*</span></label><input id="pw" class="ctl" type="password" value="••••••••••••••" autocomplete="current-password"></div>
+    <button class="btn pri block mob-block" type="submit">Se connecter</button></form>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px"><a href="#" data-spec="forgot" onclick="event.preventDefault();PULSAR.setEtat('oubli')">Mot de passe oublié ?</a><a href="#" onclick="event.preventDefault();PULSAR.setEtat('act-mdp')">J’ai reçu une invitation</a></div>`,
+  'totp':`<div class="eyebrow">${P.icon('shield','s14')}Double authentification</div><h1>Saisissez votre code</h1><p class="sub">Ouvrez votre application d’authentification et saisissez le code à 6 chiffres affiché pour Pulsar.</p>
+    <form onsubmit="event.preventDefault();PULSAR.nav('e-02-ma-journee.html')"><div data-spec="totp" style="margin-bottom:16px">${otp()}</div><button class="btn pri block mob-block" type="submit">Vérifier et continuer</button></form>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('secours')">J’ai perdu mon téléphone</a><a href="#" onclick="event.preventDefault();PULSAR.setEtat('totp-erreur')">Simuler un code faux</a></div>`,
+  'totp-erreur':`<div class="eyebrow">${P.icon('shield','s14')}Double authentification</div><h1>Saisissez votre code</h1><p class="sub">Ouvrez votre application d’authentification et saisissez le code à 6 chiffres affiché pour Pulsar.</p>
+    <div style="margin-bottom:8px">${otp(true)}</div><p class="err-msg" data-spec="tries" style="margin-bottom:16px">${P.icon('alert','s14')}Ce code ne correspond pas. Il vous reste 2 essais avant un verrouillage de 15 minutes.</p>
+    <button class="btn pri block mob-block" onclick="PULSAR.setEtat('totp')">Réessayer</button>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('secours')">J’ai perdu mon téléphone</a><a href="#" onclick="event.preventDefault();PULSAR.setEtat('verrouille')">Simuler le 5e code faux</a></div>`,
+  'verrouille':`<div data-spec="lock" style="text-align:center"><div class="pi t-coral c-coral" style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px">${P.icon('lock','s22')}</div><h1>Compte verrouillé 15 minutes</h1><p class="sub">Cinq codes erronés ont été saisis. Par sécurité, votre compte est verrouillé jusqu’à <b>10 h 47</b>. Un email vous a été envoyé : si ce n’était pas vous, cliquez sur « Ce n’était pas moi ».</p>
+    <div class="mono" style="font-size:32px;font-weight:800;margin-bottom:18px" aria-live="polite">14:52</div><button class="btn ghost block" onclick="PULSAR.setEtat('connexion')">Revenir à la connexion</button></div>`,
+  'secours':`<div class="eyebrow">${P.icon('key','s14')}Code de secours</div><h1>Utilisez un code de secours</h1><p class="sub">Saisissez l’un des 10 codes reçus lors de l’activation de votre compte. Chaque code ne sert qu’une fois.</p>
+    <form data-spec="rescue" onsubmit="event.preventDefault();PULSAR.nav('e-02-ma-journee.html')"><div class="field"><label for="rc">Code de secours <span class="req">*</span></label><input id="rc" class="ctl mono" placeholder="XXXX-XXXX" style="font-size:16px;letter-spacing:.1em"><span class="help">Après connexion, nous vous proposerons de réactiver votre application sur votre nouveau téléphone.</span></div><button class="btn pri block mob-block" type="submit">Se connecter avec ce code</button></form>
+    <div class="banner info" style="margin:16px 0 0">${P.icon('info')}<div class="bt"><b>Plus de codes de secours ?</b><span>Demandez à un Super administrateur de réinitialiser votre double authentification.</span></div></div>
+    <p style="margin-top:14px;font-size:13px"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('totp')">‹ Revenir au code de l’application</a></p>`,
+  'oubli':`<div class="eyebrow">Mot de passe oublié</div><h1>Réinitialiser votre mot de passe</h1><p class="sub">Indiquez votre email : nous vous envoyons un lien valable 1 heure, utilisable une seule fois.</p>
+    <form data-spec="forgot" onsubmit="event.preventDefault();PULSAR.setEtat('oubli-envoye')"><div class="field"><label for="em2">Email <span class="req">*</span></label><input id="em2" class="ctl" type="email" value="${mail}"></div><button class="btn pri block mob-block" type="submit">Recevoir le lien</button></form>
+    <p style="margin-top:14px;font-size:13px"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('connexion')">‹ Revenir à la connexion</a></p>`,
+  'oubli-envoye':`<div style="text-align:center"><div class="pi t-green c-green" style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px">${P.icon('mail','s22')}</div><h1>Vérifiez votre boîte mail</h1><p class="sub">Si un compte existe pour <b>${mail}</b>, un lien de réinitialisation vient d’être envoyé depuis contact-pulsar@celaneo.com. Il est valable 1 heure.</p><button class="btn ghost block" onclick="PULSAR.setEtat('connexion')">Revenir à la connexion</button><p class="muted" style="font-size:12.5px;margin-top:12px">Rien reçu après 5 minutes ? Vérifiez vos courriers indésirables.</p></div>`,
+  'act-mdp':`${steps(0)}<h1>Créez votre mot de passe</h1><p class="sub">Bienvenue ${P.persona().n.split(' ')[0]}. Votre compte <b>${mail}</b> est prêt : trois étapes et vous y êtes.</p>
+    <div class="field"><label for="np">Nouveau mot de passe <span class="req">*</span></label><input id="np" class="ctl" type="password" value="Pulsar2026" aria-describedby="pwr"></div>
+    <ul class="pw-rules" id="pwr" data-spec="pwd"></ul>
+    <div class="field"><label for="np2">Confirmer le mot de passe <span class="req">*</span></label><input id="np2" class="ctl" type="password"></div>
+    <button class="btn pri block mob-block" id="pw-next" onclick="PULSAR.setEtat('act-totp')">Continuer</button>`,
+  'act-totp':`${steps(1)}<h1>Protégez votre compte</h1><p class="sub">Scannez ce QR code avec votre application d’authentification, puis saisissez le code affiché.</p>
+    <div data-spec="qr" style="display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap">${qr()}<div style="flex:1;min-width:150px"><div class="lbl">Ou saisissez la clé</div><div class="mono" style="font-size:13px;word-break:break-all;margin:4px 0 8px">JBSW Y3DP EHPK 3PXP</div><button class="btn sm ghost" onclick="PULSAR.toast('Clé copiée')">${P.icon('copy','s14')}Copier la clé</button></div></div>
+    <div class="field"><label>Code à 6 chiffres <span class="req">*</span></label>${otp()}</div>
+    <button class="btn pri block mob-block" onclick="PULSAR.setEtat('act-codes')">Vérifier le code</button>
+    <p style="margin-top:12px;font-size:13px"><a href="#" onclick="event.preventDefault();PULSAR.setEtat('act-mdp')">‹ Étape précédente</a></p>`,
+  'act-codes':`${steps(2)}<h1>Gardez vos codes de secours</h1><p class="sub">Si vous perdez votre téléphone, chacun de ces codes vous permet de vous connecter une fois. Conservez-les en lieu sûr.</p>
+    <div class="codes" data-spec="codes">${['7KQ2-M9XA','3HDF-82LP','Q8WN-5TRE','ZP4K-1MVB','9GHT-C7QS','L2XN-8DKW','R5VB-3JQT','W6MC-4PZE','B1TY-9KLN','F3SD-6HUW'].map(c=>`<span>${c}</span>`).join('')}</div>
+    <button class="btn ghost block" style="margin-bottom:14px" onclick="PULSAR.toast('Codes téléchargés : pulsar-codes-de-secours.txt')">${P.icon('download','s16')}Télécharger mes codes</button>
+    <label class="check" style="margin-bottom:16px"><input type="checkbox" id="kept" onchange="document.getElementById('fin').disabled=!this.checked"> J’ai conservé mes codes de secours</label>
+    <button class="btn pri block mob-block" id="fin" disabled onclick="PULSAR.nav('e-02-ma-journee.html')">Accéder à Pulsar</button>
+    <p class="help" style="margin-top:10px">Si votre onboarding salarié est en cours, vous arriverez directement sur votre dossier d’accueil.</p>`,
+  'lien-expire':`<div data-spec="expire" style="text-align:center"><div class="pi t-amber c-amber" style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px">${P.icon('clock','s22')}</div><h1>Ce lien d’invitation a expiré</h1><p class="sub">Les liens d’invitation sont valables 7 jours. Demandez-en un nouveau : le service administratif est prévenu et vous le recevez par email.</p><button class="btn pri block mob-block" onclick="PULSAR.toast('Nouvelle invitation demandée : l’ADV est prévenue')">Renvoyer une invitation</button></div>`,
+  'ferme':`<div data-spec="closed" style="text-align:center"><div class="pi t-slate c-slate" style="width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px">${P.icon('lock','s22')}</div><h1>Accès fermé</h1><p class="sub">Ce compte n’est plus actif. Pour toute question, contactez le service administratif de CELANEO TECH.</p><button class="btn ghost block" onclick="PULSAR.setEtat('connexion')">Revenir à la connexion</button></div>`
+  };
+  c.innerHTML = V[etat] || V.connexion;
+  c.querySelectorAll('.otp input').forEach((inp,i,all)=>{ inp.oninput=()=>{ inp.value=inp.value.replace(/\D/g,''); if(inp.value&&all[i+1]) all[i+1].focus(); }; inp.onkeydown=e=>{ if(e.key==='Backspace'&&!inp.value&&all[i-1]) all[i-1].focus(); }; });
+  const np = c.querySelector('#np');
+  if (np) { const R = [[v=>v.length>=12,'12 caractères minimum'],[v=>/[A-Z]/.test(v),'Une majuscule'],[v=>/\d/.test(v),'Un chiffre'],[v=>/[^A-Za-z0-9]/.test(v),'Un caractère spécial']];
+    const upd = () => { const v = np.value; c.querySelector('#pwr').innerHTML = R.map(([f,l])=>`<li class="${f(v)?'ok':''}">${P.icon(f(v)?'check':'x','s14')}${l}</li>`).join(''); c.querySelector('#pw-next').disabled = !R.every(([f])=>f(v)); };
+    np.oninput = upd; upd(); }
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

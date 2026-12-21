@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hébergement et infogérance · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-146', titre:'Hébergement et infogérance', url:'/hebergement', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','COS','AVS','DLS','ADV'],
+  etats:[['liste','Toutes les prestations'],['a-facturer','Filtre : à facturer ce mois-ci'],['en-retard','Filtre : en retard de facturation']],
+  refs:['Demande du 26/11/2026','D282','Pennylane'],
+  notes:['Prestations récurrentes vendues aux clients : hébergement, infogérance, noms de domaine. Accès : avant-vente Solution, ADV, Delivery Solution, Commercial Solution, Directeur du développement, administrateurs. Rendu : assets/v2-heb.js.','Code affaire : HEB-{5 lettres du client}-{numéro incrémental sur 5 chiffres, unique pour toutes les prestations d’hébergement : 00001, 00002…}. Il doit être rappelé dans chaque facture Pennylane (libellé ou référence) : la synchronisation Pennylane rattache les factures à la prestation et met à jour la dernière période facturée.'],
+  annotations:{
+    'heb-liste':{t:'Liste des prestations',d:'Colonnes : code affaire HEB, prestation (intitulé et type : hébergement, infogérance, hébergement et infogérance, noms de domaine), société (forcément du CRM), périodicité (mensuelle, tous les 2 mois, trimestrielle, semestrielle, annuelle, tous les X mois), dernière période facturée, prochaine facture (début et fin de la période), montant HT de la période (tarif en vigueur à cette date), statut de facturation. Tri par prochaine facture. Clic : fiche de la prestation.',refs:['D282']},
+    'heb-filtres':{t:'Filtres',d:'Statut : toutes, à facturer (dont retard), en retard, à facturer ce mois-ci, à jour (avec leur nombre) ; client ; périodicité ; période de la prochaine facture (du … au …). Statut : « En retard » si la période suivant la dernière facture a commencé depuis plus de 7 jours ; « À facturer » si elle commence dans les 30 jours ; sinon « À jour ».',refs:['D282']},
+    'heb-ca':{t:'Chiffre d’affaires HT',d:'En haut à droite du tableau : chiffre d’affaires HT annualisé des prestations affichées (montant de la période × 12 ÷ nombre de mois), filtres compris, et montant HT restant à facturer pour celles à facturer ou en retard.',refs:['D282']},
+    'heb-retard':{t:'Alerte de retard',d:'Bandeau si au moins une prestation est en retard de facturation, avec accès direct au filtre.',refs:['D282']}
+  },
+  doc:{but:'Suivre et facturer à temps les hébergements et l’infogérance vendus aux clients.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.hebList(etat); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace CSE · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-60', titre:'Espace CSE', url:'/cse', lot:8, lotDev:3,
+  roles:['CSE','SA','AD'],
+  etats:[['accueil','Accueil de l’espace'],['reunion','Préparer une réunion'],['bdese','Informations et consultations'],['budget','Budgets du CSE']],
+  refs:['F-154','F-153'],
+  notes:['Espace réservé aux élus du CSE (rôle CSE, ici Hugo PERRIN). Prévu au lot de développement 3.'],
+  annotations:{esp:{t:'Espace CSE',d:'Ordres du jour, procès-verbaux, consultations, budgets ; documents partagés avec la direction, sans accès aux données individuelles de paie.',refs:['F-154']},bud:{t:'Budgets',d:'Budget de fonctionnement et budget des activités sociales et culturelles, calculés sur la masse salariale (lecture PayFit).',refs:['F-154']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const head = K.crumbs([['Accueil',P.home()],['Espace CSE']]) + K.ph({eyebrow:'Comité social et économique',title:'Espace CSE',sub:'Réunions, consultations et budgets du CSE de CELANEO TECH.',actions:K.btn('Nouvelle réunion',{cls:'pri',ic:'plus',on:"PULSAR.setEtat('reunion')"})});
+  let body;
+  if (etat==='bdese') body = K.table({spec:'esp',title:'Informations et consultations',cols:[{l:'Sujet',f:r=>`<b>${r[0]}</b>`},{l:'Type',f:r=>r[1]},{l:'Échéance',f:r=>r[2]},{l:'Statut',f:r=>`<span class="pill t-${r[4]} c-${r[4]}">${r[3]}</span>`}],rows:[['Orientations stratégiques 2027','Consultation','15 janv. 2027','Documents reçus','sky'],['Situation économique et financière 2025','Consultation','30 juin 2026','Avis rendu','green'],['Politique sociale','Consultation','30 sept. 2026','Avis rendu','green']]});
+  else if (etat==='budget') body = K.grid(300,K.card('Budget de fonctionnement 2026',`<div style="font-size:28px;font-weight:800">4 620 €</div><p class="muted" style="font-size:12.5px">0,20 % de la masse salariale brute</p>${K.bar(2100,4620,'var(--green)',10)}<p style="font-size:12.5px;margin-top:6px">2 100 € utilisés</p>`,{ic:'euro',tone:'green',spec:'bud'})+K.card('Activités sociales et culturelles 2026',`<div style="font-size:28px;font-weight:800">9 240 €</div><p class="muted" style="font-size:12.5px">fixé par accord</p>${K.bar(7380,9240,'var(--sky-ink)',10)}<p style="font-size:12.5px;margin-top:6px">7 380 € utilisés · chèques cadeaux de fin d’année à venir</p>`,{ic:'coins',tone:'sky',spec:'bud'}));
+  else body = K.grid(320,K.card('Prochaine réunion',K.dl([['Date','Jeudi 26 nov. 2026 · 10 h'],['Ordre du jour','Consultation sur les orientations stratégiques ; bilan des titres-restaurant ; questions diverses'],['Lieu','9 rue des Halles, Paris 1er · salle Seine']])+`<div style="margin-top:12px">${K.btn('Préparer',{cls:'sm pri',on:"PULSAR.setEtat('reunion')"})}</div>`,{ic:'calendar',tone:'violet',spec:'esp'})+K.card('Derniers procès-verbaux',K.rows([{ic:'file',tone:'slate',t:'PV du 24 sept. 2026',s:'Approuvé · diffusé le 2 oct.'},{ic:'file',tone:'slate',t:'PV du 25 juin 2026',s:'Approuvé'}]),{ic:'book',tone:'slate'}));
+  (document.getElementById('root')||{}).innerHTML = head + `<div style="margin-bottom:14px">${K.chips([['accueil','Accueil'],['bdese','Consultations',3],['budget','Budgets']],etat==='reunion'?'accueil':etat,'PULSAR.setEtat')}</div>` + body;
+  K.clear('rn');
+  if (etat==='reunion') K.drawer('rn','Préparer la réunion du 26 novembre',K.field('od','Ordre du jour','1. Consultation sur les orientations stratégiques 2027\n2. Bilan des titres-restaurant\n3. Questions diverses',{area:4})+K.field('cv','Convocation','Envoyée à la direction et aux élus 3 jours avant',{dis:true}),K.btn('Annuler',{on:"PULSAR.setEtat('accueil')"})+K.btn('Envoyer la convocation',{cls:'pri',on:"PULSAR.setEtat('accueil');PULSAR.toast('Convocation envoyée')"}),{close:"PULSAR.setEtat('accueil')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

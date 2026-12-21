@@ -1,0 +1,162 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'DS', titre:'Design system', url:'design-system.html', lot:0, lotDev:'—', shell:false, generic:false,
+  etats:[['reference','Référence complète']],
+  refs:['Design System OneCrew v1.0','Spécifications section 7'],
+  notes:['Basculez le thème (Clair / Sombre) dans la barre de maquette : toutes les couleurs ci-dessous sont lues en direct depuis les variables CSS.','Aucun écran ne crée son propre composant : tout nouvel élément doit d’abord être ajouté ici.'],
+  annotations:{
+    tokens:{t:'Variables CSS OneCrew',d:'Noms inchangés par rapport au Design System OneCrew v1.0 ; le thème sombre redéfinit les mêmes jetons.',refs:[]},
+    status:{t:'Badges de statut',d:'Une couleur et un libellé fixes par statut, issus des cycles de vie (section 4 des spécifications). Toujours une pastille + un libellé, jamais la couleur seule.',refs:[]},
+    due:{t:'Échelle d’urgence',d:'Échelle OneCrew « Date souhaitée » réutilisée pour toutes les échéances de Pulsar ; les seuils propres à chaque objet restent ceux des règles de gestion.',refs:['RG-CRM-02','RG-DOC-02']},
+    cra:{t:'Calendrier CRA',d:'Clic : 1 → 0,5 matin → 0,5 après-midi → 0. Clic droit : activité et lieu. Jours non saisissables grisés avec motif au survol. Vue semaine sur téléphone.',refs:['RG-CRA-03']},
+    frise:{t:'Frise (fil de vie)',d:'Horizontale, une pastille par version : pleine = signée, pointillée = prévue ; survol = détail.',refs:[]},
+    spec:{t:'Outils de maquette',d:'Barre de maquette et annotations en magenta : hors charte volontairement, absents de l’application développée.',refs:[]}
+  }
+};
+<!--@BODY-->
+<style>
+.ds{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.ds-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.ds-top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
+.ds-top .brand{color:var(--ink);padding:0}
+.ds-top .brand small{color:var(--muted)}
+.ds-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.ds-nav a{font-size:12.5px;font-weight:700;color:var(--ink-2);padding:5px 10px;border-radius:999px}
+.ds-nav a:hover{background:var(--surface-2);text-decoration:none}
+.ds h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:44px 0 6px;display:flex;align-items:baseline;gap:10px}
+.ds h2 .k{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500}
+.ds .lead{color:var(--muted);max-width:70ch;margin-bottom:16px}
+.ds h3.sub3{font-size:13px;font-weight:800;margin:18px 0 8px;color:var(--ink-2)}
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:58px}
+.sw div{padding:8px 10px;font-size:12px}
+.sw b{display:block;font-size:12.5px}
+.sw code{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.row-demo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.ty-row{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.cra{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:520px}
+.cra .d{aspect-ratio:1/1;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-weight:800;font-size:15px;position:relative;user-select:none}
+.cra .d small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.cra .d.v1{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.cra .d.v1 small{color:var(--on-green)}
+.cra .d.vam{background:linear-gradient(135deg,var(--green) 50%,var(--surface) 50%);border-color:var(--green)}
+.cra .d.vpm{background:linear-gradient(135deg,var(--surface) 50%,var(--green) 50%);border-color:var(--green)}
+.cra .d.off{background:repeating-linear-gradient(45deg,var(--surface-3),var(--surface-3) 4px,var(--surface-2) 4px,var(--surface-2) 8px);color:var(--muted);cursor:not-allowed}
+.cra .h{font-size:11px;font-weight:800;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.07em}
+.frise{display:flex;align-items:center;gap:0;margin:26px 0 8px;overflow-x:auto;padding:10px 4px 30px}
+.frise .seg{height:3px;flex:1;min-width:40px;background:var(--line-2)}
+.frise .seg.done{background:var(--green)}
+.frise .pt{position:relative;width:22px;height:22px;border-radius:999px;background:var(--green);border:3px solid var(--surface);box-shadow:0 0 0 2px var(--green);flex:none;cursor:pointer}
+.frise .pt.plan{background:var(--surface);box-shadow:0 0 0 2px var(--line-2);border:2px dashed var(--muted)}
+.frise .pt span{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:700;white-space:nowrap;color:var(--ink-2)}
+.frise .pt.today{background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+</style>
+<header class="ds-top"><div class="in"><a class="brand" href="accueil.html"><img class="brand-logo" src="assets/logo-64.png" alt="Pulsar" width="34" height="34"><span><b>Pulsar · Design system</b><small>OneCrew v1.0 + compléments Pulsar</small></span></a>
+<nav class="ds-nav" aria-label="Sections">
+<a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#boutons">Boutons</a><a href="#statuts">Statuts</a><a href="#urgence">Urgence</a><a href="#cartes">Cartes</a><a href="#formulaires">Formulaires</a><a href="#tableaux">Tableaux</a><a href="#retours">Retours</a><a href="#navigation">Navigation</a><a href="#metier">Métier</a><a href="#icones">Icônes</a><a href="#maquette">Maquette</a></nav></div></header>
+<main class="ds" id="ds"></main>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const sw = (n,l) => `<div class="sw"><i style="background:var(${n})"></i><div><b>${l}</b><code>${n}</code><br><code>${v(n)}</code></div></div>`;
+const tone = t => `<div class="sw"><i class="t-${t}" style="display:grid;place-items:center"><b class="c-${t}" style="font-size:20px">Aa</b></i><div><b style="text-transform:capitalize">${t}</b><code>--${t} / --${t}-ink</code></div></div>`;
+P.renderers.push(function(){
+  const S = P.STATUTS;
+  (document.getElementById('ds')||{}).innerHTML = `
+  <section style="padding-top:34px"><div class="eyebrow">Référence vivante · lot 0</div><h1 style="font-size:34px;font-weight:800;letter-spacing:-.03em;max-width:24ch">Un vert, une identité : le langage visuel de Pulsar</h1>
+  <p class="lead" style="margin-top:10px">Pulsar reprend tel quel le Design System OneCrew v1.0 de CELANEO IT pour l’apparence, et les règles UX de ses spécifications (section 7) pour le comportement. Cette page est la seule source des composants : un écran n’en invente aucun.</p>
+  <div class="grid g3" style="margin-top:18px">${[['Un primaire par zone','Le vert #30CB88 porte l’action principale et l’état actif, jamais le fond de page.','check'],['La couleur ne parle jamais seule','Chaque statut a une pastille, une icône et un libellé.','eye'],['Chaque calcul s’explique','Une icône i donne la règle et la source de toute valeur calculée.','info']].map(x=>`<div class="card" style="padding:18px"><span class="pi t-green c-green" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px">${P.icon(x[2],'s16')}</span><b>${x[0]}</b><p class="muted" style="font-size:13px;margin-top:4px">${x[1]}</p></div>`).join('')}</div></section>
+
+  <h2 id="couleurs">Couleurs <span class="k">tokens.css</span></h2><p class="lead">Lues en direct : changez le thème dans la barre de maquette pour voir le thème sombre.</p>
+  <div data-spec="tokens"><h3 class="sub3">Marque</h3><div class="sw-grid">${[['--green','Vert primaire'],['--green-ink','Vert encre'],['--green-deep','Vert profond'],['--on-green','Encre sur vert'],['--mint','Menthe'],['--mint-2','Menthe 2'],['--pv1','Vert clair data']].map(x=>sw(...x)).join('')}</div>
+  <h3 class="sub3">Surfaces et texte</h3><div class="sw-grid">${[['--ground','Fond d’app'],['--surface','Surface'],['--surface-2','Surface 2'],['--surface-3','Surface 3'],['--ink','Encre'],['--ink-2','Encre 2'],['--muted','Atténué'],['--line','Filet'],['--line-2','Filet 2'],['--side','Menu latéral']].map(x=>sw(...x)).join('')}</div>
+  <h3 class="sub3">Tons sémantiques (fond / encre, contraste ≥ 4,5:1)</h3><div class="sw-grid">${['green','sky','amber','violet','coral','teal','slate','yellow'].map(tone).join('')}</div>
+  <h3 class="sub3">Données (graphiques)</h3><div class="sw-grid">${[1,2,3,4,5,6].map(i=>sw('--ch'+i,'Série '+i)).join('')}</div></div>
+
+  <h2 id="typo">Typographie <span class="k">Manrope · JetBrains Mono</span></h2>
+  <div class="demo">${[['Titre de page · 28/800','<span style="font-size:28px;font-weight:800;letter-spacing:-.02em">Pilotage contractuel</span>'],['Titre de carte · 15,5/800','<span style="font-size:15.5px;font-weight:800">Mes tâches du jour</span>'],['Valeur KPI · 36/800','<span style="font-size:36px;font-weight:800;letter-spacing:-.03em">412<small style="font-size:16px;color:var(--muted)"> k€</small></span>'],['Texte courant · 14/400','Le contrat est actif depuis le 2 janvier 2026.'],['Secondaire · 12,5/500','<span class="muted" style="font-size:12.5px">Mis à jour il y a 6 minutes</span>'],['Sur-titre · 11/800','<span class="eyebrow" style="margin:0">Contrats</span>'],['Identifiant · mono 12','<span class="mono">CM-2026-0042-AV03</span>'],['Chiffres tabulaires','<span class="num">1 280,00 €<br>  640,50 €</span>']].map(x=>`<div class="ty-row"><span class="lbl">${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div>
+
+  <h2 id="boutons">Boutons <span class="k">.btn</span></h2><p class="lead">Un seul bouton primaire par zone. Libellé = verbe d’action (« Soumettre mon CRA », jamais « OK »). Destructif en coral, avec confirmation qui nomme l’objet.</p>
+  <div class="demo row-demo"><button class="btn pri">${P.icon('check','s16')}Soumettre mon CRA</button><button class="btn dark">Valider en lot</button><button class="btn ghost">Exporter</button><button class="btn soft">${P.icon('plus','s16')}Ajouter une dépense</button><button class="btn danger">Supprimer l’avenant</button><button class="btn sm ghost">Petit</button><button class="btn icon ghost" aria-label="Plus d’actions">${P.icon('more','s16')}</button><button class="btn pri" disabled>Désactivé</button></div>
+  <div class="demo" style="margin-top:10px;max-width:520px"><b>Confirmation destructive</b><p class="muted" style="margin:4px 0 12px;font-size:13px">« Supprimer l’avenant CM-2026-0042-AV03 ? Cette action est journalisée. »</p><div class="row-demo"><button class="btn ghost">Annuler</button><button class="btn danger">Supprimer l’avenant CM-2026-0042-AV03</button></div></div>
+
+  <h2 id="statuts">Badges de statut <span class="k">.pill · PULSAR.badge()</span></h2><p class="lead">Couleur et libellé fixes par statut, repris des cycles de vie des spécifications. Le même badge partout.</p>
+  <div class="demo" data-spec="status">${Object.entries(S).map(([o,l])=>`<div class="ty-row" style="grid-template-columns:170px 1fr"><span class="lbl">${o}</span><span class="row-demo" style="gap:6px">${l.map(x=>P.badge(o,x[0])).join('')}</span></div>`).join('')}</div>
+  <h3 class="sub3">Tags, puces de filtre, avatars</h3><div class="demo row-demo"><span class="tag">Régie</span><span class="tag">#CM-2026-0042</span><button class="chip on">Toutes <b>128</b></button><button class="chip">Mes contrats <b>12</b></button><span class="av">IS</span><span class="av sky">BF</span><span class="av amber">SP</span><span class="pill t-violet c-violet nd">${P.icon('sparkle','s14')}Agent IA</span></div>
+
+  <h2 id="urgence">Échelle d’urgence <span class="k">.due</span></h2><p class="lead">Pour toute échéance : toujours une icône et un libellé relatif. Les seuils de chaque objet restent ceux de ses règles (ex. besoin rouge après 48 h).</p>
+  <div class="demo row-demo" data-spec="due"><span class="due r">${P.icon('alert','s14')}6 nov. · En retard</span><span class="due o">${P.icon('calendar','s14')}12 nov. · Dans 2 jours</span><span class="due y">${P.icon('calendar','s14')}16 nov. · Dans 6 jours</span><span class="due g">${P.icon('calendar','s14')}5 déc. · Dans 25 jours</span><span class="due n">${P.icon('calendar','s14')}Non renseignée</span></div>
+
+  <h2 id="cartes">Cartes et indicateurs <span class="k">.card · .kpi</span></h2>
+  <div class="grid g3"><div class="card"><div class="ch"><span class="pi t-green c-green">${P.icon('file')}</span><div class="ch-txt"><h3>Titre de carte</h3><div class="cs">Sous-titre explicatif</div></div><button class="btn sm link">Action</button></div><div class="cb" style="font-size:13px;color:var(--ink-2)">Fond surface, filet, rayon 22 px, ombre légère unique.</div></div>
+  <div class="card kpi"><div class="kl"><span class="pi t-sky c-sky">${P.icon('chart','s14')}</span><span style="flex:1">Marge brute</span>${P.i('Marge brute','Marge = CA − coût − tiers − frais, coût PayFit définitif (RG-COUT-06).','Pulsar, calcul JOB-05')}</div><div class="kv">24,1<small>%</small></div><div class="kd"><span class="var-up">▲</span>+0,4 pt vs octobre</div>${P.spark([22.5,22.8,23,23.2,23.1,23.4,23.6,23.5,23.8,23.7,23.9,24.1])}</div>
+  <div class="card kpi"><div class="kl"><span class="pi t-coral c-coral">${P.icon('alert','s14')}</span><span style="flex:1">Argent perdu ce mois-ci</span>${P.i('Argent perdu','Jours non facturés + intercontrat + jours au-delà des plafonds + hausses de TJM non obtenues + frais refacturables non facturés + primes sans règle.','Pulsar')}</div><div class="kv">11 460<small>€</small></div><div class="kd"><span class="var-down">▼</span>6 actions correctives</div>${P.spark([16,15,14,15,13,12,13,12,11,12,11.8,11.46],'var(--coral-ink)')}</div></div>
+
+  <h2 id="formulaires">Formulaires <span class="k">.field · .ctl</span></h2><p class="lead">Libellé au-dessus, astérisque sur les obligatoires, aide sous le champ, erreur dès la sortie du champ, brouillon enregistré toutes les 5 secondes, valeur héritée en gris.</p>
+  <div class="grid g3"><div class="demo"><div class="field"><label for="f1">TJM <span class="req">*</span></label><input id="f1" class="ctl num" value="640 €"><span class="help">Taux journalier facturé au client, hors taxes.</span></div><div class="field"><label for="f2">Date de fin <span class="req">*</span></label><input id="f2" class="ctl err" value="31/02/2027"><span class="err-msg">${P.icon('alert','s14')}Cette date n’existe pas. Exemple : 28/02/2027.</span></div></div>
+  <div class="demo"><div class="field"><label for="f3">Délai de paiement</label><input id="f3" class="ctl" value="45 jours fin de mois" style="color:var(--muted);background:var(--surface-2)"><span class="help">${P.icon('layers','s14')} Hérité du contrat cadre CCE-2025-0004</span></div><div class="field"><label>Code à 6 chiffres</label><div class="otp">${'<input value="4" aria-label="chiffre">'.repeat(3)}${'<input aria-label="chiffre">'.repeat(3)}</div></div></div>
+  <div class="demo"><label class="check" style="margin-bottom:12px"><input type="checkbox" checked> Refacturable au client</label><label class="check" style="margin-bottom:12px"><input type="checkbox"> Afficher mon anniversaire</label><div style="display:flex;align-items:center;gap:10px"><button class="switch" role="switch" aria-checked="true" aria-label="Email" onclick="this.setAttribute('aria-checked',this.getAttribute('aria-checked')!=='true')"></button><span style="font-size:13px">Recevoir par email</span></div><p class="ok-msg" style="margin-top:14px">${P.icon('check','s14')}Brouillon enregistré il y a 3 s</p></div></div>
+  <h3 class="sub3">Assistant multi-étapes</h3><div class="demo"><ol class="steps"><li class="done"><span class="n">✓</span>Général</li><span class="arrow">›</span><li class="done"><span class="n">✓</span>Prix et plafond</li><span class="arrow">›</span><li class="cur"><span class="n">3</span>Facturation</li><span class="arrow">›</span><li><span class="n">4</span>Clauses</li><span class="arrow">›</span><li><span class="n">5</span>Tiers</li><span class="arrow">›</span><li><span class="n">6</span>Documents</li></ol><div class="row-demo"><button class="btn ghost">Précédent</button><button class="btn pri">Suivant</button><span class="muted" style="font-size:12.5px">Reprise automatique à l’étape quittée</span></div></div>
+
+  <h2 id="tableaux">Tableaux <span class="k">.tw · .tbl</span></h2><p class="lead">En-tête fixe, tri, filtres, sélection multiple, colonnes affichables, pagination par 50, export Excel. Montants à droite. Sur téléphone : cartes empilées.</p>
+  <div class="tw"><table class="tbl"><thead><tr><th>Contrat</th><th>Consultant</th><th>Client</th><th>Statut</th><th class="r">TJM</th><th>Fin</th></tr></thead><tbody>
+  <tr><td class="mono">CM-2026-0042</td><td>Léa MOREAU</td><td>Banque Arcadia</td><td>${P.badge('Contrat','Actif')}</td><td class="r">620 €</td><td><span class="due g">${P.icon('calendar','s14')}31 mars 2027</span></td></tr>
+  <tr><td class="mono">CM-2026-0038</td><td>Hugo PERRIN</td><td>Transports Ligériens</td><td>${P.badge('Contrat','Actif')}</td><td class="r">640 €</td><td><span class="due o">${P.icon('calendar','s14')}31 déc. 2026</span></td></tr>
+  <tr><td class="mono">CM-2026-0057</td><td>Émilie FONTAINE</td><td>Mutuelle des Hauts-de-Seine</td><td>${P.badge('Contrat','Envoyé')}</td><td class="r">580 €</td><td><span class="due n">${P.icon('calendar','s14')}Non renseignée</span></td></tr></tbody></table></div>
+
+  <h2 id="retours">Retours et états <span class="k">.banner · .toast · .empty</span></h2>
+  <div class="banner crit">${P.icon('lock')}<div class="bt"><b>Activation impossible : 2 contrôles en rouge</b><span>Le bon de commande et l’attestation URSSAF du fournisseur manquent.</span></div><div class="ba"><button class="btn sm dark">Déposer les pièces</button></div></div>
+  <div class="banner warn">${P.icon('alert')}<div class="bt"><b>Ne pas faire le virement</b><span>L’attestation de vigilance de DUVAL CONSEIL a expiré. La facturation n’est pas bloquée.</span></div></div>
+  <div class="banner ok">${P.icon('check')}<div class="bt"><b>Contrat activé</b><span>Le CRA de novembre est ouvert pour Léa MOREAU.</span></div></div>
+  <div class="grid g3" style="margin-top:6px"><div class="empty"><div class="ill">${P.icon('file','s22')}</div><b>Aucun contrat</b><span>Créez le premier en 2 minutes.</span><button class="btn sm pri">Créer un contrat</button></div>
+  <div class="card" style="padding:18px"><div class="sk" style="height:12px;width:50%;margin-bottom:12px"></div><div class="sk" style="height:28px;width:40%;margin-bottom:12px"></div><div class="sk" style="height:40px"></div><p class="muted" style="font-size:12px;margin-top:10px">Squelette à la forme du contenu</p></div>
+  <div style="display:flex;align-items:flex-end"><div class="toast" style="position:static">${P.icon('check','s16')}<span style="flex:1">Note de frais soumise</span><button>Annuler</button></div></div></div>
+
+  <h2 id="navigation">Navigation <span class="k">.crumbs · .steps · .side</span></h2>
+  <div class="demo"><nav class="crumbs"><a href="#">Accueil</a><span class="sep">›</span><a href="#">Missions</a><span class="sep">›</span><a href="#">Pilotage contractuel</a><span class="sep">›</span><span class="cur">CM-2026-0042</span></nav>
+  <ol class="steps" style="margin:10px 0 0"><li class="done"><span class="n">✓</span>Affaire gagnée</li><span class="arrow">›</span><li class="done"><span class="n">✓</span>Contrat</li><span class="arrow">›</span><li class="cur"><span class="n">3</span>Signature</li><span class="arrow">›</span><li><span class="n">4</span>Activation</li></ol>
+  <p class="muted" style="font-size:12.5px;margin-top:10px">Deux fils : la position dans l’application (en haut de chaque page) et l’étape du processus (assistants, fiches à cycle de vie).</p></div>
+  <div class="demo" style="margin-top:10px;background:var(--side);border-color:var(--side);max-width:300px"><a class="nav-item on"><span class="pi">${P.icon('home','s16')}</span><span class="nl">Ma journée</span></a><a class="nav-item"><span class="pi">${P.icon('bell','s16')}</span><span class="nl">Centre d’alertes</span><span class="cnt">7</span></a><a class="nav-item"><span class="pi">${P.icon('file','s16')}</span><span class="nl">Pilotage contractuel</span><span class="soon">lot 4</span></a></div>
+
+  <h2 id="metier">Composants métier Pulsar</h2><p class="lead">Construits avec les jetons OneCrew. Essayez de cliquer sur les jours du calendrier.</p>
+  <div class="grid g2"><div class="demo" data-spec="cra"><b>Calendrier CRA</b><p class="muted" style="font-size:12.5px;margin:2px 0 12px">Clic : 1 → ½ matin → ½ après-midi → 0</p><div class="cra" id="cra">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="h">${d}</div>`).join('')}${[[9,'v1'],[10,'v1'],[11,'off','Férié : Armistice'],[12,'v1'],[13,'vam'],[14,'off','Week-end'],[15,'off','Week-end']].map(d=>`<div class="d ${d[1]}" ${d[2]?`title="${d[2]}"`:'tabindex="0" role="button"'} data-d="${d[0]}">${d[0]}<small>${d[1]==='v1'?'1':d[1]==='vam'?'½ matin':d[1]==='vpm'?'½ a.-m.':d[1]==='off'?'—':'0'}</small></div>`).join('')}</div></div>
+  <div class="demo" data-spec="frise"><b>Frise du fil de vie d’un contrat</b><p class="muted" style="font-size:12.5px;margin-top:2px">Pleine = signée · pointillée = prévue</p><div class="frise"><span class="pt" title="Contrat initial signé"><span>Contrat · 2 janv.</span></span><span class="seg done"></span><span class="pt" title="AV01 : TJM 600 → 620 €"><span>AV01 · TJM</span></span><span class="seg done"></span><span class="pt today" title="Aujourd’hui"><span>Aujourd’hui</span></span><span class="seg"></span><span class="pt plan" title="AV02 prévu : prolongation"><span>AV02 · prévu</span></span><span class="seg"></span><span class="pt plan" title="Fin prévue"><span>Fin · 31 mars</span></span></div></div></div>
+
+  <h2 id="donnees">Règles d’affichage des données <span class="k">dl.gx · .v-*</span></h2><p class="lead">Appliquées automatiquement à toutes les fiches « libellé : valeur », aux tableaux et aux listes de l’application. La couleur repère le type d’information, sans jamais remplacer le texte.</p>
+  <div class="grid g2" style="margin-bottom:20px">
+    <div class="demo"><b>Types de valeurs</b><dl class="gloss gx" style="grid-template-columns:170px 1fr;margin-top:12px">
+      <dt>Montant, TJM</dt><dd><span class="v v-money">620 €</span> · <span class="v v-money">12 160 € HT</span> · <span class="v v-money">74 k€</span> — gras, chiffres alignés</dd>
+      <dt>Pourcentage</dt><dd><span class="v v-pct">24,8 %</span> — violet</dd>
+      <dt>Date</dt><dd><span class="v v-date">2 janv. 2026</span> → <span class="v v-date">31 mars 2027</span> — bleu, jamais coupée</dd>
+      <dt>Durée, plafond</dt><dd><span class="v v-dur">200 jours</span> · <span class="v v-dur">12 mois</span> — ambre</dd>
+      <dt>Référence</dt><dd><span class="v v-id">CM-2026-0042</span> · <span class="v v-id">AV01</span> — étiquette mono</dd>
+      <dt>Client, fournisseur</dt><dd><span class="v v-client">Banque Arcadia</span> — vert, gras</dd>
+      <dt>Personne</dt><dd><span class="v v-person"><i>BF</i>Selim BOUAILA</span> — initiales (fiches), nom seul (tableaux)</dd>
+      <dt>Valeur héritée</dt><dd><span class="v v-inh">hérité du contrat cadre</span> — gris italique</dd></dl></div>
+    <div class="demo"><b>Regroupements logiques</b><p class="muted" style="font-size:12.5px;margin-top:2px">Les lignes se rangent par famille ; un espace et un trait pointillé séparent deux familles (fiches de 5 lignes et plus).</p><dl class="gloss gx" style="grid-template-columns:120px 1fr;margin-top:12px">
+      <dt>Client</dt><dd><span class="v v-client">Banque Arcadia</span></dd><dt>Ressource</dt><dd><span class="v v-person"><i>LM</i>Léa MOREAU</span></dd>
+      <dt class="g-break">Période</dt><dd class="g-break"><span class="v v-date">2 janv. 2026</span> → <span class="v v-date">31 mars 2027</span></dd>
+      <dt class="g-break">TJM</dt><dd class="g-break"><span class="v v-money">620 €</span> depuis le <span class="v v-date">1er avril 2026</span></dd><dt>Plafond</dt><dd><span class="v v-dur">200 jours</span></dd>
+      <dt class="g-break">Commercial</dt><dd class="g-break"><span class="v v-person"><i>BF</i>Selim BOUAILA</span> (<span class="v v-pct">100 %</span>)</dd></dl>
+      <p class="muted" style="font-size:12px;margin-top:12px">Familles : identité · période et dates · conditions financières · personnes · statut et décisions.</p></div>
+  </div>
+  <div class="grid g3" style="margin-bottom:20px">
+    <div class="demo"><b>Prix : HT ou TTC, toujours</b><p class="muted" style="font-size:12.5px;margin-top:4px">Dans un tableau, la mention est portée par l’en-tête de la colonne <span class="tag">HT</span> ; dans une fiche ou un indicateur, elle suit le montant en petit : <span class="v v-money">620 €</span><small class="v-tax">HT</small>. TTC pour les flux réels (encaissements, paiements, frais, trésorerie), « brut » pour les salaires, HT pour le reste.</p></div>
+    <div class="demo"><b>Listes déroulantes avec recherche</b><p class="muted" style="font-size:12.5px;margin-top:4px">Toute liste de plus de 4 choix, et toute liste de personnes : au clic, tous les choix triés (alphabétique ; personnes triées sur le NOM) ; dès 3 caractères, filtrage sans accents avec la saisie surlignée ; flèches, Entrée, Échap.</p></div>
+    <div class="demo"><b>Noms de personnes</b><p class="muted" style="font-size:12.5px;margin-top:4px">Prénom avec l’initiale en capitale (Jean-Pierre), NOM tout en capitales (RENAUD) : <b>Jean-Pierre RENAUD</b>. Les champs « Prénom » et « Nom » se corrigent d’eux-mêmes à la saisie. Tri et recherche sur le NOM.</p></div>
+  </div>
+  <div class="demo" style="margin-bottom:20px"><b>Graphiques</b><p class="muted" style="font-size:12.5px;margin-top:4px">Au survol : la catégorie s’éclaire, les autres s’estompent, et un calque sombre affiche le libellé, chaque série avec sa couleur et sa valeur, le total et le seuil s’il existe. Le survol d’une légende isole sa série. Les mini-courbes des indicateurs donnent plus haut, plus bas et évolution.</p></div>
+
+  <h2 id="icones">Icônes <span class="k">SVG au trait 1,8 px</span></h2>
+  <div class="demo" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px">${['home','briefcase','users','file','id','calendar','euro','chart','shield','settings','coins','user','flag','calc','check','search','bell','sparkle','book','send','alert','info','refresh','mail','ticket','receipt','plug','lock','eye','globe','clock','key','download','copy','zap','layers','map','filter','cake','inbox'].map(n=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:12px;background:var(--surface-2)">${P.icon(n,'s22')}<code style="font-family:var(--mono);font-size:10.5px;color:var(--muted)">${n}</code></div>`).join('')}</div>
+
+  <h2 id="maquette">Outils de maquette <span class="k">temporaires</span></h2><p class="lead">Volontairement hors charte pour ne jamais être confondus avec le produit, et retirés au développement.</p>
+  <div class="grid g2" data-spec="spec"><div class="demo"><b>Barre de maquette</b><p class="muted" style="font-size:13px;margin:4px 0 10px">En bas à gauche de chaque écran (Alt + M) : type d’utilisateur, cumul de rôles, état de la page, date simulée, société, thème, spécifications développeur, fiche de l’écran, lien partageable.</p><span class="mq-tag" style="background:var(--mq-accent);color:#1A1400;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;letter-spacing:.09em">MAQUETTE</span></div>
+  <div class="demo"><b>Annotations « Spécifications développeur »</b><p class="muted" style="font-size:13px;margin:4px 0 10px">Interrupteur (Alt + S). Contour pointillé magenta et pastille numérotée par élément ; clic = règle, calcul, droits, références RG / UC / CA. Éteint : l’écran est exactement celui de l’application.</p><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--spec);color:#fff;font-size:11px;font-weight:800;border:2px solid #fff">3</span></div></div>`;
+  const cyc = ['v1','vam','vpm','v0'], lab = {v1:'1',vam:'½ matin',vpm:'½ a.-m.',v0:'0'};
+  document.querySelectorAll('#cra .d:not(.off)').forEach(d => { const f = () => { const cur = cyc.find(c=>d.classList.contains(c)) || 'v0'; const nx = cyc[(cyc.indexOf(cur)+1)%4]; cyc.forEach(c=>d.classList.remove(c)); d.classList.add(nx); d.querySelector('small').textContent = lab[nx]; }; d.onclick = f; d.onkeydown = e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); f(); } }; });
+});
+})();

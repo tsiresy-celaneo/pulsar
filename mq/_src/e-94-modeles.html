@@ -1,0 +1,26 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-94', titre:'Modèles', url:'/parametres/modeles', lot:9, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['emails','Modèles d’emails'],['documents','Modèles de documents'],['editer','Modifier un modèle']],
+  refs:['F-143','RG-MAIL-01','RG-MAIL-02'],
+  notes:['La liste des emails reprend tous les EM du cahier des charges.'],
+  annotations:{em:{t:'Modèles d’emails',d:'Déclencheur, destinataires, objet et contenu ; variables {{…}} ; expéditeur contact-pulsar@celaneo.com.',refs:['RG-MAIL-02']},doc:{t:'Modèles de documents',d:'Contrats, avenants, courriers RH, documents d’entreprise versionnés avec accusé de lecture.',refs:['F-143']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const S = P.SPECS||{};
+  const em = Object.keys(S).filter(k=>/^EM-\d+$/.test(k)).sort((a,b)=>+a.slice(3)-+b.slice(3)).map(k=>{const p=String(S[k]).split(' · ');return [k,p[2]||p[0],p[1]||'',p[0]];});
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Modèles']]) + K.ph({eyebrow:'Paramètres',title:'Modèles',sub:'Emails envoyés par Pulsar et documents générés : un seul endroit pour les relire et les modifier.'});
+  const chips = `<div style="margin-bottom:14px">${K.chips([['emails','Emails',em.length],['documents','Documents',7]],etat==='editer'?'emails':etat,'PULSAR.setEtat')}</div>`;
+  const body = etat==='documents' ? K.table({spec:'doc',title:'Modèles de documents',cols:[{l:'Modèle',f:r=>`<b>${r[0]}</b>`},{l:'Utilisé par',f:r=>r[1]},{l:'Version',f:r=>`<span class="tag">${r[2]}</span>`}],rows:[['Dossier de compétences CELANEO (modèle de CV)','E-14 (IA), E-19','v01'],['Contrat de mission (client)','E-22','v05'],['Avenant','E-23','v03'],['Contrat de prestation freelance','E-24','v04'],['Courrier de fin de période d’essai','E-103','v02'],['Bon à facturer','E-81','v01'],['Règlement intérieur','E-74','v03']]}) : K.table({spec:'em',title:'Modèles d’emails',cols:[{l:'Code',f:r=>`<b>${r[0]}</b>`},{l:'Objet',f:r=>`<span style="font-size:13px">${r[1]}</span>`},{l:'Destinataires',f:r=>`<span class="muted" style="font-size:12px">${r[2].slice(0,80)}</span>`},{l:'',f:r=>K.btn('Modifier',{cls:'sm ghost',on:"PULSAR.setEtat('editer')"})}],rows:em});
+  const rule = etat==='documents' ? '' : K.banner('info','Règle d’envoi des emails','<b>Automatiques</b> (relances, notifications : EM-46, EM-39, EM-33, EM-35, EM-50…) : envoyés sans aperçu, selon le modèle ci-dessous, et tracés dans le journal. <b>Rédigés</b> par un utilisateur : aperçu obligatoire avant envoi. Tous partent de contact-pulsar@celaneo.com avec la mention de la personne à l’initiative.');
+  (document.getElementById('root')||{}).innerHTML = head + chips + rule + body;
+  K.clear('me');
+  if (etat==='editer') K.drawer('me','EM-15 · Relance client',K.field('ob','Objet','Facture {{numero}} — {{rappel_ou_relance}}')+K.field('co','Contenu','Bonjour,\n\nSauf erreur de notre part, la facture {{numero}} de {{montant_ttc}}, échue le {{echeance}}, reste impayée.\n\nBien cordialement,\n{{signataire}} — CELANEO TECH',{area:7})+`<div class="lbl" style="margin:8px 0 6px">Variables</div><div style="display:flex;gap:6px;flex-wrap:wrap">${['numero','montant_ttc','echeance','retard','signataire','rappel_ou_relance'].map(v=>`<span class="tag">{{${v}}}</span>`).join('')}</div>`,K.btn('Envoyer un test',{ic:'send'})+K.btn('Enregistrer',{cls:'pri',on:"PULSAR.setEtat('emails');PULSAR.toast('Modèle enregistré (nouvelle version)')"}),{spec:'em',close:"PULSAR.setEtat('emails')"});
+});
+})();

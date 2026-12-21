@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistiques ESN · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-153', titre:'Statistiques ESN', url:'/commercial-esn/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO'],
+  etats:[['stats','Statistiques ESN (consolidé)'],['bu','Par BU'],['manager','Par manager'],['commercial','Par commercial']],
+  refs:['Demande du 27/11/2026','D352','D353'],
+  notes:['Indicateurs de la régie ESN agrégés sur une période (mois en cours, trimestre, 12 derniers mois) et pour un périmètre : consolidé, une BU, un manager (son équipe) ou un commercial. Un commercial ne voit que ses chiffres ; un manager, son équipe ; un responsable de BU, sa BU ; la direction, tout.'],
+  annotations:{
+    'es-filtres':{t:'Filtres',d:'Vue Consolidé, Par BU, Par manager ou Par commercial (liste du choix à côté) ; période. Le périmètre et les commerciaux concernés (avatars, BU, manager au survol) sont rappelés dessous.',refs:['D352']},
+    'es-choix':{t:'Choix du périmètre',d:'Liste enrichie avec autocomplétion à droite des vues : au clic, tous les choix ; la saisie filtre. Commercial : avatar, BU et manager. BU ou manager : nombre de commerciaux et prénoms.',refs:['D354']},
+    'es-periode':{t:'Période',d:'Mois en cours, trimestre, 12 derniers mois ou dates personnalisées. En dates personnalisées, deux champs Du / au apparaissent ; la date de début doit précéder la date de fin. Les flux (besoins, CV, entretiens, signatures, CA) sont calculés sur la période ; les stocks (consultants en mission, intercontrat) sont à date du jour. La période choisie est rappelée sous les filtres.',refs:['D353']},
+    'stat-comparer':{t:'Comparer avec une autre période',d:'Comme dans les statistiques du sourcing : période personnalisée obligatoire, P2 de même durée (tolérance 5 %), sans chevauchement, lancement explicite ; valeurs P2 et évolution sur les tuiles et l’entonnoir.',refs:['D356','D260']},
+    'es-delai':{t:'Délai besoin → 1er CV',d:'Moyenne, en heures ouvrées (lundi–vendredi, 9 h–18 h, hors jours fériés), entre la réception du besoin et le premier CV présenté au client ; part des besoins servis sous 48 h. Vert sous 36 h.',refs:['D352','D52']},
+    'es-cv-ent':{t:'Taux CV présenté → entretien',d:'Entretiens clients obtenus ÷ CV présentés sur la période.',refs:['D352']},
+    'es-ent-go':{t:'Taux entretien → go',d:'Candidats retenus par le client ÷ entretiens clients sur la période.',refs:['D352']},
+    'es-mission':{t:'Consultants en mission',d:'Contrats de mission actifs aujourd’hui (salariés, freelances, portage) ; taux d’occupation = en mission ÷ (en mission + intercontrat).',refs:['D352']},
+    'es-tjm':{t:'TJM moyen',d:'TJM HT moyen des consultants en mission (pondéré par consultant) ; durée moyenne des missions en cours.',refs:['D352']},
+    'es-marge':{t:'Marge jour moyenne',d:'TJM − coût journalier chargé (salarié) ou prix d’achat (freelance, portage) ; en euros par jour et en % du TJM.',refs:['D352']},
+    'es-ic':{t:'Intercontrat',d:'Consultants sans mission, jours cumulés et coût (salaire chargé des jours non facturés).',refs:['D352']},
+    'es-ca':{t:'CA régie',d:'Chiffre d’affaires facturé sur la période et marge brute correspondante.',refs:['D352']},
+    'es-entonnoir':{t:'Entonnoir',d:'Besoins reçus → besoins avec au moins un CV → CV présentés → entretiens → go → contrats signés, avec taux de passage ; couverture des besoins, transformation besoin → contrat, délai besoin → signature, part des besoins en exclusivité.',refs:['D352']},
+    'es-perte':{t:'Motifs de perte',d:'Répartition des besoins et affaires perdus par motif (référentiel « Motifs de perte d’affaire »).',refs:['D352','D292']},
+    'es-tjm-courbe':{t:'TJM et marge sur 12 mois',d:'Évolution mensuelle du TJM moyen et de la marge jour moyenne ; survol = valeurs du mois.',refs:['D352']},
+    'es-flux':{t:'Besoins et signatures',d:'Besoins reçus et contrats signés par mois sur 12 mois.',refs:['D352']},
+    'es-ic-liste':{t:'Liste de l’intercontrat',d:'Consultant, profil, commercial, date de début, jours, coût et piste en cours (positionné, démarrage signé, formation, recherche).',refs:['D352']},
+    'es-fins':{t:'Fins de mission à 90 jours',d:'Taux de renouvellement et missions qui se terminent sous 90 jours avec la décision (Renouvelé, À décider, En discussion, Non renouvelé).',refs:['D352']},
+    'es-comparatif':{t:'Comparatif par commercial',d:'Une ligne par commercial du périmètre, total en pied ; un clic sur une ligne passe en vue Par commercial.',refs:['D352']},
+    'es-clients':{t:'Concentration clients',d:'Part du CA régie des 5 premiers clients ; vigilance au-delà de 20 % pour un client.',refs:['D352']},
+    'es-alertes':{t:'À surveiller',d:'Points d’attention calculés : besoins sans CV au-delà de 48 h, intercontrat, fins de mission à décider, taux de marge sous le seuil.',refs:['D352']}
+  },
+  doc:{but:'Piloter la performance commerciale et le staffing de la régie ESN.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){
+  const map = {bu:['bu','BU ESN'], manager:['mgr','Jessica VASSEUR'], commercial:['co','Selim BOUAILA']};
+  if (map[etat] && P._esE !== etat) { P._esE = etat; P.state.esF = Object.assign({p:'an'}, P.state.esF || {}, {v:map[etat][0], k:map[etat][1]}); }
+  else if (etat === 'stats' && P._esE && P._esE !== 'stats') { P._esE = 'stats'; P.state.esF = Object.assign({}, P.state.esF || {}, {v:'cons', k:''}); }
+  (document.getElementById('root')||{}).innerHTML = P.esPage();
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

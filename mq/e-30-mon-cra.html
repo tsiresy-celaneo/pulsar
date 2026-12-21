@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon CRA · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-30', titre:'Mon CRA', url:'/moi/cra/:mois', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['brouillon','Brouillon en cours (7 jours saisis)'],['complet','Tous les jours saisis, prêt à soumettre'],['bloque','Soumission bloquée : dossier incomplet'],['derogation','Dossier incomplet avec dérogation ADV'],['hors-auto','Astreinte au-delà de l’enveloppe'],['alerte-charge','Signalement de surcharge'],['soumis','Soumis (contrôle ADV en cours)'],['verrouille','Mois verrouillé (octobre)'],['correction','Demande de correction'],['saisi-adv','Saisi par l’ADV pour mon compte'],['a-corriger','Parcours · correction demandée par l’ADV'],['soumis-corrige','Parcours · CRA corrigé renvoyé à l’ADV']],
+  refs:['F-060','F-061','F-065','RG-ACT-01','RG-ACT-02','RG-ACT-03','RG-CRA-01','RG-CRA-02','RG-CRA-03','RG-CRA-04','RG-CRA-05','RG-CRA-06','RG-AST-01','RG-AST-03','RG-TR-01','UC-14','UC-15','UC-17'],
+  notes:['Cliquez sur les jours : 1 → ½ matin → ½ après-midi → 0. Clic droit (ou appui long) : activité et lieu du jour.','Sur téléphone, le calendrier passe en vue semaine avec bascule vers le mois.','Choisissez un rôle autre que Salarié : l’écran explique qu’aucun CRA n’est demandé aux improductifs (RG-CRA-05).','Le texte de l’attestation est celui proposé au cahier des charges, à faire valider par l’avocat en droit social.'],
+  annotations:{
+    status:{t:'Statut du CRA',d:'Non commencé → Brouillon → Soumis → Contrôlé ADV → Verrouillé. Aucune validation client. Un CRA sans anomalie passe automatiquement « Contrôlé ADV ».',refs:['RG-CRA-02','RG-CRA-07']},
+    month:{t:'Navigation entre les mois',d:'Mois passés en lecture seule, téléchargeables en PDF. Un mois futur n’est pas saisissable.',refs:['RG-CRA-02']},
+    fill:{t:'Tout le mois sur ma mission',d:'Remplit tous les jours saisissables à 1 sur la mission active (½ quand une demi-absence PayFit l’impose), puis on ajuste les exceptions. Ne touche pas aux jours déjà saisis.',refs:['F-060','RG-ACT-03']},
+    cal:{t:'Calendrier du mois',d:'Week-ends et fériés grisés avec motif au survol ; absences PayFit en lecture seule (cadenas). Clic : 1 → ½ matin → ½ après-midi → 0. Clic droit / appui long : activité (mission client, intercontrat, formation, avant-vente, interne) et lieu (site client, télétravail, agence, déplacement). Brouillon enregistré automatiquement.',refs:['F-060','RG-ACT-01','RG-ACT-02','RG-ACT-03'],src:'Absences : synchronisation PayFit (JOB-02, toutes les heures)'},
+    counters:{t:'Compteurs',d:'Jours ouvrés = lundis au vendredis − fériés (calendrier client s’il existe). À déclarer = jours ouvrés − absences PayFit. Les titres-restaurant attendus sont les jours à 1.',calc:'20 ouvrés − 1,5 absence = 18,5',refs:['RG-ACT-01','RG-TR-01']},
+    astreinte:{t:'Astreintes autorisées',d:'Déclarables seulement sur une astreinte validée couvrant la date, dans son enveloppe. Période d’astreinte et temps d’intervention séparés (l’intervention est du travail effectif). Le surplus part en file « hors autorisation » : ni payé ni facturé avant décision écrite de l’ADV.',refs:['RG-AST-01','RG-AST-03','EM-09']},
+    charge:{t:'Suivi de charge (forfait jours)',d:'Trois questions à chaque CRA. Toute réponse « non » ou tout signalement ouvre un dossier d’alerte de charge confidentiel, traité par le manager opérationnel ; le CRA n’est pas modifié et aucune heure n’est créée.',refs:['RG-CRA-06','F-065','RG-ALC-01']},
+    attest:{t:'Attestation et soumission',d:'Soumission possible seulement si : tous les jours renseignés, contrôles respectés, dossier complet (ou dérogation ADV valide), attestation cochée. Signature électronique simple et horodatage ; les rappels s’arrêtent.',refs:['RG-CRA-01','RG-CRA-03']},
+    blocked:{t:'Blocage : dossier incomplet',d:'Le bandeau nomme la pièce et mène directement au dépôt. Le blocage se lève dès que l’ADV valide la nouvelle pièce. Il ne suspend ni le salaire ni la facturation.',refs:['RG-CRA-01','RG-DOC-04','F-061']},
+    derog:{t:'Dérogation ADV',d:'Datée et motivée, tracée ; permet de soumettre malgré une pièce manquante (ex. récépissé en attente).',refs:['RG-CRA-01']},
+    correction:{t:'Demande de correction',d:'Sur un mois verrouillé : motif obligatoire ; après accord ADV, une version n+1 s’ouvre en brouillon ; la version n reste consultable. Si la paie est faite, un rectificatif est créé côté ADV.',refs:['RG-CRA-02','RG-RECT-01']},
+    proxy:{t:'Saisi pour votre compte',d:'Mention « saisi par X pour le compte de Y » avec motif ; le salarié confirme l’attestation à son retour, sans bloquer la facturation.',refs:['RG-CRA-04']},
+    reminders:{t:'Rappels',d:'Emails à 9 h à J-7, J-3, J, J+2, J+4 (J = dernier jour du mois), arrêtés dès la soumission ; à J+4, copie au manager et à l’ADV.',refs:['RG-CRA-03','EM-03','JOB-07']}
+  },
+  doc:{but:'Déclarez ici votre activité du mois, en jours et demi-journées, dans le cadre de votre contrat. Votre CRA sert à la facturation de votre client, à vos titres-restaurant et au suivi de votre charge.',
+    sections:[['En 4 gestes',['« Tout le mois sur ma mission ».','Ajustez les exceptions (demi-journées, jours non travaillés).','Déclarez vos astreintes autorisées et répondez au suivi de charge.','Cochez l’attestation, puis « Signer et soumettre ».']],['Ce que vous ne pouvez pas saisir','Les jours d’absence connus dans PayFit, les week-ends et fériés sans autorisation préalable. Une absence oubliée dans PayFit ? Écrivez au service administratif.']],
+    gloss:[['Jours ouvrés','Lundis au vendredis, moins les jours fériés'],['Forfait jours','Temps de travail décompté en jours (218 par an)'],['Astreinte','Période où vous restez joignable, autorisée à l’avance'],['Titre-restaurant','1 par journée pleine travaillée']]},
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 0 4px}
+.day{min-height:78px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface);padding:7px 8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative;text-align:left;font:inherit;color:var(--ink);transition:transform .1s, box-shadow .15s}
+.day:hover{box-shadow:0 0 0 2px var(--mint-2)}
+.day:active{transform:scale(.97)}
+.day .dn{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.day .dv{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;align-self:flex-start}
+.day .dl{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:3px;margin-top:auto}
+.day.v1{background:var(--mint);border-color:var(--green)}
+.day.v1 .dv{background:var(--green);color:var(--on-green)}
+.day.vam,.day.vpm{border-color:var(--green)}
+.day.vam{background:linear-gradient(135deg,var(--mint) 50%,var(--surface) 50%)}
+.day.vpm{background:linear-gradient(135deg,var(--surface) 50%,var(--mint) 50%)}
+.day.vam .dv,.day.vpm .dv{background:var(--mint-2);color:var(--green-ink)}
+.day.v0 .dv{background:var(--slate);color:var(--slate-ink)}
+.day.empty-d{border-style:dashed}
+.day.empty-d .dv{color:var(--muted);font-weight:700}
+.day.off{background:repeating-linear-gradient(45deg,var(--surface-3),var(--surface-3) 5px,var(--surface-2) 5px,var(--surface-2) 10px);color:var(--muted);cursor:not-allowed;border-color:var(--line)}
+.day.abs{background:var(--sky);border-color:transparent;cursor:not-allowed}
+.day.abs .dv{background:var(--surface);color:var(--sky-ink)}
+.day.out{visibility:hidden}
+.day.today{box-shadow:0 0 0 2px var(--ink)}
+.day.err{box-shadow:0 0 0 2px var(--coral-ink);animation:shake .3s}
+.day.ro{cursor:default}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.ast-tag{font-size:10px;font-weight:800;background:var(--violet);color:var(--violet-ink);border-radius:6px;padding:0 5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line-2)}
+.prog{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.prog span{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .3s}
+.cond{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:6px}
+.cond li{display:flex;gap:8px;align-items:center;font-size:13px}
+.cond li .ico{width:16px;height:16px}
+.cond li.ok{color:var(--green-ink)}
+.cond li.ko{color:var(--ink-2)}
+.cond li.ko .ico{color:var(--coral-ink)}
+.yn{display:flex;gap:6px}
+.yn button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
+.yn button.on.y{background:var(--mint-2);border-color:var(--green);color:var(--green-ink)}
+.yn button.on.n{background:var(--coral);border-color:var(--coral-ink);color:var(--coral-ink)}
+.q{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.q span{flex:1;font-size:13.5px}
+.attest{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--ink-2);margin-bottom:12px}
+.ctx{position:fixed;z-index:120;width:260px;padding:14px}
+.wk-nav{display:none}
+/* Harmonisation avec le relevé du portail freelance (07/12) */
+.cal{gap:5px}
+.day{min-height:62px;border-radius:var(--r-sm,8px);border:1px solid transparent;padding:6px 4px;align-items:center;justify-content:center;text-align:center;gap:2px}
+.day .dn{font-size:var(--fs-sm);justify-content:center;gap:4px}
+.day .dv{font-size:var(--fs-2xs);font-weight:700;padding:0;background:none;align-self:center;opacity:.85}
+.day .dl{margin-top:0;font-size:var(--fs-2xs);justify-content:center}.day .dl span{display:none}
+.day.v1{background:var(--green-bg);border-color:transparent;color:var(--green-ink)}
+.day.v1 .dv{background:none;color:var(--green-ink)}
+.day.vam{background:linear-gradient(135deg,var(--green-bg) 50%,var(--ground) 50%);border-color:transparent}
+.day.vpm{background:linear-gradient(135deg,var(--ground) 50%,var(--green-bg) 50%);border-color:transparent}
+.day.vam .dv,.day.vpm .dv{background:none;color:var(--ink)}
+.day.v0{background:var(--surface);border-color:var(--line);color:var(--muted)}.day.v0 .dv{background:none;color:var(--muted)}
+.day.empty-d{border:1px dashed var(--line-2);background:var(--surface)}
+.day.off{background:var(--ground);opacity:.55;border-color:transparent}
+.day.off.fer{background:repeating-linear-gradient(45deg,var(--ground),var(--ground) 5px,var(--surface) 5px,var(--surface) 10px);opacity:1}
+.day.abs{background:color-mix(in srgb,var(--sky-ink) 12%,transparent);color:var(--sky-ink)}
+.day.abs .dv{background:none;color:var(--sky-ink)}
+.day:hover{box-shadow:none;border-color:var(--green-ink)}.day.off:hover,.day.ro:hover,.day.abs:hover{border-color:transparent}
+.day.today{box-shadow:0 0 0 2px var(--ink)}
+.cal .h{text-transform:none;letter-spacing:0;font-size:var(--fs-xs)}
+.cra-tot{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:12px 0 4px;font-size:var(--fs-sm)}.cra-tot span{color:var(--muted);font-size:var(--fs-xs)}
+@media (max-width:767px){.cal .h{font-size:10px}.day{min-height:64px;padding:6px}.day .dl span{display:none}.wk-nav{display:flex}}
+</style>
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Mon CRA</span></nav>
+<div id="cra-root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+const DAYS = 30, START = 6; /* 1er novembre 2026 = dimanche → index 6 en semaine commençant lundi */
+let pastM = '2026-10';
+let D = null, ctx = {}, week = 1, monthView = false, ans = {a:'y',b:'y',c:'y'}, attest = false, astH = {p:12,i:0}, lastEtat = null, errDay = null;
+const LBL = {1:'1',am:'½ matin',pm:'½ a.-m.',0:'0'};
+const ACT = ['Mission client','Intercontrat','Formation','Avant-vente','Interne'], LIEU = ['Site client','Télétravail','Agence','Déplacement'];
+function init(etat){
+  D = {}; Object.assign(D, M.cra.saisis);
+  ctx = {}; Object.entries(M.cra.lieux).forEach(([k,v]) => ctx[k] = {a:'Mission client', l:v});
+  if (['complet','soumis','bloque','derogation','hors-auto','alerte-charge','saisi-adv','a-corriger','soumis-corrige'].includes(etat)) fillAll(true);
+  if (etat === 'a-corriger') { D[18] = 1; ctx[24] = {a:'Mission client', l:(ctx[24] || {}).l || 'Site client'}; }
+  if (etat === 'soumis-corrige') { D[18] = 'am'; D[24] = 0; ctx[24] = {a:'Formation', l:'Agence'}; }
+  ans = {a:'y',b:'y',c:'y'}; if (etat==='alerte-charge') ans.c = 'n';
+  attest = ['soumis','soumis-corrige'].includes(etat);
+  if (etat === 'a-corriger') pcsCorr(); astH = etat==='hors-auto' ? {p:12,i:3} : {p:12,i:0}; errDay = null;
+}
+const MNL = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'], MAB = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const FER = {'2026-01-01':'Jour de l’an','2026-04-06':'Lundi de Pâques','2026-05-01':'Fête du travail','2026-05-08':'Victoire 1945','2026-05-14':'Ascension','2026-05-25':'Lundi de Pentecôte','2026-07-14':'Fête nationale','2026-08-15':'Assomption','2026-11-01':'Toussaint','2026-11-11':'Armistice'};
+const CMS = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'];
+const RST = {'Correction demandée':['coral','À corriger'],'Brouillon':['sky','À saisir'],'Soumis':['amber','Soumis'],'Contrôlé ADV':['green','Contrôlé ADV'],'Verrouillé':['green','Verrouillé']};
+P._craGo = k => { if (k === '2026-11') { P.setEtat('brouillon'); return; } pastM = k; P.setEtat('verrouille'); P.apply(); };
+const mLab = k => { const t = MNL[+k.slice(5) - 1] + ' ' + k.slice(0, 4); return t[0].toUpperCase() + t.slice(1); };
+const dow = d => (START + d - 1) % 7; /* 0 = lundi … 6 = dimanche */
+const off = d => dow(d) >= 5 || M.cra.feries[d];
+const abs = d => M.cra.absences_pf[d];
+function fillAll(force){ for (let d=1; d<=DAYS; d++){ if (off(d)) continue; const a = abs(d); if (a && a.v==='j') continue; if (!force && D[d]!==undefined) continue; D[d] = a && a.v==='pm' ? 'am' : 1; } }
+const val = v => v===1?1:(v==='am'||v==='pm')?.5:0;
+function stats(){
+  let saisis = 0, todo = 0, tot = 0;
+  for (let d=1; d<=DAYS; d++){ if (off(d) || (abs(d)&&abs(d).v==='j')) continue; tot++; if (D[d]===undefined) todo++; else saisis += val(D[d]); }
+  const tr = Object.values(D).filter(v=>v===1).length;
+  return {saisis, todo, tr, tot};
+}
+const fmt = n => String(n).replace('.',',');
+P.renderers.push(function(etat){
+  const root = document.getElementById('cra-root');
+  const me = P.moiPersona();
+  if (!me.productif && !['chargement','erreur','refuse','lecture'].includes(etat)) {
+    root.innerHTML = `<div class="ph"><div class="ph-txt"><div class="eyebrow">Mon CRA</div><h1>Pas de CRA à remplir</h1><p class="sub">Votre catégorie est « ${me.categorie} » : seuls les salariés productifs régie déclarent un CRA chaque mois. Vos titres-restaurant sont calculés sur vos jours ouvrés moins vos absences PayFit.</p></div></div>
+    <div class="empty" data-spec="cal" style="max-width:640px"><div class="ill">${P.icon('calendar','s22')}</div><b>Rien à déclarer ce mois-ci</b><span>Votre espace reste disponible pour vos frais, votre dossier, vos documents et vos messages.</span><a class="btn sm ghost" href="e-70-mon-espace.html">Revenir à Mon espace</a></div>`;
+    PAGE.annotations.cal = {t:'Catégorie sans CRA',d:'Seuls les productifs régie ont un CRA obligatoire ; Improductif et Équipe forfait n’en ont pas, sauf option CRA interne.',refs:['RG-CRA-05','RG-TR-02']};
+    return;
+  }
+  if (etat !== lastEtat) { init(etat); lastEtat = etat; }
+  const ro = ['soumis','verrouille','correction','soumis-corrige'].includes(etat);
+  const oct = ['verrouille','correction'].includes(etat);
+  const blocked = ['bloque'].includes(etat);
+  const s = stats();
+  const pct = Math.round((1 - s.todo / s.tot) * 100);
+  const statut = oct ? 'Verrouillé' : ['soumis','soumis-corrige'].includes(etat) ? 'Soumis' : etat==='a-corriger' ? 'Correction demandée' : 'Brouillon';
+  const conds = [
+    [s.todo===0, s.todo===0 ? 'Tous les jours sont renseignés' : `${s.todo} jour${s.todo>1?'s':''} à renseigner`],
+    [true, 'Aucun jour travaillé sur une absence PayFit'],
+    [s.saisis <= M.cra.ouvres, `Total ${fmt(s.saisis)} j ≤ ${M.cra.ouvres} jours ouvrés`],
+    [!blocked, blocked ? 'Dossier incomplet : pièce d’identité expirée' : etat==='derogation' ? 'Dossier incomplet couvert par une dérogation ADV' : 'Dossier complet'],
+    [attest, 'Attestation cochée']
+  ].concat(etat==='a-corriger' ? [[D[18] !== 1, '18 nov. corrigé (demi-journée)'], [!!(ctx[24] && ctx[24].a !== 'Mission client'), '24 nov. : activité corrigée (clic droit sur le jour)']] : []);
+  const can = conds.every(c=>c[0]) && !ro;
+  const mobile = matchMedia('(max-width:767px)').matches;
+  const weeks = []; for (let w=0; w<6; w++){ const row=[]; for (let i=0;i<7;i++){ const d = w*7 + i - START + 1; row.push(d); } weeks.push(row); }
+  const showWeeks = mobile && !monthView ? [weeks[week]] : weeks;
+  const cell = d => {
+    if (d<1 || d>DAYS) return `<div class="day out" aria-hidden="true"></div>`;
+    const a = abs(d), isOff = off(d), v = D[d];
+    const ast = (d===21||d===22) ? '<span class="ast-tag">Astreinte</span>' : '';
+    if (isOff) return `<div class="day off${M.cra.feries[d]?' fer':''}" title="${M.cra.feries[d]?'Férié : '+M.cra.feries[d]:'Week-end'} · non saisissable sans autorisation préalable"><span class="dn">${d}${ast}</span><span class="dv" style="background:none;padding:0">${M.cra.feries[d]?'Férié':''}</span></div>`;
+    if (a && a.v==='j') return `<button class="day abs ${errDay===d?'err':''}" data-d="${d}" data-abs="1" aria-label="${d} novembre : ${a.l}, absence PayFit non saisissable"><span class="dn">${d}${P.icon('lock','s14')}</span><span class="dv">${a.l}</span><span class="dl">PayFit</span></button>`;
+    const c = ctx[d] || {a:'Mission client', l:'Site client'};
+    const cls = (v===undefined ? 'empty-d' : v===1?'v1':v==='am'?'vam':v==='pm'?'vpm':'v0') + (etat==='a-corriger' && ((d===18 && v===1) || (d===24 && (ctx[24]||{}).a==='Mission client')) ? ' err' : '');
+    return `<button class="day ${cls} ${ro?'ro':''} ${d===10&&P.date()==='10'?'today':''}" data-d="${d}" aria-label="${d} novembre : ${v===undefined?'non renseigné':LBL[v]}"><span class="dn">${d}${ast}</span><span class="dv">${v===undefined?'—':LBL[v]}</span>${a?`<span class="dl" style="color:var(--sky-ink)">${P.icon('lock','s14')}<span>${a.l}</span></span>`:v!==undefined&&v!==0?`<span class="dl">${P.icon(c.l==='Télétravail'?'home':c.l==='Déplacement'?'send':'briefcase','s14')}<span>${c.l}</span></span>`:''}</button>`;
+  };
+  const head = ['L','M','M','J','V','S','D'].map(h=>`<div class="h">${h}</div>`).join('');
+  const banner =
+    blocked ? `<div class="banner crit" data-spec="blocked">${P.icon('lock')}<div class="bt"><b>Soumission bloquée : votre pièce d’identité a expiré le 30 octobre</b><span>Déposez la nouvelle pièce avec ses dates. Le blocage se lève dès que le service administratif la valide. Votre salaire n’est pas concerné.</span></div><div class="ba"><a class="btn sm dark" href="e-72-mon-dossier.html" onclick="event.preventDefault();PULSAR.goto('e-72-mon-dossier.html','E-72','depot')">Mettre à jour ma pièce</a></div></div>` :
+    etat==='derogation' ? `<div class="banner warn" data-spec="derog">${P.icon('shield')}<div class="bt"><b>Dérogation accordée par ${M.adv} jusqu’au 15 décembre</b><span>Motif : « Renouvellement de la carte d’identité déposé en mairie, récépissé fourni ». Vous pouvez soumettre votre CRA.</span></div></div>` :
+    etat==='soumis' ? `<div class="banner ok" data-spec="status">${P.icon('check')}<div class="bt"><b>CRA soumis le ${P.DATES[P.date()].jour} à 17 h 42</b><span>Les rappels sont arrêtés. Sans anomalie, il passe automatiquement « Contrôlé ADV » puis il est verrouillé.</span></div></div>` :
+    oct ? `<div class="banner ok" data-spec="status">${P.icon('lock')}<div class="bt"><b>${mLab(pastM)} · verrouillé (${pastM === '2026-10' ? M.craOctobre.version : 'v1'})</b><span>${pastM === '2026-10' ? `Soumis le ${M.craOctobre.soumis}. ${M.craOctobre.controle}. ${M.craOctobre.rect || ''} <a class="v-link" href="#" onclick="event.preventDefault();PULSAR.toast('Version v1 du CRA d’octobre ouverte (lecture seule)')">Voir la v1</a>` : 'Contrôlé ADV automatiquement (aucune anomalie).'} Une erreur ? Demandez une correction.</span></div><div class="ba"><button class="btn sm dark" onclick="PULSAR.setEtat('correction')">Demander une correction</button><button class="btn sm ghost" style="background:transparent" onclick="PULSAR.toast('CRA d’octobre téléchargé (PDF)')">${P.icon('download','s14')}PDF</button></div></div>` :
+    etat==='a-corriger' ? `<div class="banner crit" data-spec="cra-a-corriger">${P.icon('alert')}<div class="bt"><b>Correction demandée par ${M.adv} le 25 novembre</b><span>« ${((CS()[KS] || {}).mot || MOT0).replace(/</g,'&lt;')} » Les jours concernés sont entourés en rouge. Corrigez-les puis renvoyez votre CRA : il revient à l’ADV pour un nouveau contrôle.</span></div></div>` :
+    etat==='soumis-corrige' ? `<div class="banner ok" data-spec="cra-corrige">${P.icon('check')}<div class="bt"><b>CRA corrigé renvoyé le 25 novembre</b><span>${((CS()[KS] || {}).corr || '18 nov. passé à ½ journée ; 24 nov. déclaré en Formation.')} ${M.adv} le contrôle à nouveau ; vous serez notifiée de sa décision.</span></div></div>` :
+    etat==='saisi-adv' ? `<div class="banner info" data-spec="proxy">${P.icon('user-check')}<div class="bt"><b>CRA saisi par ${M.adv} pour votre compte</b><span>Motif : « Absence prolongée de la consultante, jours confirmés par le manager ». Vérifiez les jours puis confirmez l’attestation : cela ne bloque pas la facturation.</span></div></div>` :
+    P.date()==='30' ? `<div class="banner warn" data-spec="reminders">${P.icon('clock')}<div class="bt"><b>C’est le dernier jour pour soumettre votre CRA de novembre</b><span>Sans soumission, des rappels partiront le 2 et le 4 décembre ; le 4, votre manager et le service administratif seront en copie.</span></div></div>` : '';
+  root.innerHTML = `
+  <div class="ph"><div class="ph-txt"><div class="eyebrow">Mon CRA · ${M.modalite}</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap" data-spec="month"><h1 style="text-transform:capitalize">${oct?mLab(pastM).toLowerCase():M.cra.mois}</h1><span data-spec="status">${P.badge('CRA', statut)}</span></div>
+    <p class="sub">Déclarez vos jours et demi-journées dans le cadre de votre contrat. Les absences PayFit et les jours fériés sont déjà placés.</p></div>
+    <div class="ph-actions">${!ro?`<button class="btn soft" data-spec="fill" onclick="PULSAR._craFill()">${P.icon('briefcase','s16')}Tout le mois sur ma mission</button>`:''}</div></div>
+  ${banner}
+  ${errDay?`<div class="banner crit" role="alert">${P.icon('alert')}<div class="bt"><b>Le ${errDay} novembre n’est pas saisissable</b><span>PayFit indique « ${abs(errDay).l} » ce jour-là. Si c’est une erreur, écrivez au service administratif : Pulsar ne modifie jamais les absences de la paie.</span></div><div class="ba"><a class="btn sm dark" href="e-75-messages.html">Écrire au service administratif</a></div></div>`:''}
+  <ol class="steps" aria-label="Étapes du CRA">${[['Saisir mes jours',s.todo===0],['Astreintes',s.todo===0],['Suivi de charge',s.todo===0],['Attester et soumettre',etat==='soumis'||oct]].map((x,i,a)=>`${i?'<span class="arrow">›</span>':''}<li class="${x[1]?'done':(i===0||a[i-1][1])?'cur':''}"><span class="n">${x[1]?'✓':i+1}</span>${x[0]}</li>`).join('')}</ol>
+  <div class="grid g3">
+    <div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card" id="cra-cal" data-spec="cal"><div class="ch"><span class="pi t-green c-green">${P.icon('calendar')}</span><div class="ch-txt"><h3>Compte rendu d’activité · ${M.mission.client}</h3><div class="cs">${ro?'Lecture seule':'Clic : 1 → ½ matin → ½ après-midi → 0 · clic droit : activité et lieu'}</div></div>${!ro?`<span class="ok-msg hide-mob">${P.icon('check','s14')}Brouillon enregistré</span>`:''}</div>
+        <div class="cb">
+          ${(() => { const cur = oct ? pastM : '2026-11', i = CMS.indexOf(cur), stOf = k => k === '2026-11' ? statut : 'Verrouillé', st = stOf(cur);
+            return `<div class="rl-strip" role="tablist" aria-label="Mois">${CMS.map(k => `<button type="button" role="tab" aria-selected="${k === cur}" class="rl-mo${k === cur ? ' on' : ''}" onclick="PULSAR._craGo('${k}')"><span>${MAB[+k.slice(5) - 1]}</span><i class="rl-dot c-${RST[stOf(k)][0]}" data-tip="${mLab(k)} · ${RST[stOf(k)][1]}"></i></button>`).join('')}</div><div class="rl-leg">${['Verrouillé','Soumis','Brouillon'].map(x => `<span><i class="rl-dot c-${RST[x][0]}"></i>${RST[x][1]}</span>`).join('')}</div>
+            <div class="rl-nav"><button type="button" class="btn icon sm" aria-label="Mois précédent" ${i <= 0 ? 'disabled' : ''} onclick="PULSAR._craGo('${CMS[Math.max(0, i - 1)]}')"><svg class="ico s16" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div class="rl-m"><b>${mLab(cur)}</b><span class="pill t-${RST[st][0]} c-${RST[st][0]} nd">${RST[st][1]}</span></div><button type="button" class="btn icon sm" aria-label="Mois suivant" ${i >= CMS.length - 1 ? 'disabled' : ''} onclick="PULSAR._craGo('${CMS[Math.min(CMS.length - 1, i + 1)]}')"><svg class="ico s16" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+            ${oct ? `<div class="rl-info green">${P.icon('lock','s16')}<span><b>Verrouillé.</b> Lecture seule ; une erreur se corrige par une demande de correction (version tracée).</span></div>` : ro ? `<div class="rl-info amber">${P.icon('clock','s16')}<span><b>Soumis.</b> Sans anomalie, il passe automatiquement « Contrôlé ADV » puis il est verrouillé.</span></div>` : etat==='a-corriger' ? `<div class="rl-info coral">${P.icon('alert','s16')}<span><b>À corriger.</b> Modifiez les jours entourés en rouge (clic : valeur ; clic droit : activité et lieu), puis renvoyez le CRA.</span></div>` : `<div class="rl-info sky">${P.icon('info','s16')}<span><b>CRA à saisir.</b> Cliquez sur un jour : 1 → ½ matin → ½ après-midi → 0 ; clic droit pour l’activité et le lieu. À soumettre avant le 30 novembre.</span></div>`}`; })()}
+          <div class="wk-nav\" style="align-items:center;gap:8px;margin-bottom:10px"><button class="btn icon ghost" aria-label="Semaine précédente" onclick="PULSAR._craWk(-1)">‹</button><b style="flex:1;text-align:center;font-size:13px">${monthView?'Tout le mois':'Semaine du '+Math.max(1,weeks[week][0])+' au '+Math.min(30,weeks[week][6])+' nov.'}</b><button class="btn icon ghost" aria-label="Semaine suivante" onclick="PULSAR._craWk(1)">›</button><button class="btn sm ghost" onclick="PULSAR._craMonth()">${monthView?'Semaine':'Mois'}</button></div>
+          ${oct ? (() => { const [y, m] = pastM.split('-').map(Number), n = new Date(y, m, 0).getDate(), st = (new Date(y, m - 1, 1).getDay() + 6) % 7; let h = ''; for (let i = 0; i < st; i++) h += '<div class="day out"></div>'; let tw = 0; for (let d = 1; d <= n; d++) { const wd = (new Date(y, m - 1, d).getDay() + 6) % 7, iso = `${pastM}-${String(d).padStart(2, '0')}`, fer = FER[iso]; if (wd >= 5 || fer) h += `<div class="day off${fer ? ' fer' : ''}"><span class="dn">${d}</span><span class="dv">${fer ? 'Férié' : ''}</span></div>`; else { tw++; h += `<div class="day v1 ro"><span class="dn">${d}</span><span class="dv">1</span></div>`; } } return `<div class="cal">${head}${h}</div><div class="cra-tot"><b>${tw} jours</b><span>${Object.keys(FER).filter(k => k.startsWith(pastM)).map(k => +k.slice(8) + ' ' + MAB[m - 1] + ' férié').join(' · ')}</span></div>`; })()
+          : `<div class="cal" id="cal">${head}${showWeeks.map(r=>r.map(cell).join('')).join('')}</div><div class="cra-tot"><b>${fmt(s.saisis)} jour${s.saisis>1?'s':''}</b><span>sur ${fmt(M.cra.aDeclarer)} à déclarer · 11 nov. férié${s.todo ? ' · ' + s.todo + ' à renseigner' : ''}</span></div>`}
+          <div class="cra-leg" style="margin-top:8px"><span><i class="v1"></i>Journée</span><span><i style="background:linear-gradient(135deg,var(--green-bg) 50%,var(--ground) 50%)"></i>Demi-journée</span><span><i class="abs"></i>Absence PayFit</span><span><i style="background:var(--ground)"></i>Week-end ou férié</span><span><i></i>À saisir</span></div>
+        </div></div>
+      ${oct?'':`<div class="card" data-spec="astreinte"><div class="ch"><span class="pi t-violet c-violet">${P.icon('clock')}</span><div class="ch-txt"><h3>Astreintes autorisées</h3><div class="cs">${M.cra.astreinte.id} · ${M.cra.astreinte.periode} · validée par ${M.cra.astreinte.valideePar} le ${M.cra.astreinte.le}</div></div><a class="btn sm link" href="#" data-e="E-32">Demander une astreinte</a></div>
+        <div class="cb"><div class="grid g3" style="align-items:end"><div class="field" style="margin:0"><label for="ap">Heures d’astreinte</label><input id="ap" class="ctl num" type="number" min="0" value="${astH.p}" ${ro?'disabled':''} oninput="PULSAR._craAst('p',this.value)"></div><div class="field" style="margin:0"><label for="ai">Heures d’intervention</label><input id="ai" class="ctl num" type="number" min="0" value="${astH.i}" ${ro?'disabled':''} oninput="PULSAR._craAst('i',this.value)"><span class="help">Temps de travail effectif</span></div><div><div class="lbl">Enveloppe validée</div><b style="font-size:20px">${astH.p+astH.i} / ${M.cra.astreinte.enveloppe} h</b><div class="prog" style="margin-top:6px"><span style="width:${Math.min(100,(astH.p+astH.i)/M.cra.astreinte.enveloppe*100)}%;${astH.p+astH.i>M.cra.astreinte.enveloppe?'background:var(--coral-ink)':''}"></span></div></div></div>
+        ${astH.p+astH.i>M.cra.astreinte.enveloppe?`<div class="banner warn" style="margin:12px 0 0">${P.icon('alert')}<div class="bt"><b>${astH.p+astH.i-M.cra.astreinte.enveloppe} h au-delà de l’enveloppe validée</b><span>Ces heures partent en « hors autorisation » : elles ne sont ni payées ni facturées tant que le service administratif n’a pas décidé par écrit. Une intervention réellement faite reste du temps de travail : elle sera examinée.</span></div></div>`:''}</div></div>
+      <div class="card" data-spec="charge"><div class="ch"><span class="pi t-teal c-teal">${P.icon('user-check')}</span><div class="ch-txt"><h3>Suivi de ma charge de travail</h3><div class="cs">Forfait jours · vos réponses restent confidentielles (vous, votre manager, le service administratif, la direction)</div></div></div>
+        <div class="cb">${[['a','Ma charge de travail ce mois-ci est restée raisonnable'],['b','J’ai pu respecter mes repos quotidien (11 h) et hebdomadaire (35 h)'],['c','J’ai pu exercer mon droit à la déconnexion']].map(([k,q])=>`<div class="q"><span>${q}</span><div class="yn" role="radiogroup" aria-label="${q}"><button class="y ${ans[k]==='y'?'on':''}" ${ro?'disabled':''} onclick="PULSAR._craAns('${k}','y')">Oui</button><button class="n ${ans[k]==='n'?'on':''}" ${ro?'disabled':''} onclick="PULSAR._craAns('${k}','n')">Non</button></div></div>`).join('')}
+        <div class="field" style="margin:12px 0 0"><label for="sig">Signaler un dépassement (facultatif)</label><textarea id="sig" class="ctl" rows="2" ${ro?'disabled':''} placeholder="Décrivez la situation : période, charge, horaires…">${etat==='alerte-charge'?'Mise en production le 18 novembre : connexions tardives trois soirs de suite pour suivre les incidents.':''}</textarea></div>
+        ${Object.values(ans).includes('n')?`<div class="banner info" style="margin:12px 0 0">${P.icon('info')}<div class="bt"><b>Un dossier d’alerte de charge sera ouvert à la soumission</b><span>${M.manager}, votre manager, vous proposera un entretien sous 7 jours. Votre CRA n’est pas modifié et aucune heure n’est créée.</span></div></div>`:''}</div></div>`}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card" id="cra-counters" data-spec="counters"><div class="ch"><span class="pi t-sky c-sky">${P.icon('chart')}</span><div class="ch-txt"><h3>Mes compteurs</h3><div class="cs">${oct?mLab(pastM):'Mis à jour à chaque clic'}</div></div>${P.i('Jours à déclarer','Jours ouvrés (lundis au vendredis moins fériés) moins vos absences PayFit. Novembre : 20 − 1,5 = 18,5.','PayFit, synchronisé il y a 12 min')}</div>
+        <div class="cb">${oct?`<dl class="gloss"><dt>Jours ouvrés</dt><dd>22</dd><dt>Travaillés</dt><dd>21</dd><dt>Absences PayFit</dt><dd>1</dd><dt>Titres attendus</dt><dd>21</dd></dl>`:`
+          <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px"><b style="font-size:34px;font-weight:800;letter-spacing:-.03em">${fmt(s.saisis)}</b><span class="muted" style="font-weight:700">/ ${fmt(M.cra.aDeclarer)} jours</span></div><div class="prog"><span style="width:${pct}%"></span></div>
+          <dl class="gloss" style="margin-top:12px"><dt>Jours ouvrés</dt><dd>${M.cra.ouvres} (11 novembre férié)</dd><dt>Absences PayFit</dt><dd>1,5 (RTT ½ le 13, congé le 27)</dd><dt>Reste à renseigner</dt><dd><b>${s.todo} jour${s.todo>1?'s':''}</b></dd><dt>Titres-restaurant</dt><dd>${s.tr} attendus ${P.i('Titres-restaurant','1 titre par journée pleine (valeur 1) ; 0 pour une demi-journée ou un jour non travaillé ; 0 si un repas du jour est remboursé en note de frais.')}</dd></dl>`}</div></div>
+      <div class="card"><div class="ch"><span class="pi t-green c-green">${P.icon('briefcase')}</span><div class="ch-txt"><h3>Ma mission</h3><div class="cs">Proposée par défaut</div></div></div><div class="cb"><dl class="gloss"><dt>Client</dt><dd>${M.mission.client}</dd><dt>Rôle</dt><dd>${M.mission.role}</dd><dt>Lieu</dt><dd>${M.mission.lieu}</dd><dt>Fin prévue</dt><dd>${M.mission.fin}</dd></dl></div></div>
+      ${oct?'':`<div class="card" id="cra-submit" data-spec="attest"><div class="ch"><span class="pi t-amber c-amber">${P.icon('shield')}</span><div class="ch-txt"><h3>Attester et soumettre</h3></div></div><div class="cb">
+        <ul class="cond">${conds.map(c=>`<li class="${c[0]?'ok':'ko'}">${P.icon(c[0]?'check':'x')}${c[1]}</li>`).join('')}</ul>
+        <div class="attest">Je certifie que les jours et demi-journées déclarés sont exacts et que mon temps de travail ce mois-ci est resté dans le cadre de mon contrat de travail (forfait de 218 jours), dans le respect des repos quotidien et hebdomadaire. Je sais que toute heure supplémentaire ou astreinte doit être autorisée par écrit par l’entreprise avant d’être effectuée. Si ma charge de travail ou mon temps de travail ont dépassé ce cadre, je le signale ci-dessus.</div>
+        <label class="check" style="margin-bottom:14px"><input type="checkbox" ${attest?'checked':''} ${ro?'disabled':''} onchange="PULSAR._craAttest(this.checked)"> ${etat==='saisi-adv'?'Je confirme l’attestation du CRA saisi pour mon compte':'J’atteste l’exactitude de mon CRA'}</label>
+        <button class="btn pri block mob-block" ${can?'':'disabled'} onclick="PULSAR.${etat==='a-corriger'?'_craResub':'_craSubmit'}()">${P.icon('send','s16')}${etat==='saisi-adv'?'Confirmer et soumettre':etat==='a-corriger'?'Renvoyer mon CRA corrigé':'Signer et soumettre mon CRA'}</button>
+        <p class="help" style="margin-top:8px" data-spec="reminders">Rappels par email à J-7, J-3, J, J+2 et J+4, arrêtés dès la soumission.</p></div></div>`}
+    </div></div>`;
+  /* Interactions calendrier */
+  if (!ro) root.querySelectorAll('#cal .day[data-d]').forEach(b => {
+    const d = +b.dataset.d;
+    if (b.dataset.abs) { b.onclick = () => { errDay = d; P.apply(); }; return; }
+    b.onclick = () => { const a = abs(d); const cyc = a && a.v==='pm' ? ['am',0] : [1,'am','pm',0]; const cur = D[d]; D[d] = cur===undefined ? cyc[0] : cyc[(cyc.indexOf(cur)+1)%cyc.length]; errDay = null; P.apply(); };
+    const open = ev => { ev.preventDefault(); openCtx(d, ev.clientX, ev.clientY); };
+    b.oncontextmenu = open; let t; b.ontouchstart = e => { t = setTimeout(()=>open({preventDefault(){},clientX:e.touches[0].clientX,clientY:e.touches[0].clientY}), 550); }; b.ontouchend = () => clearTimeout(t);
+  });
+  if (etat==='correction' && !document.getElementById('corr')) openCorr();
+  if (etat!=='correction') { const c = document.getElementById('corr'); if (c) c.remove(); }
+});
+function openCtx(d,x,y){
+  document.querySelectorAll('.ctx').forEach(e=>e.remove());
+  const c = ctx[d] || {a:'Mission client', l:'Site client'};
+  const m = document.createElement('div'); m.className = 'card ctx'; m.setAttribute('role','dialog');
+  m.innerHTML = `<b>${d} novembre</b><div class="field" style="margin:10px 0"><label for="ca">Activité</label><select id="ca" class="ctl">${ACT.map(a=>`<option ${a===c.a?'selected':''}>${a}</option>`).join('')}</select></div><div class="field"><label for="cl">Lieu</label><select id="cl" class="ctl">${LIEU.map(a=>`<option ${a===c.l?'selected':''}>${a}</option>`).join('')}</select></div><button class="btn pri sm block">Appliquer</button>`;
+  document.body.appendChild(m);
+  m.style.left = Math.min(x, innerWidth - 276) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 12) + 'px';
+  m.querySelector('button').onclick = () => { ctx[d] = {a:m.querySelector('#ca').value, l:m.querySelector('#cl').value}; if (D[d]===undefined) D[d]=1; m.remove(); P.apply(); };
+  setTimeout(()=>document.addEventListener('click', function h(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('click',h);} }),0);
+}
+function openCorr(){
+  const s = document.createElement('div'); s.className = 'scrim'; s.id = 'corr';
+  s.innerHTML = `<div class="modal" role="dialog" aria-label="Demander une correction" data-spec="correction" style="padding:22px"><div class="eyebrow">CRA d’octobre 2026 · verrouillé</div><h2 style="font-size:20px;font-weight:800;margin-bottom:6px">Demander une correction</h2><p class="muted" style="font-size:13px;margin-bottom:14px">Le service administratif examine votre demande. Après accord, une nouvelle version s’ouvre en brouillon ; la version actuelle reste consultable.</p>
+  <div class="field"><label for="cm">Motif <span class="req">*</span></label><textarea id="cm" class="ctl" rows="3">Le 30 octobre, j’étais en formation interne toute la journée et non en mission client.</textarea><span class="help">Exemple : jour d’absence oublié, demi-journée mal saisie.</span></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" onclick="PULSAR.setEtat('verrouille')">Annuler</button><button class="btn pri" onclick="PULSAR.setEtat('verrouille');PULSAR.toast('Demande de correction envoyée au service administratif')">Envoyer la demande</button></div></div>`;
+  document.body.appendChild(s); s.onclick = e => { if (e.target===s) P.setEtat('verrouille'); };
+}
+P._craFill = () => { const before = JSON.stringify(D); fillAll(false); P.apply(); P.toast('Jours restants remplis sur votre mission', () => { D = JSON.parse(before); P.apply(); }); };
+P._craWk = n => { week = Math.max(0, Math.min(5, week + n)); P.apply(); };
+P._craMonth = () => { monthView = !monthView; P.apply(); };
+P._craAns = (k,v) => { ans[k] = v; P.apply(); };
+P._craAttest = v => { attest = v; P.apply(); };
+P._craAst = (k,v) => { astH[k] = Math.max(0, +v||0); P.apply(); const el = document.getElementById(k==='p'?'ap':'ai'); if (el){ el.focus(); } };
+/* Parcours : correction demandée par l'ADV (état partagé avec le tableau de bord CRA, clé 2026-11|Léa MOREAU) */
+const KS = '2026-11|Léa MOREAU', CS = () => P.state.craS = P.state.craS || {};
+const MOT0 = 'Jours incohérents avec le planning client : le client indique une demi-journée le 18 nov. (départ à 12 h) et une formation interne le 24 nov. Merci de corriger ces deux jours puis de renvoyer votre CRA.';
+function pcsCorr(){ const c = CS()[KS]; if (!c || c.st !== 'Correction demandée') { CS()[KS] = Object.assign({}, (P.PCS || {}).s1 || {abs:[27], bad:[18,24], dd:{13:0.5}}, c || {}, {st:'Correction demandée', an:'Correction demandée · Jours incohérents avec le planning client', t:'o', mot:(c && c.mot) || MOT0}); P.saveState && P.saveState(); } }
+const corrOk = () => (D[18] === 'am' || D[18] === 'pm' || D[18] === 0) && ctx[24] && ctx[24].a !== 'Mission client';
+P._craResub = () => { if (!corrOk()) return P.toast('Corrigez d’abord le 18 et le 24 novembre', null, 'warn'); if (!attest) return P.toast('Cochez l’attestation', null, 'warn');
+  CS()[KS] = Object.assign({}, CS()[KS] || {}, {st:'Soumis', d:'25 nov.', rap:'—', an:'Corrigé par la salariée : à recontrôler', t:'o', bad:[], cli:'', mot:'', dd:{13:0.5, 18:0.5, 24:(D[24] === 0 ? 0 : D[24] === 1 ? 1 : 0.5)}, corr:`18 nov. passé à ${D[18] === 0 ? '0' : '½ journée'} ; 24 nov. déclaré en ${ctx[24].a}${ctx[24].a === 'Formation' || ctx[24].a === 'Interne' ? ' (interne, non facturé)' : ''}.`});
+  P.saveState && P.saveState(); P.setEtat('soumis-corrige'); P.toast('CRA corrigé renvoyé à Isabelle MARCHAL (ADV) pour un nouveau contrôle', null, 'ok'); };
+P._craSubmit = () => { P.setEtat('soumis'); P.toast('CRA de novembre soumis. Les rappels sont arrêtés.'); };
+addEventListener('resize', (()=>{ let t; return ()=>{ clearTimeout(t); t=setTimeout(()=>P.apply(),200); }; })());
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

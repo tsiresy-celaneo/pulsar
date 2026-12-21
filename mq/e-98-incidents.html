@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incidents qualité ESN · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-98', titre:'Incidents qualité ESN', url:'/missions/incidents', lot:4, lotDev:2,
+  roles:['SA','AD','DD','BU','CO','DL','ADV'],
+  etats:[['liste','Incidents'],['creer','Déclarer un incident'],['plan','Plan d’action'],['escalade','Incident escaladé (30 jours)']],
+  refs:['F-171','RG-QUA-01','JOB-40','EM-48'],
+  notes:['Suivi interne uniquement : le client n’accède pas à Pulsar ; un signalement client par téléphone ou email est saisi par l’équipe.'],
+  annotations:{decl:{t:'Déclaration interne',d:'Pop-in : contrat choisi par autocomplétion (numéro, ressource ou client) ; ressource, commercial, client et BU liés affichés en lecture seule ; origine, date, titre et description obligatoires. Par le commercial, la Delivery ou l’ADV, y compris sur signalement du client ; tâche au commercial et à la Delivery (EM-48). Les incidents apparaissent aussi dans l’onglet Incidents du contrat et de la ressource (consultation).',refs:['RG-QUA-01','EM-48']},plan:{t:'Suivi et plan d’action',d:'Bouton Suivre (pop-in) : statut Ouvert, En analyse ou Plan d’action ; actions avec responsable et échéance (cochées une fois faites, supprimables) ; ajouter une première action passe l’incident en Plan d’action. Clôturer : pop-in de confirmation avec résolution obligatoire, actions restantes abandonnées ; un incident clos peut être rouvert. Filtres : recherche, état, période d’ouverture (du / au).',refs:['RG-QUA-01']},esc:{t:'Escalade',d:'Ouvert depuis plus de 30 jours : escalade aux Administrateurs.',refs:['RG-QUA-01','JOB-40']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const KIND = window.PAGE && PAGE.id === 'E-157' ? 'sol' : 'esn', SOL = KIND === 'sol', SK = k => SOL ? k + '_sol' : k;
+const CFG = SOL ? {lab:'Solution', ent:'Projet forfait', ents:'projet', who:'Delivery Solution', whos:'Delivery', pre:'INCS-2026-', eye:'Commercial Solution', sub:'Suivi interne des incidents sur les projets au forfait, jusqu’à leur résolution.', ph:'Code projet, nom du projet ou client…', esc:'INCS-2026-003'} : {lab:'ESN', ent:'Contrat', ents:'contrat', who:'Ressource liée', whos:'Ressource', pre:'INC-2026-', eye:'Commercial ESN', sub:'Suivi interne des incidents sur les missions, jusqu’à leur résolution.', ph:'Numéro de contrat, ressource ou client…', esc:'INC-2026-007'};
+const CTRS = () => SOL ? (P.PROJETS || []).map(p => ({id:p.code, cl:p.acc, res:p.dls, co:'Julie LEROY', bu:'BU Solution', deb:p.n, fin:p.st, st:p.st, nom:p.n})) : (P.CONTRATS || []).filter(c => c.res && c.st !== 'Brouillon');
+P.incAsk = () => { P._incC = null;
+  K.modal('incd', 'Déclarer un incident', `<div class="field"><label for="ic-q">${CFG.ent} <span class="req">*</span></label><div class="inc-ac" id="inc-ac"><span class="inc-ac-i">${P.icon('search','s16')}</span><input class="ctl" id="ic-q" autocomplete="off" placeholder="${CFG.ph}" oninput="PULSAR.incAc(this.value)" onfocus="PULSAR.incAc(this.value)" onblur="setTimeout(()=>{const l=document.getElementById('inc-acl');if(l)l.hidden=true},180)"><div class="inc-acl" id="inc-acl" role="listbox" hidden></div></div></div><div id="inc-ro" class="inc-ro"><span class="muted">${P.icon('info','s14')}Choisissez le ${CFG.ents} : ${SOL ? 'la Delivery Solution' : 'la ressource'} et le commercial liés s’affichent ici.</span></div>`
+    + K.grid(220, `<div class="field"><label for="ic-o">Origine <span class="req">*</span></label><select id="ic-o" class="ctl"><option value="">Choisir…</option>${['Signalement du client par téléphone','Signalement du client par email','Signalement de la ressource','Constat interne','Remontée de la Delivery'].map(o => `<option>${o}</option>`).join('')}</select></div><div class="field"><label for="ic-d">Date de l’incident</label><input type="date" class="ctl" id="ic-d" value="${P.TODAY || '2026-11-25'}"></div>`)
+    + `<div class="field"><label for="ic-t">Titre <span class="req">*</span></label><input class="ctl" id="ic-t" placeholder="Ex. retards de livraison signalés par le client"></div><div class="field"><label for="ic-x">Description <span class="req">*</span></label><textarea class="ctl" id="ic-x" rows="4" placeholder="Faits datés, sans jugement sur les personnes"></textarea><span class="help">Charte de rédaction : des faits, des dates, pas d’appréciation personnelle. Le commercial et la Delivery reçoivent une tâche (EM-48).</span></div>` + P.incUpz('ic-up', 'Joindre des fichiers (email du client, capture, compte rendu…)'),
+    `<button type="button" class="btn" onclick="PULSAR.K.clear('incd')">Annuler</button><button type="button" class="btn pri" onclick="PULSAR.incSave()">${P.icon('check','s14')}Déclarer l’incident</button>`, {w:640, spec:'decl', close:"PULSAR.K.clear('incd')"}); setTimeout(() => { const z = document.getElementById('ic-up'); if (z) P.upzBind(z); }, 30); };
+P.incAc = q => { const l = document.getElementById('inc-acl'), n = x => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), L = CTRS().filter(c => !q || n([c.id, c.res, c.cl, c.co].join(' ')).includes(n(q))).slice(0, 8);
+  l.innerHTML = L.map(c => `<button type="button" role="option" class="inc-o" onmousedown="event.preventDefault();PULSAR.incPick('${c.id}')"><span class="inc-o-i">${P.icon('file','s16')}</span><span class="inc-o-t"><b><span class="mono">${c.id}</span> · ${esc(c.cl)}</b><small>${SOL ? esc(c.nom) + ' · Delivery ' + esc(c.res) : esc(c.res) + ' · ' + c.deb + ' → ' + c.fin}</small></span>${SOL ? `<span class="pill t-violet c-violet nd">${esc(c.st)}</span>` : P.badge('Contrat', c.st)}</button>`).join('') || '<div class="inc-o-e">Aucun contrat ne correspond.</div>'; l.hidden = false; };
+P.incPick = id => { const c = CTRS().find(x => x.id === id); P._incC = c; const q = document.getElementById('ic-q'); q.value = `${c.id} · ${c.cl}`; document.getElementById('inc-acl').hidden = true;
+  (document.getElementById('inc-ro')||{}).innerHTML = `<div class="inc-ro-g"><div><small>Client</small><b>${esc(c.cl)}</b></div><div><small>${CFG.who}</small><b class="av-nm">${P.avOf(c.res)}${esc(c.res)}</b></div><div><small>Commercial lié</small><b class="av-nm">${P.avOf(c.co)}${esc(c.co)}</b></div><div><small>BU</small><b>${esc(c.bu || '—')}</b></div></div><span class="inc-ro-l">${P.icon('lock','s14')}Repris du ${CFG.ents}, non modifiable</span>`; document.getElementById('inc-ro').classList.add('on'); };
+P.incSave = () => { const v = x => ((document.getElementById(x) || {}).value || '').trim(), c = P._incC; if (!c) return P.toast(`Choisissez le ${CFG.ents} dans la liste`, null, 'warn'); if (!v('ic-o')) return P.toast('Indiquez l’origine', null, 'warn'); if (!v('ic-t') || !v('ic-x')) return P.toast('Renseignez le titre et la description', null, 'warn');
+  const L = P.state.incNew = P.state.incNew || [], id = CFG.pre + String(10 + L.filter(x => (x.kind || 'esn') === KIND).length).padStart(3, '0'); L.unshift({id, kind:KIND, cl:c.cl, ctr:c.id, res:c.res, co:c.co, t:v('ic-t'), desc:v('ic-x'), orig:v('ic-o'), st:P.incStatuses(KIND)[0], d:v('ic-d') || P.TODAY, suivi:'Déclaré par ' + P.persona().n + ' · à qualifier'}); P.incHistAdd(id, {to:P.incStatuses(KIND)[0], com:'Déclaration : ' + v('ic-x'), files:P.incFiles('ic-up')}); P.saveState && P.saveState(); K.clear('incd'); P.toast(`${id} déclaré : ${c.co} (commercial) et la Delivery sont prévenus`, null, 'ok'); P.apply(); };
+/* ---------- Suivi : statut, plan d'action, clôture ---------- */
+const acts = id => P.incActs(id);
+const setSt = (id, o) => { const S = P.state.incSt = P.state.incSt || {}; S[id] = Object.assign({}, S[id], o); };
+const DESC = {'Ouvert':'Déclaré, pas encore qualifié','En analyse':'Causes et impact en cours d’étude','Plan d’action':'Actions décidées, en cours de réalisation','Clos':'Résolu, clôturé par le commercial'};
+const ST = () => { const L = P.incStatuses(KIND); return L.map((n, i) => [n, P.refColOf('inc' + KIND, n), DESC[n] || (i === 0 ? 'Statut à la déclaration' : i === L.length - 1 ? 'Statut de clôture' : 'Statut intermédiaire')]); };
+const CLOSED = () => { const L = P.incStatuses(KIND); return L[L.length - 1]; }, PLAN = () => P.incStatuses(KIND).find(n => /plan/i.test(n));
+const WHO = SOL ? ['Julie LEROY','Marion CHEVALIER','Nathalie GARNIER','Sébastien PARISE','Isabelle MARCHAL'] : ['Selim BOUAILA','Sophie GIRAUD','Jessica VASSEUR','Camille MAROIS','Hélène FAURE','Guillaume PICARD','Isabelle MARCHAL'];
+P.incOpen = id => { const x = P.incs(KIND).find(y => y.id === id), A = acts(id), done = A.filter(a => a.ok).length, clos = x.st === CLOSED();
+  K.modal('incs', `Suivi de l’incident · ${id}`, `<div class="is-head"><div><b>${esc(x.t)}</b><small>${esc(x.cl)}${x.ctr ? ' · ' + x.ctr : ''}${x.res ? ' · ' + esc(x.res) : ''} · ouvert le ${P.frD(x.d)} · ${esc(x.orig || '')}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div></div>
+    <h4 class="is-h">${P.icon('flag','s14')}Statut</h4>${clos ? `<div class="is-closed">${P.icon('check','s16')}<span><b>Incident clos${x.closD ? ' le ' + P.frD(x.closD) : ''}${x.closBy ? ' par ' + esc(x.closBy) : ''}</b>${x.res2 ? `<small>${esc(x.res2)}</small>` : ''}</span></div>` : `<div class="is-st" role="radiogroup" aria-label="Statut de l’incident">${ST().slice(0, -1).map((s, i, all) => { const ci = P.incStatuses(KIND).indexOf(x.st), back = i < ci; return `<button type="button" role="radio" aria-checked="${x.st === s[0]}" ${back ? 'aria-disabled="true" data-tip-t="Retour impossible" data-tip="Un incident ne revient jamais à un statut précédent : le suivi ne fait qu’avancer jusqu’à la clôture."' : ''} class="is-sb ${x.st === s[0] ? 'on' : ''} ${back ? 'past' : ''}" style="--tc:${s[1]};--tb:color-mix(in srgb, ${s[1]} 12%, var(--surface))" onclick="${back ? '' : `PULSAR.incSt('${id}','${s[0]}')`}">${back ? P.icon('check','s14') : ''}<b>${s[0]}</b><small>${s[2]}</small></button>`; }).join('')}</div><p class="help is-nb">${P.icon('info','s14')}Le statut ne peut qu’avancer : un statut passé ne peut plus être sélectionné.</p>`}
+    ${P.incHist(id).length ? `<h4 class="is-h">${P.icon('clock','s14')}Historique</h4><ol class="is-hist">${P.incHist(id).map(h => `<li><i style="background:${P.refColOf('inc' + KIND, h.to)}"></i><div><b>${h.from ? `${h.from} → ${h.to}` : h.to}</b><small>${P.frD(h.d)} · ${esc(h.by)}</small><p>${esc(h.com)}</p>${h.files && h.files.length ? `<div class="is-files">${h.files.map(f => `${P.fchip(f)}`).join('')}</div>` : ''}</div></li>`).join('')}</ol>` : ''}
+    <h4 class="is-h">${P.icon('check','s14')}Plan d’action <span class="ux-count">${done} / ${A.length}</span></h4>
+    <ul class="is-acts">${A.map((a, i) => `<li class="${a.ok ? 'ok' : ''} ${(P.state.incAF || {})[id + '|' + i] ? 'fold' : ''}"><label><input type="checkbox" ${a.ok ? 'checked' : ''} ${clos ? 'disabled' : ''} onchange="PULSAR.incActOk('${id}',${i},this.checked)"><span><b>${esc(a.t)}</b><small>${esc(a.who)} · échéance ${P.frD(a.d)}${!a.ok && a.d < (P.TODAY || '2026-11-25') ? ' · <em class="is-late">en retard</em>' : ''}${a.ab ? ' · abandonnée' : ''}</small>${a.com ? `<em class="is-acom">${P.icon('chat','s14')}${esc(a.com)}</em>` : ''}${a.files && a.files.length ? `<span class="is-files">${a.files.map(fl => `${P.fchip(fl)}`).join('')}</span>` : ''}</span></label>${clos ? '' : `<button type="button" class="btn icon sm ghost" aria-label="Supprimer l’action" data-tip="Supprimer l’action" onclick="PULSAR.incActRm('${id}',${i})">${P.icon('trash','s14')}</button>`}<button type="button" class="is-chev" aria-expanded="${!(P.state.incAF || {})[id + '|' + i]}" aria-label="Plier ou déplier l’action" data-tip="Plier / déplier" onclick="PULSAR.incActFold(this,'${id}|${i}')"><svg class="ico s16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>`).join('') || '<li class="is-none">Aucune action pour l’instant.</li>'}</ul>
+    ${clos ? '' : `<div class="is-addb" data-spec="plan-ajout"><b class="is-addh">${P.icon('plus','s14')}Nouvelle action</b><div class="is-add"><input class="ctl" id="ia-t" placeholder="Action (ex. point de suivi avec le client)" aria-label="Action"><select class="ctl" id="ia-w" aria-label="Responsable">${WHO.map(w => `<option ${w === x.co ? 'selected' : ''}>${w}</option>`).join('')}</select><input type="date" class="ctl" id="ia-d" aria-label="Échéance" value=""></div><div class="field" style="margin:10px 0 0"><label for="ia-c">Commentaire</label><textarea class="ctl" id="ia-c" rows="2" placeholder="Contexte, attendu, personnes à associer…"></textarea></div>${P.incUpz('ia-up', 'Joindre des fichiers à cette action')}<div style="display:flex;justify-content:flex-end"><button type="button" class="btn soft" onclick="PULSAR.incActAdd('${id}')">${P.icon('plus','s14')}Ajouter l’action</button></div></div><p class="help" style="margin:6px 0 0">Ajouter une première action fait passer l’incident en « Plan d’action ». Chaque responsable reçoit une tâche avec l’échéance.</p>`}`,
+    `<button type="button" class="btn ${clos ? 'pri' : 'ghost'}" onclick="PULSAR.K.clear('incs');PULSAR.apply()">Fermer</button>` + (clos ? '' : `<button type="button" class="btn is-close" onclick="PULSAR.incCloseAsk('${id}')">${P.icon('check','s14')}Clôturer l’incident</button>`), {w:760, spec:'plan', close:"PULSAR.K.clear('incs');PULSAR.apply()"}); setTimeout(() => { const z = document.getElementById('ia-up'); if (z) P.upzBind(z); }, 30); };
+P.incSt = (id, st) => { const x = P.incs(KIND).find(y => y.id === id), S = P.incStatuses(KIND); if (x.st === st || S.indexOf(st) < S.indexOf(x.st)) return; K.clear('incs');
+  K.modal('incst', `${id} · passer à « ${st} »`, `<div class="is-trace">${P.icon('user','s16')}<span>La bascule de <b>${x.st}</b> vers <b>${st}</b> sera tracée au nom de <b>${esc(P.persona().n)}</b>, le ${P.frD(P.TODAY || '2026-11-25')}, avec votre commentaire et vos pièces jointes. <b>Elle est définitive</b> : l’incident ne pourra plus revenir à « ${x.st} ».</span></div><div class="field"><label for="ist-c">Commentaire <span class="req">*</span></label><textarea class="ctl" id="ist-c" rows="3" placeholder="${st === 'En analyse' ? 'Premiers constats, personnes contactées…' : st === 'Plan d’action' ? 'Actions décidées avec le client…' : 'Motif de la réouverture…'}"></textarea></div>` + P.incUpz('ist-up'),
+    `<button type="button" class="btn" onclick="PULSAR.K.clear('incst');PULSAR.incOpen('${id}')">Annuler</button><button type="button" class="btn pri" onclick="PULSAR.incStOk('${id}','${st}')">${P.icon('check','s14')}Changer le statut</button>`, {w:600, spec:'statut', close:`PULSAR.K.clear('incst');PULSAR.incOpen('${id}')`}); setTimeout(() => { const z = document.getElementById('ist-up'); if (z) P.upzBind(z); }, 30); };
+P.incStOk = (id, st) => { const c = ((document.getElementById('ist-c') || {}).value || '').trim(); if (!c) return P.toast('Ajoutez un commentaire', null, 'warn'); const from = P.incs(KIND).find(y => y.id === id).st; P.incHistAdd(id, {from, to:st, com:c, files:P.incFiles('ist-up')}); setSt(id, {st}); P.saveState && P.saveState(); K.clear('incst'); P.toast(`${id} : statut « ${st} »`, null, 'ok'); P.incOpen(id); };
+P.incActOk = (id, i, v) => { acts(id)[i].ok = v; P.saveState && P.saveState(); P.incOpen(id); };
+P.incActFold = (b, k) => { const F = P.state.incAF = P.state.incAF || {}; F[k] = !F[k]; P.saveState && P.saveState(); const li = b.closest('li'); li.classList.toggle('fold', !!F[k]); b.setAttribute('aria-expanded', !F[k]); };
+P.incActRm = (id, i) => { const a = acts(id)[i]; P.confirm('Supprimer cette action ?', `L’action <b>« ${esc(a.t)} »</b> (${esc(a.who)}, échéance ${P.frD(a.d)}) sera retirée du plan d’action${a.files && a.files.length ? `, avec ${a.files.length} pièce${a.files.length > 1 ? 's' : ''} jointe${a.files.length > 1 ? 's' : ''}` : ''}. La tâche associée est annulée. La suppression est tracée dans l’historique.`, 'Supprimer l’action', () => { acts(id).splice(i, 1); P.incHistAdd(id, {to:P.incs(KIND).find(y => y.id === id).st, from:'', com:'Action supprimée : ' + a.t}); P.saveState && P.saveState(); P.toast('Action supprimée', null, 'ok'); P.incOpen(id); }, 'coral'); const b = document.querySelector('#cfm [data-ok]'); if (b) b.className = 'btn danger'; };
+P.incActAdd = id => { const v = x => ((document.getElementById(x) || {}).value || '').trim(); if (!v('ia-t')) return P.toast('Décrivez l’action', null, 'warn'); if (!v('ia-d')) return P.toast('Indiquez l’échéance', null, 'warn');
+  acts(id).push({t:v('ia-t'), who:v('ia-w'), d:v('ia-d'), ok:false, com:v('ia-c'), files:P.incFiles('ia-up'), by:P.persona().n}); const x = P.incs(KIND).find(y => y.id === id); { const S = P.incStatuses(KIND), pl = PLAN(); if (pl && S.indexOf(x.st) < S.indexOf(pl)) setSt(id, {st:pl}); } setSt(id, {suivi:acts(id).filter(a => !a.ok).length + ' action(s) en cours'}); P.saveState && P.saveState(); P.toast(`Action ajoutée · tâche créée pour ${v('ia-w')}`, null, 'ok'); P.incOpen(id); };
+P.incCloseAsk = id => { const A = acts(id), left = A.filter(a => !a.ok).length;
+  K.modal('inccl', 'Clôturer l’incident ' + id + ' ?', `<div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:12px"><span class="pi t-amber c-amber" style="flex:none">${P.icon('alert')}</span><p style="margin:0;line-height:1.55">La clôture est définitive (aucun retour en arrière possible) : l’incident passe à « Clos », le plan d’action est figé et l’historique est conservé sur le contrat et la ressource.${left ? ` <b>${left} action${left > 1 ? 's' : ''} non terminée${left > 1 ? 's' : ''}</b> ${left > 1 ? 'seront marquées' : 'sera marquée'} comme abandonnée${left > 1 ? 's' : ''}.` : ''}</p></div><div class="field"><label for="icl-r">Résolution <span class="req">*</span></label><textarea class="ctl" id="icl-r" rows="3" placeholder="Comment l’incident a été résolu, retour du client…"></textarea></div>` + P.incUpz('icl-up', 'Joindre des justificatifs (validation du client, compte rendu…)'),
+    `<button type="button" class="btn" onclick="PULSAR.K.clear('inccl')">Annuler</button><button type="button" class="btn pri" onclick="PULSAR.incClose('${id}')">${P.icon('check','s14')}Confirmer la clôture</button>`, {w:600, spec:'cloture', close:"PULSAR.K.clear('inccl')"}); setTimeout(() => { const z = document.getElementById('icl-up'); if (z) P.upzBind(z); }, 30); };
+P.incClose = id => { const r = ((document.getElementById('icl-r') || {}).value || '').trim(); if (!r) return P.toast('Indiquez la résolution', null, 'warn'); P.incHistAdd(id, {from:P.incs(KIND).find(y => y.id === id).st, to:CLOSED(), com:r, files:P.incFiles('icl-up')}); acts(id).forEach(a => { if (!a.ok) a.ab = true; }); setSt(id, {st:CLOSED(), closD:P.TODAY, closBy:P.persona().n, res2:r, suivi:'Clos le ' + P.frD(P.TODAY)}); P.saveState && P.saveState(); K.clear('inccl'); P.toast(`${id} clôturé`, null, 'ok'); P.incOpen(id); };
+P.incReopen = id => P.incSt(id, PLAN() || P.incStatuses(KIND)[0]);
+const F = () => P.state[SK('incF')] = Object.assign({d0:'', d1:'', st:'', q:'', cli:'', res:'', old:false}, P.state[SK('incF')] || {});
+P.incSortBy = k => { const S = P.state[SK('incSort')] = P.state[SK('incSort')] || {k:'d', d:-1}; if (S.k === k) S.d = -S.d; else { S.k = k; S.d = k === 'd' ? -1 : 1; } P.saveState && P.saveState(); P.apply(); };
+P.incF = (k, v) => { F()[k] = v; P.saveState && P.saveState(); P.apply(); };
+P.incFold = () => { P.state[SK('incFold')] = !P.state[SK('incFold')]; P.saveState && P.saveState(); const c = document.querySelector('.inc-fcard'); if (c) c.classList.toggle('folded', !!P.state[SK('incFold')]); };
+P.renderers.push(function(etat){
+  const f = F(), A0 = P.incs(KIND).map(x => etat === 'escalade' && x.id === CFG.esc ? Object.assign({}, x, {suivi:'Escaladé (30 j)'}) : x), inP = x => (!f.d0 || x.d >= f.d0) && (!f.d1 || x.d <= f.d1) && (!f.q || [x.id, x.t, x.cl, x.res, x.ctr].join(' ').toLowerCase().includes(f.q.toLowerCase())), L0 = A0.filter(x => inP(x) && (!f.cli || x.cl === f.cli) && (!f.res || x.res === f.res)), L = L0.filter(x => !f.st || x.st === f.st), SO = P.state[SK('incSort')] || {k:'d', d:-1}; L.sort((a, b) => (a[SO.k] < b[SO.k] ? -1 : a[SO.k] > b[SO.k] ? 1 : 0) * SO.d);
+  const ARCH = new Set((P.RES_ARCH || []).map(r => r.n)), CLIS = [...new Set(A0.map(x => x.cl))].sort((a, b) => a.localeCompare(b, 'fr')), RESS = SOL ? [...new Set(A0.map(x => x.res).filter(Boolean))] : [...new Set((P.RESSOURCES || []).filter(r => r.cat !== 'Improductif').map(r => r.n).concat(f.old ? [...ARCH] : []))].sort((a, b) => a.localeCompare(b, 'fr'));
+  if (f.res && !f.old && ARCH.has(f.res)) { f.res = ''; }
+  const cliDD = P.ddPick('inc-cli', f.cli, [{v:'', l:'Tous les clients', ic:'briefcase', n:A0.filter(inP).length}].concat(CLIS.map(c => ({v:c, l:c, ic:'briefcase', n:A0.filter(x => inP(x) && x.cl === c).length}))), "PULSAR.incF.bind(null,'cli')", {spec:'inc-client', label:'Client'});
+  const resDD = P.ddPick('inc-res', f.res, [{v:'', l:SOL ? 'Toute la Delivery' : 'Toutes les ressources', ic:'users', n:A0.filter(inP).length}].concat(RESS.map(n => ({v:n, l:n, s:ARCH.has(n) ? 'Ancienne ressource (archivée)' : '', ic:ARCH.has(n) ? 'clock' : 'user', n:A0.filter(x => inP(x) && x.res === n).length}))), "PULSAR.incF.bind(null,'res')", {spec:'inc-ressource', label:CFG.whos});
+  const sortTh = (k, l) => `<th class="ux-sort" tabindex="0" role="columnheader" aria-sort="${SO.k === k ? (SO.d > 0 ? 'ascending' : 'descending') : 'none'}" onclick="PULSAR.incSortBy('${k}')" onkeydown="if(event.key==='Enter')PULSAR.incSortBy('${k}')" style="cursor:pointer">${l} <span aria-hidden="true" style="opacity:${SO.k === k ? 1 : .4}">${SO.k === k ? (SO.d > 0 ? '↑' : '↓') : '↕'}</span></th>`;
+  const stDD = P.ddPick('inc-st', f.st, [{v:'', l:'Tous les états', ic:'flag', n:L0.length}].concat(ST().map(s => ({v:s[0], l:s[0], s:s[2], col:s[1], ic:'flag', n:L0.filter(x => x.st === s[0]).length}))), "PULSAR.incF.bind(null,'st')", {spec:'inc-etat', label:'État'}), fold = !!P.state[SK('incFold')];
+  const fcard = `<div class="card tf ac-fcard inc-fcard${fold ? ' folded' : ''}" data-spec="inc-filtres"><div class="tf-h"><b class="fold-t" onclick="PULSAR.incFold()">${P.icon('filter','s16')}Filtres</b><span style="flex:1"></span>${f.d0 || f.d1 || f.st || f.q || f.cli || f.res ? `<button type="button" class="btn sm link" onclick="PULSAR.state['${SK('incF')}']={};PULSAR.apply()">Effacer</button>` : ''}<button type="button" class="fold-b" aria-expanded="${!fold}" aria-label="Replier ou déplier les filtres" onclick="PULSAR.incFold()"><svg class="ico s16 fold-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path></svg></button></div><div class="ac-fb"><div class="mat-fr"><input class="ctl mat-q" placeholder="Rechercher un incident, un client, ${SOL ? 'un projet' : 'une ressource, un contrat'}" value="${esc(f.q)}" onchange="PULSAR.incF('q',this.value)" onkeydown="if(event.key==='Enter')PULSAR.incF('q',this.value)"></div><div class="mat-fr">${stDD}${cliDD}${resDD}${SOL ? '' : `<label class="acx-sw" data-spec="inc-anciennes" data-tip-t="Anciennes ressources" data-tip="Ajoute à la liste des ressources celles qui ne sont plus chez nous (salariés sortis, freelances sans contrat en cours)."><input type="checkbox" ${f.old ? 'checked' : ''} onchange="PULSAR.incF('old',this.checked)">Inclure les anciennes ressources <b>${ARCH.size}</b></label>`}</div><div class="mat-fr"><span class="fc-per" data-tip-t="Période d’ouverture" data-tip="Incidents ouverts entre ces deux dates.">${P.icon('calendar','s14')}<span>Ouverts du</span><input type="date" class="ctl" value="${f.d0}" onchange="PULSAR.incF('d0',this.value)"><span>au</span><input type="date" class="ctl" value="${f.d1}" onchange="PULSAR.incF('d1',this.value)"></span></div></div></div>`;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],[CFG.eye],['Incidents qualité ' + CFG.lab]]) + K.ph({eyebrow:CFG.eye,title:'Incidents qualité ' + CFG.lab,sub:CFG.sub,actions:(P.hasStrict('SA','AD')?K.btn('Gérer les statuts',{ic:'settings',on:`PULSAR.state.refOpen='inc${KIND}';PULSAR.saveState&&PULSAR.saveState();PULSAR.nav('e-148-referentiels.html')`,spec:'inc-statuts'}):'')+K.btn('Déclarer un incident',{cls:'pri',ic:'plus',on:'PULSAR.incAsk()',spec:'decl'})}) +
+    (etat==='escalade'?K.banner('crit',CFG.esc + ' ouvert depuis 29 jours : escalade aux Administrateurs demain','Mettez à jour le plan d’action ou clôturez l’incident.',null,'esc'):'') + fcard +
+    `<div class="card no-rowlink" data-spec="incidents"><div class="ch"><div class="ch-txt"><h3>Incidents <span class="ux-count">${L.length}</span></h3></div></div>${P.incTable(L, {sol:SOL, sort:sortTh, act:x => K.btn(x.st === CLOSED() ? 'Voir' : 'Suivre', {cls:'sm ' + (x.st === CLOSED() ? 'ghost' : 'soft'), ic:x.st === CLOSED() ? 'eye' : 'flag', on:`PULSAR.incOpen('${x.id}')`})})}</div>`;
+  K.clear('ic');
+  if (etat==='creer') setTimeout(() => P.incAsk(), 0);
+  if (etat==='plan') setTimeout(() => P.incOpen(CFG.esc), 0);
+  if (0) K.drawer('ic','INC-2026-007 · plan d’action',K.rows([{ic:'check',tone:'green',t:'Point hebdomadaire avec le client',s:'Selim BOUAILA · échéance 20 oct. · fait'},{ic:'clock',tone:'amber',t:'Montée en compétence sur le module de facturation',s:'Jessica VASSEUR · échéance 15 nov.'},{ic:'clock',tone:'amber',t:'Bilan avec le client',s:'Selim BOUAILA · échéance 30 nov.'}])+K.btn('Ajouter une action',{cls:'sm ghost',ic:'plus'}),K.btn('Clôturer l’incident',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('Incident clôturé')"}),{spec:'plan',close:"PULSAR.setEtat('liste')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

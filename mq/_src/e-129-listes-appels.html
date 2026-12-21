@@ -1,0 +1,18 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-129', titre:'Listes d’appels', url:'/prospection/listes', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','CO','COS','SDR'],
+  etats:[["listes", "Listes"], ["import", "Créer une liste d’appels"], ["modele", "Télécharger le modèle CSV"], ["liste", "Détail d’une liste"], ["stats", "Statistiques d’une liste"], ["prosp-view", "Détail d’un prospect"], ["prosp-edit", "Modifier un prospect"], ["prosp-del", "Retirer un prospect"], ["prosp-delsel", "Supprimer la sélection"], ["prosp-move", "Déplacer la sélection vers une autre liste"], ["prosp-lem", "Envoyer la sélection dans Lemlist"], ["affecter", "Affecter une liste"]],
+  refs:["Demande du 20/11/2026"],
+  notes:['Import CSV (prénom, nom, fonction, société, téléphone, email ; modèle vierge ou pré-rempli téléchargeable), lignes sans téléphone supprimées (seul champ obligatoire), dédoublonnage par téléphone, rapprochement des comptes. Activité principale recherchée : Solution + ESN (par défaut), Solution ou ESN. Le Directeur du développement (et AD, SA) affecte à tout profil commercial ; un commercial, un SDR ou un responsable de BU peut importer une liste et se l’affecter. Suivi : appelés, joints, RDV, affaires ; lien vers une campagne Lemlist et le Mode appels. Rendu : assets/v2-aircall.js.'],
+  annotations:{
+    'crm-oblige':{t:'Ajout au CRM obligatoire',d:'Popin « Confirmer l’issue de l’appel » (issues « Joint · intéressé » et « Joint · pas maintenant ») : qualification Prospect / En cours et activité Solution, ESN ou Solution et ESN, puis « Ajouter le prospect dans le CRM ? ». Si « En cours » ET activité ESN ou Solution et ESN : « Oui » est sélectionné automatiquement et « Non, le laisser dans la liste » est grisé et inaccessible (pas de message d’erreur), avec la mention « Ajout au CRM obligatoire ». Pour un « Prospect », le choix reste libre. À la confirmation, une entrée « Besoin reçu » est créée dans Commercial ESN › Pipeline ESN pour cette société et ce contact.',refs:['D280']},
+
+    'ct-postes':{t:'Historique des postes',d:'Une seule fiche par personne. « Changement de poste » : nouvelle société (CRM ou INSEE), nouvelle fonction, date ; le poste précédent passe dans l’historique (fonction, société, période). Appels, ConfCall, emails et notes suivent la personne, pas la société ; sur la fiche de l’ancienne société, le contact apparaît comme « ancien contact ».',refs:['D278']},
+
+    'ml-onglet':{t:'Onglet Emails',d:'Emails échangés avec l’adresse du contact, captés toutes les heures dans les boîtes Gmail connectées (JOB-16), du plus récent au plus ancien, avec destinataires, boîte qui l’a capté, contenu complet et pièces jointes. Même onglet sur la fiche prospect.',refs:['F-189','D237']},listes:{t:'Listes',d:'Avancement de chaque liste jusqu’à l’affaire.',refs:['20/11']},mapping:{t:'Colonnes',d:'Correspondance des colonnes du CSV avec les champs Pulsar.',refs:['20/11']},controles:{t:'Contrôles',d:'Doublons rattachés ; lignes sans téléphone supprimées et listées. L’email n’est pas contrôlé.',refs:['20/11']},affectation:{t:'Affectation',d:'DD, AD, SA : à tout profil commercial. Autres : à soi-même uniquement.',refs:['20/11']},contacts:{t:'Contacts',d:'Statut alimenté par Aircall et le Mode appels ; sélection envoyable dans une campagne Lemlist.',refs:['20/11']}},
+  doc:{but:'Mettre en place des listes d’appels et suivre la prospection.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->

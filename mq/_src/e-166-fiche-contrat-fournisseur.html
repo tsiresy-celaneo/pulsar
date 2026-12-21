@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-166', titre:'Fiche contrat fournisseur', url:'/fournisseurs/contrats/:id', lot:4, lotDev:'V2', parent:'E-165',
+  roles:['SA','AD','DD','ADV','DLS'],
+  etats:[['contrat','Contrat'],['factures','Factures fournisseur']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Factures d’achat Pennylane rattachées automatiquement par le numéro du contrat fournisseur, ou manuellement.'],
+  annotations:{}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(etat){ const r = document.getElementById('root'); if (r) r.innerHTML = P.cfFiche(etat); }); })();

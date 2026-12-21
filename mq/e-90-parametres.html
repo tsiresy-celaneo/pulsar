@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Réglages · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-90', titre:'Réglages', url:'/parametres', lot:9, lotDev:1,
+  roles:['SA','AD','ADV','DD'],
+  etats:[['general','Réglages'],['effet','Modifier avec date d’effet']],
+  refs:['F-004','F-155','F-161','F-166','F-130','RG-CONF-08','RG-CONF-12','RG-CONF-15','RG-SEC-03'],
+  notes:['L’ADV administre les référentiels RH et frais ; les Administrateurs tout le reste. Chaque modification est journalisée (E-95).'],
+  annotations:{effet:{t:'Date d’effet',d:'Tout paramètre a une date d’effet : la valeur ancienne s’applique avant, la nouvelle après. Les calculs passés ne changent pas.',refs:['F-004']},ref:{t:'Motifs de liste',d:'Champs libres sensibles (paie, temps, titres, frais, freelances) : motif de liste d’abord, « Autre » ouvre 200 caractères.',refs:['RG-CONF-15','F-166']},tva:{t:'TVA des frais',d:'Taux et récupérabilité par catégorie de frais.',refs:['F-161','RG-CONF-08']},cons:{t:'Conservation',d:'6 ans / 10 ans / 12 mois (conversations IA) ; aucune purge avant l’échéance.',refs:['RG-CONF-12']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const G = [['Activité','Rappels CRA','9 h · J-7, J-3, J, J+2, J+4','1er janv. 2026'],['Activité','Plafond de jours par semaine','5 jours (Attention à 5,5)','1er janv. 2026'],['Paie','Date de clôture de paie','Dernier jour du mois','1er janv. 2026'],['Paie','Taux net → brut des primes','0,78','1er janv. 2026'],['Titres-restaurant','Valeur faciale / part patronale','12,00 € / 6,60 € (55 %)','1er janv. 2026'],['Facturation','Relances','J-3, J+7, J+15, J+30, J+45','1er janv. 2026'],['Trésorerie','Seuil d’alerte','300 000 €','1er sept. 2026'],['Conformité','Validité des documents réglementaires','3 mois (fiscale : 12 mois)','1er janv. 2026'],['Conservation','Durées','6 ans · 10 ans · 12 mois (IA)','1er janv. 2026']];
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Réglages']]) + K.ph({eyebrow:'Paramètres',title:'Réglages',sub:'Les réglages généraux de Pulsar, chacun avec sa date d’effet. Référentiels, TVA des frais et sociétés ont leur propre entrée dans le menu Paramètres.'});
+  const chips = `<div style="margin-bottom:14px">${K.chips([['general','Généraux',G.length],['referentiels','Référentiels'],['societes','Sociétés',2],['tva','TVA des frais']],etat==='effet'?'general':etat,'PULSAR.setEtat')}</div>`;
+  let body;
+  body = K.table({spec:'effet',title:'Paramètres',cols:[{l:'Domaine',f:r=>`<span class="tag">${r[0]}</span>`},{l:'Paramètre',f:r=>`<b>${r[1]}</b>`},{l:'Valeur en vigueur',f:r=>`<span ${r[0]==='Conservation'?'data-spec="cons"':''}>${r[2]}</span>`},{l:'Depuis le',f:r=>r[3]},{l:'',f:r=>K.btn('Modifier',{cls:'sm ghost',on:"PULSAR.setEtat('effet')"})}],rows:G});
+  if (etat==='referentiels') body = K.grid(280,[['Sources des leads entrants',(P.LEAD_SOURCES||['Site internet','Contact direct','Salon','Soirée networking','Groupe Humind Digital'])],['Motifs d’écart de titres-restaurant',['Décision écrite de la direction','Erreur de commande régularisée','Repas offert par le client','Autre (200 caractères)']],['Catégories de frais',['Transport','Repas','Hébergement','Kilométrique','Matériel','Autre']],['Motifs de perte d’affaire',['Prix','Profil','Délai','Client a internalisé','Autre']],['Profils (grille TJM)',['Développeur','Data engineer','Chef de projet','DevOps','Architecte']]].map(c=>K.card(c[0],`<div style="display:flex;gap:6px;flex-wrap:wrap">${c[1].map(x=>`<span class="tag">${x}</span>`).join('')}</div><div style="margin-top:10px">${K.btn('Modifier la liste',{cls:'sm ghost'})}</div>`,{ic:'layers',tone:'sky',spec:'ref'})).join(''));
+  if (etat==='societes') body = K.table({title:'Sociétés',cols:[{l:'Société',f:r=>`<b>${r[0]}</b>`},{l:'Adresse',f:r=>r[1]},{l:'SIRET',f:r=>r[2]},{l:'Santé au travail',f:r=>r[3]}],rows:[['CELANEO TECH','9 rue des Halles, 75001 Paris','921 391 017 00016','Service interentreprises de Paris'],['CELANEO CONSEIL','9 rue des Halles, 75001 Paris','— (à compléter)','—']]});
+  if (etat==='tva') body = K.table({spec:'tva',title:'TVA par catégorie de frais',cols:[{l:'Catégorie',f:r=>`<b>${r[0]}</b>`},{l:'Taux',r:1,f:r=>r[1]},{l:'Récupérable',f:r=>r[2]}],rows:[['Train, avion (France)','10 %','Oui'],['Repas au restaurant','10 %','Oui'],['Hébergement','10 %','Non pour les salariés en déplacement hors mission'],['Carburant (véhicule de tourisme)','20 %','80 %'],['Indemnités kilométriques','—','Non applicable']]});
+  (document.getElementById('root')||{}).innerHTML = head + body;
+  K.clear('pe');
+  if (etat==='effet') K.drawer('pe','Modifier : seuil d’alerte de trésorerie',K.dl([['Valeur actuelle','300 000 € depuis le 1er sept. 2026']])+K.grid(160,K.field('nv','Nouvelle valeur','350 000 €',{req:1,num:1})+K.field('de','Date d’effet','01/01/2027',{req:1}))+K.field('mo','Motif','Hausse de la masse salariale prévue en 2027',{area:2})+`<p class="muted" style="font-size:12px">Les calculs antérieurs au 1er janvier 2027 conservent l’ancienne valeur. Action journalisée.</p>`,K.btn('Annuler',{on:"PULSAR.setEtat('general')"})+K.btn('Programmer',{cls:'pri',on:"PULSAR.setEtat('general');PULSAR.toast('Nouvelle valeur programmée au 1er janvier 2027')"}),{spec:'effet',close:"PULSAR.setEtat('general')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

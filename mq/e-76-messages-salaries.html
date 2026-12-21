@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messages salariés · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-76', titre:'Messages salariés', url:'/activite/messages', lot:5, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['boite','Boîte de réception'],['fil','Répondre à un message'],['modifs','Modifications de données à valider']],
+  refs:['F-142','UC-04','JOB-20','EM-21','EM-23'],
+  annotations:{inbox:{t:'Boîte de réception',d:'Par statut (Nouveau, En cours, Traité) et catégorie ; sans réponse depuis 2 jours ouvrés : escalade.',refs:['F-142','JOB-20']},reply:{t:'Réponse',d:'Dans le fil et par email (EM-21) ; pièces jointes ; clôturer passe en Traité ; une réponse du salarié rouvre.',refs:['EM-21']},modif:{t:'Modifications de données',d:'Adresse, RIB, situation familiale, pièces déposées depuis Mon dossier : la nouvelle valeur est « en attente de validation » (l’ancienne reste active) ; l’ADV valide (RIB : contrôle de la pièce, sans contre-appel), la saisit à la main dans PayFit puis coche « Reporté dans PayFit » : elle devient active. Refus avec motif (EM-23).',refs:['UC-04','EM-22','EM-23']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const msgs = [['Léa MOREAU','Paie','Titres-restaurant d’octobre','En cours','9 nov.'],['Hugo PERRIN','Attestation','Attestation employeur','Nouveau','10 nov.'],['Vincent CARON','Absence','Congé du 23 décembre','Nouveau','8 nov. · 2 j ouvrés'],['Émilie FONTAINE','Matériel','Accès VPN','Traité','6 nov.']];
+  const mods = [['Léa MOREAU','RIB','FR76 3000 •••• 452 → FR76 1027 •••• 118','Nouveau RIB déposé (v03)'],['Hugo PERRIN','Adresse','→ 42 avenue Parmentier, 75011 Paris','—'],['Émilie FONTAINE','Pièce','Attestation de droits Assurance maladie','À valider (onboarding)']];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Activité'],['Messages salariés']]) + K.ph({eyebrow:'Activité',title:'Messages salariés',sub:'Les demandes des salariés et les modifications de leurs données, à traiter puis reporter dans PayFit.'}) +
+    `<div style="margin-bottom:14px">${K.chips([['boite','Messages',4],['modifs','Modifications à valider',3]],etat==='modifs'?'modifs':'boite','PULSAR.setEtat')}</div>` +
+    (etat==='modifs'?K.table({spec:'modif',title:'Modifications à valider',cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Donnée',f:r=>`<span class="tag">${r[1]}</span>`},{l:'Changement',f:r=>r[2]},{l:'Pièce',f:r=>r[3]},{l:'Étape',f:(r)=>r[1]==='Adresse'?'<span class="pill t-sky c-sky">Validée · à reporter</span>':'<span class="pill t-amber c-amber">En attente de validation</span>'},{l:'',f:r=>r[1]==='Adresse'?`<label style="display:inline-flex;gap:6px;font-size:12.5px;align-items:center"><input type="checkbox" onchange="PULSAR.toast('Nouvelle valeur active : reportée dans PayFit')"> Reporté dans PayFit</label>`:K.btn('Valider',{cls:'sm soft'})+' '+K.btn('Refuser',{cls:'sm ghost'})}],rows:mods})+`<p class="muted" style="font-size:12px;margin-top:-6px">Tant que la nouvelle valeur n’est pas reportée dans PayFit, l’ancienne reste active. Un refus demande un motif (EM-23).</p>`
+    :K.table({spec:'inbox',title:'Boîte de réception',cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Catégorie',f:r=>`<span class="tag">${r[1]}</span>`},{l:'Objet',f:r=>r[2]},{l:'Statut',f:r=>`<span class="pill t-${r[3]==='Nouveau'?'amber':r[3]==='En cours'?'sky':'green'} c-${r[3]==='Nouveau'?'amber':r[3]==='En cours'?'sky':'green'}">${r[3]}</span>`},{l:'Reçu',f:r=>r[4].includes('2 j')?K.due('o',r[4]):r[4]},{l:'',f:r=>K.btn('Répondre',{cls:'sm soft',on:"PULSAR.setEtat('fil')"})}],rows:msgs}));
+  K.clear('fl');
+  if (etat==='fil') K.drawer('fl','Titres-restaurant d’octobre · Léa MOREAU',`<div class="msg ai"><span class="av">LM</span><div class="bubble">Bonjour, je n’ai reçu que 19 titres-restaurant en octobre alors que j’ai travaillé 21 jours pleins. Pouvez-vous vérifier ?<div style="font-size:11px;opacity:.7;margin-top:4px">9 nov. · 18 h 12</div></div></div><div class="msg me"><div class="bubble">Bonjour Léa, le 15 et le 22 octobre, un repas a été remboursé en note de frais : le titre de ces deux jours passe à 0. Je vérifie la commande Edenred.<div style="font-size:11px;opacity:.7;margin-top:4px">10 nov. · 9 h 05</div></div></div>${K.field('rp','Votre réponse','Vérification faite : la commande Edenred est conforme. Bonne journée.',{area:3})}`,K.btn('Envoyer',{})+K.btn('Envoyer et clôturer',{cls:'pri',on:"PULSAR.setEtat('boite');PULSAR.toast('Réponse envoyée, conversation traitée')"}),{spec:'reply',close:"PULSAR.setEtat('boite')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

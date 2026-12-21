@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compte de résultat et budget · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-52', titre:'Compte de résultat et budget', url:'/pilotage/resultat', lot:6, lotDev:2,
+  roles:['SA','AD'],
+  etats:[['bu','Par BU (cumul 2026)'],['budget','Réel contre budget'],['mois','Mois par mois'],['saisie','Saisie du budget 2027']],
+  refs:['F-107','RG-COUT-05','RG-COUT-06','RG-COUT-09','RG-COUT-10','RG-BU-01','RG-CONF-07'],
+  annotations:{
+    ca:{t:'Chiffre d’affaires régie',d:'Σ jours facturés × TJM consolidé + majorations ; frais refacturés exclus.',refs:['RG-COUT-05']},
+    mb:{t:'Marge brute',d:'CA régie − coût direct − commissions tiers − frais non refacturés − écart négatif sur frais refacturés.',refs:['RG-COUT-06']},
+    tace:{t:'TACE',d:'Jours facturés / (jours ouvrés − congés − absences), salariés productifs régie seulement.',refs:['RG-COUT-09']},
+    bu:{t:'Rattachement BU',d:'CA et marge rattachés à la BU du commercial attributaire à la date de facture (organigramme daté).',refs:['RG-BU-01']},
+    budget:{t:'Budget',d:'Saisi par BU et par mois ; écarts en € et en % ; versions figées à la validation.',refs:['F-107']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Pilotage'],['Compte de résultat et budget']]) + K.ph({eyebrow:'Pilotage · exercice 2026 (janvier à octobre)',title:'Compte de résultat et budget',sub:'Du chiffre d’affaires à la marge, par BU, comparé au budget.',actions:K.btn('Exporter',{ic:'download'})+K.btn('Budget 2027',{cls:'pri',on:"PULSAR.setEtat('saisie')"})});
+  const kp = K.kpis([['CA régie cumulé','1 740','k€','▲ 12 % vs 2025','up','Jours facturés × TJM consolidé','RG-COUT-05',[140,152,161,158,170,166,182,151,176,184]],['Marge brute','429','k€','24,7 % du CA','up','CA − coût direct − commissions − frais non refacturés','RG-COUT-06'],['TACE','87','%','objectif 88 %','down','Jours facturés / jours disponibles','RG-COUT-09','','','amber'],['Résultat d’exploitation','118','k€','6,8 % du CA','','Marge brute − frais de structure','F-107']]);
+  const pl = [['Chiffre d’affaires régie',1120,620,1740,1800,'ca'],['Coût direct (salaires chargés, freelances)',-823,-468,-1291,-1325,''],['Commissions tiers',-14,-6,-20,-22,''],['Marge brute',283,146,429,453,'mb'],['Frais commerciaux (variable, salons)',-61,-38,-99,-104,''],['Frais de structure (répartis au CA)',-136,-76,-212,-215,''],['Résultat d’exploitation',86,32,118,134,'']];
+  const tbl = (cols) => K.table({tools:false,spec:'bu',cols,rows:pl});
+  let body;
+  if (etat==='budget') body = K.card('Réel contre budget (k€)',K.table({tools:false,spec:'budget',cols:[{l:'Ligne',f:r=>`<b ${r[5]?`data-spec="${r[5]}"`:''}>${r[0]}</b>`},{l:'Réel',r:1,f:r=>r[3]},{l:'Budget',r:1,f:r=>r[4]},{l:'Écart',r:1,f:r=>{const e=r[3]-r[4];const good=e>=0;return `<b style="color:var(--${good?'green':'coral'}-ink)">${e>0?'+':''}${e}</b>`}},{l:'%',r:1,f:r=>{const e=(r[3]-r[4])/Math.abs(r[4])*100;return `${e>0?'+':''}${e.toFixed(1).replace('.',',')} %`}}],rows:pl}),{ic:'chart',tone:'violet'}) + K.card('CA mensuel contre budget (k€)',K.chartBars(['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.'],[{n:'Réel',v:[140,152,161,158,170,166,182,151,176,184],c:'var(--green)'},{n:'Budget',v:[160,168,175,178,180,182,186,160,185,186],c:'var(--line-2)'}],{h:200}),{ic:'chart',tone:'green'});
+  else if (etat==='mois') body = K.card('Marge brute mensuelle par BU (k€)',K.chartBars(['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.'],[{n:'BU ESN',v:[26,27,28,27,29,28,31,25,30,32],c:'var(--green)'},{n:'BU Data & IA',v:[12,13,14,14,15,14,16,13,17,18],c:'var(--violet-ink, #7C3AED)'}],{h:220}),{ic:'chart',tone:'green',spec:'mb'}) + K.card('Indicateurs mensuels',K.table({tools:false,cols:[{l:'Mois',f:r=>`<b>${r[0]}</b>`},{l:'Jours facturés',r:1,f:r=>r[1]},{l:'TACE',r:1,f:r=>`<span data-spec="tace">${r[2]} %</span>`},{l:'Marge / jour',r:1,f:r=>r[3]+' €'},{l:'Intercontrat (jours)',r:1,f:r=>r[4]}],rows:[['Octobre',291,88,148,12],['Septembre',278,87,151,18],['Août',232,82,147,31]]}),{ic:'calendar',tone:'sky'});
+  else if (etat==='saisie') body = K.banner('info','Budget 2027 en brouillon','Saisi par BU et par mois ; il est figé à la validation par un Administrateur (version 1).',null,'budget') + K.card('Budget 2027 · BU ESN (k€)',`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ligne</th>${['Janv.','Févr.','Mars','Avr.','Mai','Juin'].map(m=>`<th class="r">${m}</th>`).join('')}<th class="r">…</th><th class="r">Année</th></tr></thead><tbody>${[['CA régie',[118,120,124,124,126,126],1480],['Coût direct',[-87,-88,-91,-91,-92,-92],-1086],['Marge brute',[31,32,33,33,34,34],394]].map(r=>`<tr><td><b>${r[0]}</b></td>${r[1].map(v=>`<td class="r"><input class="ctl" style="width:64px;text-align:right;padding:4px 6px" value="${v}"></td>`).join('')}<td class="r muted">…</td><td class="r"><b>${r[2]}</b></td></tr>`).join('')}</tbody></table></div><div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">${K.btn('Copier le réel 2026 + 8 %',{cls:'sm'})}${K.btn('Valider la version 1',{cls:'sm pri',on:"PULSAR.setEtat('budget');PULSAR.toast('Budget 2027 validé et figé (version 1)')"})}</div>`,{ic:'calc',tone:'amber',spec:'budget'});
+  else body = K.card('Compte de résultat par BU (k€, janvier–octobre)',tbl([{l:'Ligne',f:r=>`<b ${r[5]?`data-spec="${r[5]}"`:''}>${r[0]}</b>`},{l:'BU ESN',r:1,f:r=>r[1]},{l:'BU Data & IA',r:1,f:r=>r[2]},{l:'Total',r:1,f:r=>`<b>${r[3]}</b>`},{l:'% du CA',r:1,f:r=>(r[3]/17.40).toFixed(1).replace('.',',')+' %'}]),{ic:'chart',tone:'green'});
+  (document.getElementById('root')||{}).innerHTML = head + kp + `<div style="margin-bottom:14px">${K.chips([['bu','Par BU'],['budget','Réel / budget'],['mois','Mois par mois'],['saisie','Budget 2027']],etat,'PULSAR.setEtat')}</div>` + body;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche de poste · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-145', parent:'E-105', titre:'Fiche de poste', url:'/sourcing/recrutement/:poste', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','DL'],
+  etats:[['poste','Onglet Poste'],['calendrier','Onglet Calendrier'],['budget','Onglet Budget'],['recrutement','Onglet Recrutement'],['candidats','Onglet Candidats'],['ia','Rechercher par IA'],['commentaire','Modifier le commentaire d’un candidat'],['retirer','Retirer un candidat du poste (confirmation)']],
+  refs:['F-183','Demande du 26/11/2026','D279'],
+  notes:['Fiche détaillée d’un poste du plan de recrutement (E-105), ouverte au clic sur une ligne. Navigation interne par onglets comme la fiche candidat. Rendu : assets/v2-postes.js.'],
+  annotations:{
+    'pos-tete':{t:'En-tête et onglets',d:'Profil, BU, statut, nombre de postes, contrat, lieu, échéance, responsable ; indicateurs (échéance, candidats liés, démarrage, besoin lié). Onglets : Poste, Calendrier, Budget, Recrutement, Candidats (avec leur nombre). « Modifier le poste » ouvre le formulaire du poste.',refs:['D279']},
+    'pos-poste':{t:'Onglet Poste',d:'Profil, BU, nombre, contrat, lieu, télétravail, expérience, statut ; description et compétences (utilisées par le matching IA).',refs:['D279','F-183']},
+    'pos-calendrier':{t:'Onglet Calendrier',d:'Jalons : ouverture, premiers entretiens, entretiens finaux, échéance de recrutement, démarrage souhaité ; jalons passés marqués.',refs:['D279']},
+    'pos-budget':{t:'Onglet Budget',d:'Salaire visé, TJM cible, prime de cooptation, jobboards, coût prévu. Montants masqués pour les profils sans accès aux montants.',refs:['D279']},
+    'pos-recrutement':{t:'Onglet Recrutement',d:'Responsable, canaux, besoin client lié, date d’ouverture ; avancement (candidats liés, entretiens, offres, postes restants).',refs:['D279']},
+    'pos-candidats':{t:'Onglet Candidats',d:'Même tableau que la liste de la CVthèque (candidat avec statut, drapeaux et badges, tags avec calque, disponibilité, ville, TJM, salaire, statut) ; clic sur une ligne : fiche candidat. Sous chaque ligne, une ligne fusionnée affiche le commentaire propre à ce poste.',refs:['D279']},
+    'pos-ajout':{t:'Ajouter un candidat',d:'Champ avec autocomplétion sur les candidats de la CVthèque non encore liés, puis « Ajouter » (ou Entrée).',refs:['D279']},
+    'pos-ia':{t:'Rechercher par IA',d:'Pop-in de propositions : matching IA entre la fiche de poste (compétences, lieu, expérience) et les candidats de la CVthèque non liés (hors « à vérifier »). Pour chacun : score, compétences communes, même ville, disponibilité. Lier un candidat seul (« Lier ») ou cocher plusieurs candidats puis « Lier la sélection ».',refs:['D279']},
+    'pos-com-ligne':{t:'Commentaire du positionnement',d:'Ligne sous chaque candidat, cellule fusionnée sur toutes les colonnes : commentaire propre à ce poste, auteur et date. Au-delà de 3 lignes, le texte est tronqué et un chevron affiche ou masque la suite. Sans commentaire : lien « Ajouter un commentaire ».',refs:['D279']},
+    'pos-commentaire':{t:'Modifier le commentaire',d:'Icône crayon de la ligne : pop-in avec le commentaire, modifiable à tout moment ; auteur et date mis à jour à l’enregistrement.',refs:['D279']},
+    'pos-retirer':{t:'Retirer du poste',d:'Icône ✕ de la ligne : pop-in de confirmation « Retirer ce candidat du poste ? ». Le lien et le commentaire sont retirés ; le candidat n’est pas supprimé et reste dans la CVthèque.',refs:['D279']}
+  },
+  doc:{but:'Suivre un poste à pourvoir : description, calendrier, budget, recrutement et candidats liés.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.posPage(etat); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

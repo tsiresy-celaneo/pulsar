@@ -1,0 +1,17 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-150', titre:'Sociétés', url:'/parametres/societes', lot:9, lotDev:1,
+  roles:['SA'],
+  etats:[['liste','Liste des sociétés'],['creer','Créer une société'],['modifier','Modifier une société'],['supprimer','Supprimer une société (confirmation)']],
+  refs:['D292'],
+  annotations:{'socg-liste':{t:'Sociétés du groupe',d:'Liste : raison sociale et forme, SIRET (à compléter signalé), TVA intracommunautaire, adresse, représentant légal, connexions Pennylane et PayFit, statut (active, fusion en cours, inactive). Accès réservé au super administrateur (lecture seule pour les autres profils ayant le menu).',refs:['D292']},'socg-creer':{t:'Créer une société',d:'Bouton « Créer une société » : pop-in avec raison sociale (unique), forme juridique, statut, SIRET (14 chiffres), TVA, adresse du siège, représentant légal, code NAF, IBAN, service de santé au travail, note.',refs:['D292']},'socg-modifier':{t:'Modifier',d:'Crayon sur chaque ligne : même pop-in, préremplie.',refs:['D292']},'socg-supprimer':{t:'Supprimer',d:'Corbeille : confirmation ; suppression impossible si la société est encore utilisée (salariés, contrats, factures, documents) — la passer « Inactive ». Journalisé.',refs:['D292']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = P.socgList(etat);
+});
+})();

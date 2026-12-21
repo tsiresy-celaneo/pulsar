@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-164', titre:'Fiche contrat cadre Solution', url:'/commercial-solution/contrats-cadres/:id', lot:10, lotDev:'V2', parent:'E-163',
+  roles:['SA','AD','DD','DLS','ADV','COS'],
+  etats:[['fiche','Fiche contrat cadre']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Documents ajoutés un par un (type Contrat, Avenant, Annexe ou Autre ; description obligatoire de 20 caractères au plus pour Annexe et Autre ; date du document), renommés selon la règle Client_Date_Type[_Description]. Commentaire modifiable par fichier. Seul le super administrateur supprime un fichier.'],
+  annotations:{'cc-documents':{t:'Documents',d:'Un fichier à la fois, règle de nommage affichée, commentaire par fichier, suppression réservée au super administrateur.',refs:[]},'cc-lies':{t:'Contrats Solution liés',d:'Contrats ESN de la même société rattachés depuis « Modifier le contrat ».',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(){ const r = document.getElementById('root'); if (r) r.innerHTML = P.ccsFiche(); }); })();

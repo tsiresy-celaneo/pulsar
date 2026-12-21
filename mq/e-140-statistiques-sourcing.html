@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistiques du sourcing · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-140', titre:'Statistiques du sourcing', url:'/sourcing/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','DL'],
+  etats:[['stats','Statistiques du sourcing']],
+  refs:['Demande du 25/11/2026','D258','D260'],
+  notes:['Indicateurs du sourcing agrégés sur une période (mêmes choix que Statistiques : semaine en cours, semaine passée, mois en cours par défaut, mois passé, année en cours, dates de début et de fin) et pour toute l’équipe Delivery ESN ou une personne. Rendu : assets/v2-stats.js.'],
+  annotations:{
+    'stat-comparer':{t:'Comparer deux périodes',d:'Texte d’aide permanent. En période personnalisée : interrupteur, période 2 (par défaut la période de même durée juste avant), contrôle de durée (tolérance 5 %) et de chevauchement avec un message clair, bouton « Lancer la comparaison » actif seulement si la période 2 est valable. Une fois lancée : chaque valeur affiche P2 et l’évolution en %.',refs:['D262']},
+    'ss-filtres':{t:'Filtres',d:'Période en liste discrète ou dates personnalisées, équipe Delivery ESN à cases à cocher avec avatars (toute l’équipe ou une ou plusieurs personnes), rappel de la période.',refs:['D258','D260']},
+    'ss-echanges':{t:'Échanges avec les candidats',d:'Appels Aircall sourcing, ConfCall Read AI liées, emails captés par Gmail ; calques détaillés au survol.',refs:['D260']},
+    'ss-candidats':{t:'Candidats ajoutés',d:'Candidats créés dans la CVthèque sur la période, avec la répartition vérifiés / à vérifier (arrivés par le connecteur Gmail).',refs:['D258']},
+    'ss-loc':{t:'Localisations ajoutées',d:'Adresses ajoutées ou corrigées sur les fiches candidats.',refs:['D258']},
+    'ss-cv-ia':{t:'CV générés par IA',d:'CV au format CELANEO générés sur la période (un par format), répartis entre adaptés à un besoin ESN et généraux.',refs:['D253','D258']},
+    'ss-appels':{t:'Appels Aircall',d:'Appels sourcing passés sur la période.',refs:['D258']},
+    'ss-readai':{t:'ConfCall Read AI',d:'Comptes rendus Read AI rattachés à des candidats.',refs:['D258']},
+    'ss-emails':{t:'Emails captés',d:'Emails ajoutés aux fiches candidats par la lecture du Gmail des Delivery ESN (total ou personne choisie).',refs:['D237','D258']},
+    'ss-pos':{t:'Positionnements',d:'Positionnements de candidats sur des besoins ESN créés sur la période, avec le taux de transformation en contrat signé.',refs:['D258']},
+    'ss-etapes':{t:'Répartition par étape',d:'Étape actuelle des positionnements : Proposé, Candidat présenté, Entretien client, Retenu, Contrat signé, Perdu ; barres, nombre et part. Cliquer une barre filtre le détail.',refs:['D258','D261']},
+    'ss-pos-detail':{t:'Détail des positionnements',d:'Pastilles par étape (Tous et chaque étape avec son nombre) ; une ligne par positionnement : candidat (avatar, nom, titre, lien vers sa fiche), besoin (référence, intitulé, client, lien vers la fiche du besoin dans un nouvel onglet), étape, date et Delivery ESN.',refs:['D261']}
+  },
+  doc:{but:'Mesurer l’activité du sourcing sur une période.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.ssPage(); });
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

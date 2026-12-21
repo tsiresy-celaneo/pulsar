@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Validation des frais · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-34', titre:'Validation des frais', url:'/activite/frais', lot:5, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','MGR','ADV'],
+  etats:[['a-valider','Notes à valider'],['detail','Détail d’une note (dépassement)'],['auto','Notes validées automatiquement'],['refuser','Refuser une note']],
+  refs:['F-045','F-161','RG-NDF-01','RG-NDF-02','RG-NDF-04','RG-CONF-05','RG-CONF-08','EM-33'],
+  notes:['Jamais ses propres notes : la liste exclut les notes de l’utilisateur connecté.'],
+  annotations:{list:{t:'Notes à valider',d:'Validation unique par un rôle autre que Salarié, jamais l’auteur ; aucune double validation.',refs:['RG-NDF-04']},over:{t:'Dépassement de plafond',d:'Signalé au valideur avec le justificatif, sans blocage.',refs:['RG-NDF-04']},tva:{t:'TVA récupérable',d:'Règle datée de la catégorie, jamais la TVA lue seule ; cadeaux au-delà de 73 € par bénéficiaire et par an : TVA 0.',refs:['RG-CONF-08','F-161']},auto:{t:'Validées automatiquement',d:'Notes des BU, DD, AD et SA validées automatiquement (mode tracé).',refs:['RG-NDF-04']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const rows = [['Léa MOREAU','Novembre','159,76 €','3','1 repas avec titre attendu','Jessica VASSEUR'],['Hugo PERRIN','Octobre','412,60 €','5','Hôtel 189 € > plafond 150 €','Jessica VASSEUR'],['Selim BOUAILA','Octobre','86,40 €','2','—','—']].filter(r=>r[0]!==P.persona().n);
+  const autoRows = [['Sophie GIRAUD','Octobre','245,10 €','Validée automatiquement (Responsable de BU)'],['Sébastien PARISE','Octobre','318,00 €','Validée automatiquement (Directeur du développement)']];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Activité'],['Validation des frais']]) + K.ph({eyebrow:'Activité',title:'Validation des frais',sub:'Une note est validée une seule fois, jamais par son auteur.'}) +
+    `<div style="margin-bottom:14px">${K.chips([['a-valider','À valider',rows.length],['auto','Validées automatiquement',2]],etat==='auto'?'auto':'a-valider','PULSAR.setEtat')}</div>` +
+    (etat==='auto'?K.table({spec:'auto',title:'Validées automatiquement',cols:[{l:'Auteur',f:r=>`<b>${r[0]}</b>`},{l:'Mois',f:r=>r[1]},{l:'Montant',r:1,f:r=>r[2]},{l:'Mode',f:r=>`<span class="tag">${r[3]}</span>`}],rows:autoRows})
+    :K.table({spec:'list',title:'Notes à valider',cols:[{l:'Auteur',f:r=>`<b>${r[0]}</b>`},{l:'Mois',f:r=>r[1]},{l:'Montant TTC',r:1,f:r=>r[2]},{l:'Lignes',r:1,f:r=>r[3]},{l:'Points d’attention',f:r=>r[4]==='—'?'<span class="muted">—</span>':`<span class="pill t-amber c-amber nd">${r[4]}</span>`},{l:'',f:r=>K.btn('Examiner',{cls:'sm soft',on:"PULSAR.setEtat('detail')"})}],rows}));
+  K.clear('nd');
+  if (etat==='detail'||etat==='refuser') K.drawer('nd','Note d’octobre · Hugo PERRIN',`${K.rows([{ic:'home',tone:'amber',t:'Hôtel Lyon · 18 oct. · 189,00 € TTC',s:'TVA 10 % récupérable 17,18 € · refacturable',right:'<span class="pill t-amber c-amber nd" data-spec="over">Plafond 150 €</span>'},{ic:'send',tone:'sky',t:'Train Paris – Lyon · 18 oct. · 112,00 €',s:'TVA 10 % · refacturable'},{ic:'ticket',tone:'sky',t:'Dîner · 18 oct. · 31,60 €',s:'TVA 10 %'},{ic:'map',tone:'sky',t:'Indemnités kilométriques · 52 km · 33,07 €',s:'Barème 2026, 5 CV'},{ic:'receipt',tone:'sky',t:'Cadeau client · 47,00 €',s:'Cumul 2026 pour ce bénéficiaire : 81 € > 73 € : TVA récupérable 0',right:'<span class="pill t-slate c-slate nd" data-spec="tva">TVA 0</span>'}])}<div class="card" style="padding:12px;box-shadow:none;margin-top:12px;display:flex;gap:10px;align-items:center"><div style="width:64px;height:80px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center">${P.icon('file')}</div><div><b>Justificatif de l’hôtel</b><div class="muted" style="font-size:12px">facture-hotel-lyon.pdf · explication : « salon, hôtels proches complets »</div></div></div>${etat==='refuser'?K.field('rm','Motif du refus','Justificatif illisible',{sel:['Justificatif illisible','Dépense non professionnelle','Doublon','Autre'],req:1}):''}`,etat==='refuser'?K.btn('Annuler',{on:"PULSAR.setEtat('detail')"})+K.btn('Refuser la note',{cls:'danger',on:"PULSAR.setEtat('a-valider');PULSAR.toast('Note refusée : Hugo PERRIN est prévenu (EM-33)')"}):K.btn('Refuser',{on:"PULSAR.setEtat('refuser')"})+K.btn('Valider la note (412,60 €)',{cls:'pri',on:"PULSAR.setEtat('a-valider');PULSAR.toast('Note validée : remboursement sur la paie d’octobre')"}),{spec:'list',close:"PULSAR.setEtat('a-valider')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

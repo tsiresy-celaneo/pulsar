@@ -1,0 +1,18 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-148', titre:'Référentiels', url:'/parametres/referentiels', lot:9, lotDev:1,
+  roles:['SA','AD','ADV','DD'],
+  etats:[['liste','Référentiels (listes)'],['modifier','Modifier une liste']],
+  refs:['D292'],
+  annotations:{ref:{t:'Motifs de liste',d:'Listes de valeurs utilisées dans Pulsar (sources de leads, motifs, catégories de frais, motifs de perte, profils). Champs libres sensibles : motif de liste d’abord, « Autre » ouvre 200 caractères. Accès direct depuis le menu Paramètres.',refs:['RG-CONF-15','F-166','D292','D346']},'ref-edition':{t:'Modifier une liste',d:'Chaque valeur est modifiable sur place ; poignée de glisser-déposer pour l’ordre ; corbeille pour retirer ; champ « Nouvelle valeur » + Entrée pour ajouter (doublons refusés). Au moins une valeur obligatoire. Les fiches existantes gardent la valeur déjà choisie.',refs:['D346']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Référentiels']]) + K.ph({eyebrow:'Paramètres',title:'Référentiels',sub:'Les listes de valeurs proposées dans les formulaires de Pulsar.'}) + P.refPage();
+  if (P.state.refOpen) { const k = P.state.refOpen; P.state.refOpen = null; P.saveState && P.saveState(); setTimeout(()=>P.refEdit(k),0); } else if (etat==='modifier') setTimeout(()=>P.refEdit('src'),0); else K.clear && K.clear('refed');
+});
+})();

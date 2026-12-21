@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rectificatifs · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-100', titre:'Rectificatifs', url:'/activite/rectificatifs', lot:5, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['afaire','Rectificatifs à faire'],['faits','Rectificatifs faits']],
+  refs:['F-178','RG-RECT-01','RG-CRA-08','JOB-42','EM-51'],
+  annotations:{list:{t:'Rectificatifs',d:'Créés par la correction d’un CRA ou d’un relevé verrouillé : paie PayFit, titres-restaurant, rattrapage de pré-facture ou de bon à facturer. Origine, mois, écart.',refs:['RG-RECT-01','F-178']},done:{t:'Rectificatif fait',d:'Après la saisie manuelle dans PayFit ou chez Edenred, l’ADV clique « Rectificatif fait » : le bandeau disparaît de Ma journée et du tableau CRA. Rappel quotidien tant qu’il reste « à faire ».',refs:['RG-RECT-01','JOB-42','EM-51']},auto:{t:'Rattrapage automatique',d:'La ligne « Rattrapage octobre : +2 jours » est ajoutée seule à la pré-facture suivante : rien à faire.',refs:['RG-RECT-01','RG-FAC-01']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+let done = false;
+P._rf = () => { done = true; P.apply(); P.toast('Rectificatif paie marqué « fait » : bandeau retiré',()=>{done=false;P.apply();}); };
+P.renderers.push(function(etat){
+  const rows = [['Paie PayFit','Léa MOREAU','Octobre','CRA corrigé (v2) le 9 nov.','+2 jours',done?'Fait':'À faire'],['Titres-restaurant','Léa MOREAU','Octobre','CRA corrigé (v2) le 9 nov.','+2 titres','À faire'],['Pré-facture','Banque Arcadia · CM-2026-0042','Novembre','CRA d’octobre corrigé','Rattrapage octobre : +2 jours (+1 240 €)','Automatique'],['Paie PayFit','Marc BLANCHARD','Septembre','CRA corrigé le 4 oct.','+1 jour','Fait']].filter(r=>etat==='faits'?r[5]==='Fait':r[5]!=='Fait');
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Activité'],['Rectificatifs']]) + K.ph({eyebrow:'Activité',title:'Rectificatifs',sub:'Quand un CRA déjà verrouillé est corrigé, Pulsar liste ici ce qu’il faut reporter à la main dans PayFit ou chez Edenred.'}) +
+    `<div style="margin-bottom:14px">${K.chips([['afaire','À faire',done?2:3],['faits','Faits',done?2:1]],etat,'PULSAR.setEtat')}</div>` +
+    K.table({spec:'list',title:etat==='faits'?'Faits':'À faire',cols:[{l:'Type',f:r=>`<b>${r[0]}</b>`},{l:'Concerné',f:r=>r[1]},{l:'Mois',f:r=>r[2]},{l:'Origine',f:r=>`<a href="${P.href('E-31')}" data-e="E-31">${r[3]}</a>`},{l:'Écart',f:r=>`<b>${r[4]}</b>`},{l:'Statut',f:r=>`<span class="pill t-${r[5]==='À faire'?'coral':r[5]==='Fait'?'green':'sky'} c-${r[5]==='À faire'?'coral':r[5]==='Fait'?'green':'sky'}" ${r[5]==='Automatique'?'data-spec="auto"':''}>${r[5]}</span>`},{l:'',f:r=>r[5]==='À faire'?`<span data-spec="done">${K.btn('Rectificatif fait',{cls:'sm soft',on:'PULSAR._rf()'})}</span>`:''}],rows,empty:['Aucun rectificatif','Tout est reporté.']});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

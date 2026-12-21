@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salariés · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-26', titre:'Salariés', url:'/ressources', lot:4, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL','ADV','MGR'],
+  etats:[['tous','Tous les salariés']],
+  refs:['F-042','RG-CRA-05','RG-SEC-02','RG-ETR-03','RG-DOC-04'],
+  notes:['Commercial, Responsable de BU, Directeur du développement : salaire et coût visibles pour les productifs régie seulement ; jamais pour les improductifs ni l’équipe forfait (CA-003, CA-307).'],
+  annotations:{
+    statut:{t:'Statut',d:'Colonne Statut : Salarié ou Freelance (freelances et portés), même pastille que le statut des candidats.',refs:['D289']},
+    'statut-filtre':{t:'Filtres',d:'Bloc Filtres repliable, séparé du tableau : listes déroulantes Catégorie (Toutes, ESN, Solution, Improductif, avec code couleur) et Statut (Tous, Salarié, Freelance), avec leur nombre.',refs:['D289']},
+    table:{t:'Ressources',d:'Nom, statut (avec, pour la catégorie ESN, la date de fin de la mission actuelle : calque avec contrat de base et avenants), catégorie, mission, client, coût, voyants.',refs:['F-042']},
+    cat:{t:'Catégorie',d:'ESN (productif régie, CRA obligatoire, bleu), Solution (équipe forfait, violet), Improductif (équipe interne, ambre) ; même code couleur dans toute la partie RH. Affichée en lecture seule dans la liste ; elle se modifie dans la fiche de la ressource (bouton Modifier). Changement tracé.',refs:['F-042','RG-CRA-05']},
+    cost:{t:'Salaire et coût',d:'Visibles par CO, BU et DD pour les productifs régie (fixer le TJM), jamais pour les autres catégories : absents de la réponse API.',refs:['RG-SEC-02','CA-003']},
+    flags:{t:'Voyants',d:'Étiquette « N à surveiller » (rouge si un point est urgent, ambre sinon) calculée à partir des points de surveillance de Pulsar ; survol : liste des points ; clic : onglet À surveiller de la fiche. « Rien à signaler » sinon. Un titre expiré bloque toujours mission, CRA et positionnement.',refs:['RG-DOC-04','RG-ETR-03']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const showCost = P.hasStrict('CO','BU','DD','AD','SA','ADV'), canCat = P.hasStrict('ADV','SA','AD');
+  const stOf = r => r.cat === 'Freelance' ? 'Freelance' : 'Salarié', catOf = r => r.cat === 'Freelance' ? (/forfait|Solution/i.test(r.cl || '') ? 'sol' : 'esn') : P.rhCatK(r.cat);
+  const RS = '', RC = P.state.rescat || ''; if (RS === 'Freelance' && P.state.ressoc) P.state.ressoc = ''; const RSO = P.state.ressoc || '', R0 = (P.state.resarch ? P.RESSOURCES.concat(P.RES_ARCH || []) : P.RESSOURCES).filter(r => r.cat !== 'Freelance'), SG = (P.SOCG ? P.SOCG() : [{n:'CELANEO TECH'},{n:'GROUPE CELANEO'},{n:'E-VOLUTIV'}]).map(x => x.n);
+  /* Société du groupe : employeur du salarié, ou société qui contracte avec le freelance */
+  const socOf = r => SG.includes(r.soc) ? r.soc : 'CELANEO TECH';
+  const rows = R0.filter(r => (!RS || stOf(r) === RS) && (!RC || catOf(r) === RC) && (!RSO || socOf(r) === RSO));
+  const cnt = f => R0.filter(f).length;
+  const catDD = P.ddPick('res-cat', RC, [{v:'', l:'Toutes les catégories', s:'ESN, Solution et improductifs', ic:'users', dot:'all', n:cnt(r => !RS || stOf(r) === RS)}].concat(['esn','sol','imp'].map(k => ({v:k, l:P.RH_CAT[k][0], s:P.RH_CAT[k][3], ic:P.RH_CAT[k][2], dot:k, n:cnt(r => catOf(r) === k && (!RS || stOf(r) === RS))}))), "PULSAR.resSet.bind(null,'cat')", {spec:'cat-filtre', label:'Catégorie', unit:'ressources'});
+  const stDD = P.ddPick('res-st', RS, [{v:'', l:'Tous les statuts', s:'Salariés et freelances', ic:'users', n:cnt(r => !RC || catOf(r) === RC)}, {v:'Salarié', l:'Salarié', s:'Contrat de travail CELANEO', ic:'id', n:cnt(r => stOf(r) === 'Salarié' && (!RC || catOf(r) === RC))}, {v:'Freelance', l:'Freelance', s:'Indépendants et portés', ic:'briefcase', n:cnt(r => stOf(r) === 'Freelance' && (!RC || catOf(r) === RC))}], "PULSAR.resSet.bind(null,'st')", {spec:'statut-filtre', label:'Statut', unit:'ressources'});
+  const socDD = P.ddPick('res-soc', RSO, [{v:'', l:'Toutes les sociétés', s:'Sociétés du groupe (Paramètres)', ic:'home', n:R0.length}].concat(SG.map(n => ({v:n, l:n, s:n === 'GROUPE CELANEO' ? 'Holding' : n === 'E-VOLUTIV' ? 'Fusion en cours dans CELANEO TECH' : 'Salariés et freelances contractés', ic:'briefcase', n:R0.filter(r => socOf(r) === n).length}))), "PULSAR.resSet.bind(null,'soc')", {spec:'soc-filtre', label:'Société', unit:'ressources'});
+  const fold = !!P.state.resFold2;
+  const filt = `<div class="card tf ac-fcard${fold ? ' folded' : ''}" data-spec="res-filtres"><div class="tf-h"><b class="fold-t" onclick="PULSAR.resFold2()">${P.icon('filter','s16')}Filtres</b><span style="flex:1"></span><span class="fc-fsum">${rows.length} salarié${rows.length > 1 ? 's' : ''} sur ${R0.length}</span>${RS || RC || RSO ? `<button type="button" class="btn sm link" onclick="PULSAR.state.resst='';PULSAR.state.rescat='';PULSAR.state.ressoc='';PULSAR.apply()">Effacer</button>` : ''}<button type="button" class="fold-b" aria-expanded="${!fold}" aria-label="Replier ou déplier les filtres" onclick="PULSAR.resFold2()"><svg class="ico s16 fold-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="m6 13 6 6 6-6"></path></svg></button></div><div class="ac-fb"><div class="ac-fr2" id="res-fr1"></div><div class="ac-fr2">${catDD}${RS === 'Freelance' ? '' : socDD}<label class="acx-sw" data-spec="res-archives" data-tip-t="Ressources archivées" data-tip="Une ressource est archivée automatiquement quand elle n’est plus chez nous : salarié dont le contrat de travail est terminé (date de sortie atteinte), freelance sans contrat en cours. Masquées par défaut."><input type="checkbox" ${P.state.resarch ? 'checked' : ''} onchange="PULSAR.resSet('arch',this.checked)">Voir les archivées <b>${(P.RES_ARCH || []).length}</b></label></div></div></div>`;
+  const dot = (c,t) => c?`<span class="pill t-${c==='g'?'green':c==='y'?'yellow':c==='o'?'orange':'red'} c-${c==='g'?'green':c==='y'?'yellow':c==='o'?'orange':'red'} nd" title="${t}">${t}</span>`:'';
+  /* Fin de la mission actuelle et vue contractuelle (contrat de base ou dernier avenant) */
+  const AV = {'CM-2026-0042':[['Contrat de base','2 janv. 2026','30 sept. 2026'],['Avenant n° 1 · prolongation','1er oct. 2026','31 mars 2027']], 'CM-2026-0038':[['Contrat de base','1er avr. 2026','31 déc. 2026']], 'CM-2026-0051':[['Contrat de base','15 juil. 2026','15 oct. 2026'],['Avenant n° 1 · prolongation','16 oct. 2026','15 janv. 2027']], 'CM-2026-0057':[['Contrat de base','1er déc. 2026','31 mai 2027']], 'CM-2026-0044':[['Contrat de base','1er janv. 2026','30 juin 2026'],['Avenant n° 1 · prolongation','1er juil. 2026','31 déc. 2026'],['Avenant n° 2 · TJM et prolongation','1er janv. 2027','30 juin 2027']], 'CM-2026-0046':[['Contrat de base','1er avr. 2026','31 mars 2027']], 'CM-2026-0049':[['Contrat de base','1er sept. 2025','31 août 2026'],['Avenant n° 1 · prolongation','1er sept. 2026','28 févr. 2027']], 'CM-2026-0053':[['Contrat de base','1er août 2026','31 janv. 2027']]};
+  const finCell = r => { if (r.arch) return `<span class="muted res-ic">${r.cat === 'Freelance' ? 'Fin de contrat' : 'Sortie'} le ${P.frD(r.archD)}</span>`; if (!r.mis) return `<span class="muted res-ic" data-tip="Pas de mission en cours">Intercontrat</span>`; const L = AV[r.mis] || [['Contrat de base','—',r.fin]], last = L[L.length - 1];
+    const ct = encodeURIComponent(JSON.stringify({t:'Fin de la mission actuelle', c:`${r.mis} · ${r.cl}`, rows:L.map((x, i) => ({n:x[0], v:`${x[1]} → ${x[2]}`, c:i === L.length - 1 ? 'var(--green-ink)' : 'var(--line-2)', raw:1})), tot:`Fin : ${r.fin} · selon ${/Avenant/.test(last[0]) ? 'l’' + last[0].split(' · ')[0].toLowerCase() : 'le contrat de base'}${r.finJ ? ` · dans ${r.finJ} jours` : ''}`}));
+    return `<span class="ct-g res-fd" tabindex="0" data-ct="${ct}" data-spec="res-fin">${K.due(r.finJ<=60?'y':'g',r.fin)}</span>`; };
+  const catCell = r => `<span data-spec="cat">${P.rhCatPill(P.RH_CAT_SRC[catOf(r)])}</span>`;
+  const table = K.table({spec:'table',title:'Salariés',cols:[{l:'Ressource',f:r=>`<b>${r.n}</b>${r.arch?` <span class="pill t-slate c-slate nd" data-tip-t="Archivée le ${P.frD(r.archD)}" data-tip="${r.archW}">${P.icon('file','s14')}Archivée</span>`:''}<div class="muted" style="font-size:12px">${r.soc}</div>`},{l:'Fin de mission',f:r=>catOf(r) === 'esn' ? finCell(r) : '<span class="muted">—</span>'},{l:'Catégorie',f:catCell},{l:'Mission',f:r=>r.mis?`<span class="mono">${r.mis}</span><div class="muted" style="font-size:12px">${r.cl}</div>`:`<span class="muted">${r.cl}</span>`},showCost?{l:'Coût mensuel',c:1,f:r=>{ const FL={'RES-040':[560,'Romain DUVAL'],'RES-041':[590]}[r.id]; if (stOf(r)==='Freelance') return FL?`<span class="res-cost" data-spec="cost" data-tip-t="Coût mensuel d’un freelance" data-tip="Tarif d’achat ${FL[0]} € HT par jour × 20 jours ouvrés. Facture du fournisseur, donc hors taxes.">${(FL[0]*20).toLocaleString('fr-FR')} € <small>HT</small></span>`:'<span class="res-cost muted">—</span>'; return (catOf(r)==='esn'||P.hasStrict('ADV','AD','SA'))&&r.cout?`<span class="res-cost" data-spec="cost" data-tip-t="Coût employeur mensuel" data-tip="Salaire brut et charges patronales, issu de PayFit.">${K.eur(r.cout)}</span>`:'<span class="res-cost muted" title="Non visible pour cette catégorie">—</span>'; }}:null,{l:'Voyants',f:r=>`<span data-spec="flags">${P.resWatch(r.id).length?P.resWatchTag(r.id, `PULSAR.nav('e-27-fiche-ressource.html?etat=surveiller')`):'<span class="pill t-green c-green nd">Rien à signaler</span>'}</span>`},canCat?{l:'',f:r=>`<button type="button" class="btn icon ghost sm" aria-label="Voir la fiche de ${r.n}" data-tip="Voir la fiche de la ressource" onclick="event.stopPropagation();PULSAR.nav('e-27-fiche-ressource.html')">${P.icon('eye','s16')}</button>`}:null].filter(Boolean),rows,rowE:'E-27'}).replace('<table class="tbl','<table data-noaug="1" data-flt="Aucun" class="tbl').replace('<th class="" >Coût mensuel','<th class="" style="text-align:center">Coût mensuel').replace('<table class="tbl stack">','<table class="tbl stack" data-tax="1">');
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['RH'],['Salariés']]) +
+    K.ph({eyebrow:'RH',title:'Salariés',sub:'Salariés des sociétés du groupe. La catégorie (ESN, Solution, Improductif) détermine qui remplit un CRA.'}) + `<div class="banner info" data-spec="res-fournisseurs" style="margin-bottom:var(--gap-blocks,20px)">${P.icon('truck')}<div class="bt"><b>Freelances, auto-entrepreneurs et portés</b><span>Ils ne sont pas salariés : ils se gèrent dans la rubrique Fournisseurs (fournisseur et contrat fournisseur lié à la mission).</span></div><a class="btn sm" href="e-24-fournisseurs.html" data-e="E-24">Voir les fournisseurs</a></div>` + filt + table +
+    '';
+  [0, 80, 250].forEach(d => setTimeout(() => { const box = document.getElementById('res-fr1'), q = document.querySelector('[data-spec="table"] .ch input.ctl[placeholder="Rechercher"]'); if (box && q && !box.contains(q)) { q.setAttribute('placeholder', 'Rechercher un salarié, une mission, un client'); q.classList.add('res-q'); box.appendChild(q); } }, d));
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

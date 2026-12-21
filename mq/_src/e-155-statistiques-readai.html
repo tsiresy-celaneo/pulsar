@@ -1,0 +1,23 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-155', parent:'E-141', titre:'Statistiques Read AI', url:'/confcall/statistiques', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','AV','AVS'],
+  etats:[['stats','Statistiques des ConfCall Read AI']],
+  refs:['Demande du 01/12/2026','D267'],
+  notes:['Statistiques des ConfCall Read AI agrégées sur une période, sur le modèle des statistiques des appels (E-139) : onglets Prospection, Sourcing, Commercial ; filtres période, personnes, comparaison de deux périodes. Pas d’issue (une ConfCall n’a pas d’issue). Rendu : assets/v2-statsplan.js (P.rsPage).'],
+  annotations:{
+    'rs-periode':{t:'Première et dernière ConfCall',d:'Même bloc que les statistiques des appels : un jour par colonne avec le nombre de ConfCall, jour le plus actif, totaux et moyenne.'},
+    'rs-jours':{t:'ConfCall par jour',d:'Barres par jour : organisées et reçues ; P2 en comparaison.'},
+    'rs-hist':{t:'Étalement des ConfCall par durée',d:'Histogramme par tranche de durée (moins de 15 min à plus de 90 min).'},
+    'rs-indicateurs':{t:'Indicateurs',d:'ConfCall effectuées, par jour ouvré, durée moyenne, temps total, interlocuteurs distincts, taux de rattachement, à confirmer, nouvelles fiches créées.'},
+    'rs-outils':{t:'Outils et sens',d:'Répartition Google Meet / Teams / Zoom et organisées / reçues.'}
+  },
+  doc:{but:'Suivre le volume et la durée des ConfCall Read AI sur une période.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR;
+P.renderers.push(function(){ (document.getElementById('root')||{}).innerHTML = P.rsPage(); setTimeout(() => document.querySelectorAll('.st-strip').forEach(P.stStrip), 30); });
+})();

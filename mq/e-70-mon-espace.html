@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon espace · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-70', titre:'Mon espace', url:'/moi', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['mission','En mission'],['intercontrat','En intercontrat'],['incomplet','Dossier incomplet (CRA bloqué)'],['a-lire','Nouveau document à lire'],['onboarding','Onboarding en cours'],['a-jour','Tout est à jour']],
+  refs:['F-141','RG-DOC-04','RG-CRA-01','RG-CRA-05','EM-10','EM-25'],
+  notes:['Accueil du salarié. Changez de rôle : un improductif (ADV, Commercial…) voit « Équipe interne » et pas de CRA (RG-CRA-05).','Toutes les tâches ouvrent directement l’écran concerné.'],
+  annotations:{
+    situation:{t:'Ma situation',d:'Mission en cours (nom du client) ou « Intercontrat » ; « Équipe interne » ou « Équipe forfait » selon la catégorie. Aucune donnée financière de mission (TJM, marge).',refs:['F-141','RG-SEC-02']},
+    todo:{t:'À faire',d:'CRA du mois, documents à renouveler, documents à lire. Chaque ligne ouvre directement l’objet.',refs:['F-141','EM-10','EM-25']},
+    dossier:{t:'Mon dossier est-il complet ?',d:'Toutes les pièces obligatoires validées et non expirées + documents obligatoires lus et signés. Sinon : CRA bloqué.',calc:'pièces valides + documents lus',refs:['RG-DOC-04','RG-CRA-01']},
+    tiles:{t:'Mes rubriques',d:'Accès en un clic à chaque rubrique de l’espace salarié, avec un compteur d’éléments en attente.',refs:['F-141']},
+    onb:{t:'Onboarding en cours',d:'Tant que l’onboarding n’est pas terminé, l’accueil renvoie vers l’étape où le salarié s’est arrêté.',refs:['F-140','UC-03']}
+  },
+  doc:{but:'Votre espace personnel : votre situation, ce qui vous attend et l’accès à toutes vos rubriques.',sections:[['Pourquoi garder un dossier complet ?','Tant qu’une pièce obligatoire manque ou a expiré, ou qu’un document obligatoire n’est pas lu, vous ne pouvez pas soumettre votre CRA. Nous vous prévenons 60, 30 et 7 jours avant chaque expiration.']]},
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><span class="cur" aria-current="page">Mon espace</span></nav>
+<div id="me-root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+P.renderers.push(function(etat){
+  const me = P.moiPersona(), D = P.DATES[P.date()];
+  const inter = etat==='intercontrat', inc = etat==='incomplet', ok = etat==='a-jour';
+  const docsALire = etat==='a-lire' ? 1 : 0;
+  if (etat==='onboarding') {
+    (document.getElementById('me-root')||{}).innerHTML = `<div class="card" data-spec="onb" style="padding:28px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,var(--surface) 50%,var(--mint) 100%)"><div style="flex:1;min-width:260px"><div class="eyebrow">Bienvenue chez ${M.societe}</div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.02em">${me.prenom}, terminons votre dossier d’accueil</h1><p class="sub" style="margin-top:8px;color:var(--ink-2)">Vous vous êtes arrêté(e) à l’étape 6 sur 15 : « Droit de travailler en France ». Comptez environ 12 minutes pour finir. Tout ce que vous avez saisi est enregistré.</p><div class="prog" style="height:10px;border-radius:999px;background:var(--surface-3);margin:16px 0;max-width:420px"><span style="display:block;height:100%;width:33%;background:var(--green);border-radius:999px"></span></div><a class="btn pri" href="e-71-onboarding.html" onclick="event.preventDefault();PULSAR.goto('e-71-onboarding.html','E-71','e6')">Reprendre à l’étape 6</a></div><div class="card" style="padding:16px;max-width:300px;box-shadow:none"><b>Une question ?</b><p class="muted" style="font-size:13px;margin-top:4px">${M.adv}, service administratif, vous répond.</p><a class="btn sm ghost" style="margin-top:10px" href="e-75-messages.html">Écrire au service administratif</a></div></div>`;
+    return;
+  }
+  const todo = [];
+  if (me.productif) todo.push(inc ? ['Soumettre mon CRA de novembre','Bloqué : pièce d’identité expirée','r:Bloqué','E-30','Voir pourquoi','calendar','coral'] : ok ? null : ['Compléter mon CRA de novembre','7 jours saisis sur 18,5','y:Avant le 30 nov.','E-30','Saisir mon CRA','calendar','amber']);
+  if (inc) todo.push(['Déposer ma nouvelle pièce d’identité','Expirée le 30 octobre','r:Expirée','E-72','Déposer','id','coral']);
+  else if (!ok) todo.push(['Renouveler ma pièce d’identité','Expire le 30 novembre · rappel 30 jours avant','g:Dans 20 jours','E-72','Mettre à jour','id','sky']);
+  if (docsALire) todo.push(['Lire le règlement intérieur (nouvelle version v03)','Obligatoire · accusé de lecture demandé','o:À lire','E-74','Lire','book','amber']);
+  if (!ok) todo.push(['Soumettre ma note de frais de novembre','3 dépenses · 159,76 €','g:Avant le 30 nov.','E-33','Ouvrir','receipt','green']);
+  const T = todo.filter(Boolean);
+  const pieces = M.dossier.pieces.filter(p=>p.oblig).length;
+  const dossierOk = !inc && !docsALire;
+  const tiles = [['E-30','Mon CRA',me.productif?(inc?'Bloqué':'Brouillon'):'Non concerné','calendar','green'],['E-33','Mes frais','3 dépenses','receipt','amber'],['E-72','Mon dossier',inc?'1 pièce expirée':'1 pièce à renouveler','id','sky'],['E-73','Mes documents','4 signés · 10 bulletins','file','violet'],['E-74','Informations entreprise',docsALire?'1 document à lire':'Tout est lu','book','teal'],['E-75','Écrire au service administratif','1 conversation en cours','mail','slate']].filter(t => me.productif || t[0]!=='E-30');
+  (document.getElementById('me-root')||{}).innerHTML = `
+  ${inc?`<div class="banner crit">${P.icon('lock')}<div class="bt"><b>Votre dossier n’est plus complet : vous ne pouvez pas soumettre votre CRA</b><span>Votre pièce d’identité a expiré le 30 octobre. Déposez la nouvelle : le blocage se lève dès que le service administratif la valide.</span></div><div class="ba"><a class="btn sm dark" href="e-72-mon-dossier.html" onclick="event.preventDefault();PULSAR.goto('e-72-mon-dossier.html','E-72','depot')">Déposer ma pièce</a></div></div>`:''}
+  ${docsALire?`<div class="banner warn">${P.icon('book')}<div class="bt"><b>Nouveau document à lire : règlement intérieur (v03)</b><span>Mise à jour des règles de télétravail et des horaires de référence. Un document obligatoire non lu rend votre dossier incomplet.</span></div><div class="ba"><a class="btn sm dark" href="e-74-informations-entreprise.html" onclick="event.preventDefault();PULSAR.goto('e-74-informations-entreprise.html','E-74','lecture')">Lire maintenant</a></div></div>`:''}
+  <section class="card" id="sit" data-spec="situation" style="padding:22px 24px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:linear-gradient(120deg,var(--surface) 55%,var(--mint) 100%)">
+    <div style="flex:1;min-width:240px"><div class="eyebrow">${P.icon('calendar','s14')}${D.jour} · ${P.state.soc}</div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.02em">Bonjour ${me.prenom}</h1>
+    <p class="sub" style="font-size:14px;color:var(--ink-2);margin-top:6px;max-width:60ch">${ok?'Tout est à jour : rien ne vous attend aujourd’hui.':T.length+' chose'+(T.length>1?'s':'')+' à faire. '+(inc?'Votre CRA est bloqué tant que votre pièce d’identité n’est pas renouvelée.':'Rien d’urgent.')}</p></div>
+    <div class="sit-cards">
+      ${me.productif?`<div class="card sit-c" style="min-width:220px"><div class="lbl">${inter?'Situation':'Mission en cours'}</div>${inter?`<b style="font-size:16px">Intercontrat</b><div class="muted" style="font-size:12.5px">Depuis le 3 novembre · la Delivery vous propose des missions</div>`:`<b style="font-size:16px">${M.mission.client}</b><div class="muted" style="font-size:12.5px">${M.mission.role} · jusqu’au ${M.mission.fin}</div>`}</div>`:`<div class="card sit-c" style="min-width:200px"><div class="lbl">Catégorie</div><b style="font-size:16px">Équipe interne</b><div class="muted" style="font-size:12.5px">Pas de CRA à remplir</div></div>`}
+      <div class="card sit-c"><div class="lbl">Manager</div><b style="font-size:16px">${me.productif?M.manager:'Mathieu DELIN'}</b><div class="muted" style="font-size:12.5px">${P.state.soc}</div></div>
+    </div></section>
+  <div class="grid g3">
+    <div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card" id="todo" data-spec="todo"><div class="ch"><span class="pi t-green c-green">${P.icon('check')}</span><div class="ch-txt"><h3>À faire</h3><div class="cs">Ce qui vous attend, dans l’ordre</div></div></div><div class="cb">${T.length?`<ul class="list">${T.map(t=>{const [c,l]=t[2].split(':');return `<li class="row"><span class="pi t-${t[6]} c-${t[6]}">${P.icon(t[5],'s16')}</span><span class="rt"><b>${t[0]}</b><small>${t[1]}</small></span><span class="due ${c}">${P.icon(c==='r'?'alert':'calendar','s14')}${l}</span><a class="btn sm soft" href="${P.href(t[3])}" data-e="${t[3]}">${t[4]}</a></li>`}).join('')}</ul>`:`<div class="empty"><div class="ill">${P.icon('check','s22')}</div><b>Rien à faire</b><span>Nous vous préviendrons dès qu’un document est à lire ou une pièce à renouveler.</span></div>`}</div></div>
+      <div class="grid g3" data-spec="tiles">${tiles.map(t=>`<a class="card kpi" href="${P.href(t[0])}" style="color:inherit;text-decoration:none"><span class="pi t-${t[4]} c-${t[4]}" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center">${P.icon(t[3])}</span><b style="font-size:14.5px;margin-top:6px">${t[1]}</b><span class="muted" style="font-size:12.5px">${t[2]}</span></a>`).join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card" id="dossier" data-spec="dossier"><div class="ch"><span class="pi ${dossierOk?'t-green c-green':'t-coral c-coral'}">${P.icon(dossierOk?'shield':'alert')}</span><div class="ch-txt"><h3>Mon dossier</h3><div class="cs">${dossierOk?'Complet':'Incomplet'}</div></div>${P.i('Dossier complet','Toutes les pièces obligatoires validées et non expirées, et tous les documents obligatoires lus et signés.','RG-DOC-04')}</div>
+        <div class="cb"><ul class="cond" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <li style="display:flex;gap:8px;color:${inc?'var(--coral-ink)':'var(--green-ink)'}">${P.icon(inc?'x':'check','s16')}${inc?`${pieces-1} pièces obligatoires valides sur ${pieces}`:`${pieces} pièces obligatoires valides`}</li>
+          <li style="display:flex;gap:8px;color:${docsALire?'var(--coral-ink)':'var(--green-ink)'}">${P.icon(docsALire?'x':'check','s16')}${docsALire?'1 document obligatoire à lire':'Documents obligatoires lus'}</li>
+          <li style="display:flex;gap:8px;color:var(--green-ink)">${P.icon('check','s16')}Dossier d’accueil signé le 5 janvier 2026</li></ul></div>
+        <div class="cf"><a class="btn sm ghost" href="e-72-mon-dossier.html">Voir mon dossier</a></div></div>
+      <div class="card"><div class="ch"><span class="pi t-slate c-slate">${P.icon('mail')}</span><div class="ch-txt"><h3>Une question ?</h3><div class="cs">${M.adv} · service administratif</div></div></div><div class="cb"><p class="muted" style="font-size:13px;margin-bottom:10px">Paie, absence, attestation, document, matériel : une réponse dans votre fil de messages.</p><a class="btn sm soft" href="e-75-messages.html" onclick="event.preventDefault();PULSAR.goto('e-75-messages.html','E-75','nouveau')">Écrire un message</a></div></div>
+    </div></div>`;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

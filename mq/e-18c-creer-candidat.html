@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajouter ou modifier un candidat · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-18C', parent:'E-18', titre:'Ajouter ou modifier un candidat', url:'/sourcing/candidats/nouveau', lot:3, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','DL','AV'],
+  etats:[['manuel','Création · formulaire vierge'],['linkedin','Création · depuis un profil LinkedIn'],['import','Création · depuis un CV analysé'],['modifier','Modification d’un candidat existant']],
+  refs:['F-128','RG-SEC-02'],
+  annotations:{
+    'crt-autres':{t:'Autres certifications',d:'Sous les certifications liées : texte libre (une par ligne) pour les certifications absentes du référentiel. En modification, on y voit et corrige ce que le candidat a saisi via le lien sécurisé (mention « saisi par le candidat » et date).',refs:['D276']},
+    'cc-etranger':{t:'Profil à l’étranger',d:'Dans Identité et coordonnées : interrupteur « Profil à l’étranger » (désactivé par défaut = candidat en France). Activé, un champ Pays facultatif apparaît. Si l’IA a estampillé le candidat (indicatif téléphonique étranger), une mention l’indique ; toute modification manuelle remplace l’estampille IA. Enregistré avec le formulaire (« Enregistrer les modifications »).',refs:['D270']},
+    'cc-certifications':{t:'Onglet Certifications',d:'À droite de l’onglet Tags. Recherche dans le référentiel puis « Ajouter » (ou Entrée) ; ✕ retire une certification ; année d’obtention facultative pour chacune. Comme le reste du formulaire, rien n’est enregistré avant « Enregistrer les modifications » (ou « Créer le candidat ») ; « Annuler » abandonne les changements. Une certification inconnue n’est pas créée ici : lien « Gérer les certifications » vers Paramètres › Certifications (nouvel onglet). Ouvert directement par « Modifier les certifications » de la fiche (?tab=certifications).',refs:['D268']},
+    tags:{t:'Compétences et tags',d:'Une ligne par catégorie de tags (ordre défini dans Paramètres › Tags candidats) : les 15 tags les plus utilisés en un clic, avec 4 niveaux d’expertise par clics successifs (Débutant, Intermédiaire, Avancé, Expert, code couleur et jauge), saisie avec autocomplétion pour chercher ou créer un tag, bouton « Tous » pour allumer / éteindre n’importe quel tag de la catégorie dans une popin. Les tags proposés par la source (CV ou LinkedIn) sont allumés et marqués.',refs:['D195']},
+    doublons:{t:'Doublon possible',d:'Bloc d’avertissement au-dessus des onglets quand un candidat existant ressemble à celui qu’on ajoute (même email, même téléphone, même profil LinkedIn, nom identique ou proche). Liens vers les fiches (nouvel onglet) avec le motif de la ressemblance. La croix ferme l’avertissement si le doublon n’est pas justifié (tracé).',refs:['D214']},
+    onglets:{t:'Onglets communs avec la fiche',d:'Création et modification utilisent les mêmes onglets que la fiche candidat : Profil, Expérience, Tags, Localisation, Hobbies, CV (création) ou CV et versions (modification), Positionnements. Les onglets Appels et ConfCall n’existent qu’en consultation (alimentés par Aircall et Read AI). Chaque donnée saisie ici est affichée au même endroit dans la fiche (D210).',refs:['D210']},
+    source:{t:'Source',d:'Rappel du point de départ (LinkedIn, CV ou formulaire vierge). Dans le formulaire, un CV déposé ou une URL LinkedIn saisie sont enregistrés sans analyse IA et ne modifient pas les champs ; le préremplissage IA n’est déclenché que depuis la popin « Ajouter un candidat » de la liste.',refs:['D194','D213']},
+    cv:{t:'Analyse du CV',d:'Le CV déposé est lu par l’IA, qui propose identité, titre, expérience et compétences ; chaque champ reste à vérifier.',refs:['F-128']}
+  },
+  doc:{but:'Ajouter un candidat à la CVthèque, depuis son profil LinkedIn, son CV ou à la main, avec ses tags.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.cvAttach = () => { P.state.cvAtt = 1; P.apply(); P.toast(P.etat()==='modifier' ? 'Nouvelle version du CV déposée (v03) · les champs de la fiche ne sont pas modifiés' : 'CV joint au candidat · pas d’analyse IA : les champs saisis ne sont pas modifiés', null, 'info'); };
+P.dupClose = () => { P.state.dupX = Object.assign({}, P.state.dupX, {[P.etat()]:1}); P.apply(); P.toast('Avertissement fermé : doublon écarté (tracé dans l’historique du candidat)', null, 'info'); };
+P.ccTab = t => { if (P.expGrab) P.expGrab(); const hb = document.getElementById('ihb'); if (hb) P.state.ccHob = hb.value; P.state.ccTab = t; P.apply(); scrollTo(0,0); };
+P.renderers.push(function(etat){
+  const ed = etat==='modifier', im = etat==='import', li = etat==='linkedin', pre = im || li, ia = im ? {help:'Proposé par l’IA'} : li ? {help:'Récupéré depuis LinkedIn'} : {};
+  const C0 = P.CANDIDATS[0];
+  const D = ed ? {fn:'Antoine',ln:'MORIN',em:'a.morin@exemple.fr',tel:'06 12 34 56 78',li:'https://www.linkedin.com/in/antoine-morin',t:C0.t,xp:C0.xp,syn:'Développeur React senior, 9 ans d’expérience dont 4 en lead technique. Refontes d’espaces clients dans la banque et l’industrie. Attaché à l’accessibilité et aux tests.',tjm:C0.tjm,sal:C0.sal,geo:C0.geo,av:C0.av}
+    : im ? {fn:'Hugues',ln:'TESSIER',em:'h.tessier@exemple.fr',tel:'06 •• •• •• ••',li:'',t:'Développeur Java senior',xp:'10 ans',syn:'Développeur Java senior, 10 ans d’expérience dans la banque et les paiements ; microservices Spring Boot et Kafka.',tjm:'650 €',sal:'56 k€',geo:{lat:45.7597,lng:4.8422,adr:'8 rue Pasteur, 69007 Lyon'},tags:[['tech',[['Java',4],['Spring Boot',4],['Kafka',3],['Kubernetes',2],['SQL',3]]],['fonc',[['Banque',3],['Paiement',2]]],['ia',[['IA générative',1]]],['soft',[['Rigueur',3],['Autonomie',3]]]]}
+    : li ? {fn:'Pauline',ln:'RENAUD',em:'',tel:'',li:P.state.cvLi || 'https://www.linkedin.com/in/pauline-renaud',t:'Lead data engineer',xp:'8 ans',syn:'Lead data engineer, 8 ans d’expérience en assurance ; pipelines Spark et Airflow sur AWS.',tjm:'',sal:'',geo:{lat:47.2184,lng:-1.5536,adr:'Nantes'},tags:[['tech',[['Python',4],['Spark',3],['Airflow',3],['AWS',2]]],['fonc',[['Assurance',3]]],['ia',[['Machine learning',2],['LLM',1]]],['soft',[['Leadership',3],['Anglais courant',3]]]]}
+    : {fn:'',ln:'',em:'',tel:'',li:'',t:'',xp:'',syn:'',tjm:'',sal:'',geo:null,tags:[]};
+  if (P._cvcE !== etat) { P.certDraft(ed ? C0.id : ''); P.state.ccEtr = ed && P.etrOf(C0.id) ? Object.assign({}, P.etrOf(C0.id)) : null; }
+  if (P._cvcE !== etat) { P.state.cvAtt = 0; P.state.dupX = {}; P.state.ccExp = JSON.parse(JSON.stringify(P.CV_EXP[ed ? 'ed' : etat] || [])); P.state.ccHob = ed ? P.HOBBY : ''; const T = P.TG(); P.tpSet(ed ? Object.entries(P.TG().links[C0.id] || {}) : D.tags.flatMap(([c, l]) => l.map(([n, lv]) => [(T.tags.find(t => t.c===c && t.n===n) || P.tgNew(c, n)).id, lv]))); P._tpSrc = im ? 'IA' : li ? 'in' : ''; P._cvcE = etat; P.state.ccTab = (() => { try { const t = new URLSearchParams(location.search).get('tab'); return ['profil','experience','tags','certifications','localisation','hobbies','cv','positionnements'].includes(t) ? t : 'profil'; } catch(x){ return 'profil'; } })(); P.state.locG = D.geo ? Object.assign({}, D.geo) : null; P.state.locOk = ed ? 1 : 0; }
+  const tab = P.state.ccTab || 'profil';
+  const source = im ? `<div class="src-ok">${P.icon('check','s22')}<div style="flex:1"><b>CV_Hugues_TESSIER.pdf</b><div class="muted" style="font-size:var(--fs-sm)">Analysé par l’IA · champs et tags proposés à vérifier ; le CV est enregistré dans l’onglet CV</div></div></div>`
+    : li ? `<div class="src-ok">${P.icon('link','s22')}<div style="flex:1;min-width:0"><b>Profil LinkedIn récupéré</b><div class="muted src-url" style="font-size:var(--fs-sm)">${D.li} · email et téléphone non fournis par LinkedIn</div></div></div>`
+    : `<div class="src-blank"><span>${P.icon('edit','s16')}Formulaire vierge.</span><span class="muted">Un CV déposé dans l’onglet CV ou une URL LinkedIn saisie ici sont simplement enregistrés : ils ne modifient pas les champs. Le préremplissage IA se fait uniquement depuis « Ajouter un candidat » de la liste.</span></div>`;
+  const S = {
+    profil:[
+      ...(ed ? [] : [{t:'Source',d: im ? 'CV (PDF ou Word, 10 Mo maximum).' : li ? 'Profil LinkedIn.' : 'Aucune source.',spec: im ? 'cv' : 'source',html: source}]),
+      {t:'Statut actuel',d:'Freelance ou salarié en CDI aujourd’hui ; affiché partout (liste, fiche, carte).',spec:'cc-statut',html: P.statField(ed ? C0 : (im ? {stat:'CDI'} : li ? {stat:'CDI'} : null),'cs')},
+      {t:'Identité et coordonnées',spec:'cc-identite',html: G(160,F('ip','Prénom',D.fn,Object.assign({req:1},pre?ia:{}))+F('in','Nom',D.ln,Object.assign({req:1},pre?ia:{})))+G(200,F('ie','Email',D.em,li?{req:1,help:'Non fourni par LinkedIn : à demander au candidat.'}:Object.assign({req:1},ia))+F('itl','Téléphone',D.tel,{help:'Sert au rattachement automatique des appels Aircall.'}))+F('ili','Profil LinkedIn',D.li,{help:'Facultatif'})+P.etrForm('')},
+      {t:'Profil',html: F('it','Titre',D.t,ia)+F('isy','Synthèse',D.syn,Object.assign({area:6},ia))},
+      {t:'Disponibilité et prétentions',spec:'cc-pretentions',html: P.avField(ed ? C0 : null,'av') + (() => { const num = v => String(v||'').replace(/[^\d]/g,''), kfmt = v => { const n = num(v); return n ? (String(v).includes('k') ? (+n*1000) : +n).toLocaleString('fr-FR') : ''; }, onF = ed ? C0.fl : !!D.tjm, onC = ed ? C0.cdi : !!D.sal;
+        const sfx = (id, lbl, val, unit) => `<div class="field"><label for="${id}">${lbl}</label><div class="sfx"><input class="ctl" id="${id}" inputmode="numeric" value="${val}"><span class="sfx-u">${unit}</span></div></div>`;
+        return `<div class="op-grid"><div class="op-col">${P.openSw('ofl','Ouvert au freelance', onF,'op-tjm')}<div id="op-tjm" ${onF ? '' : 'hidden'}>${sfx('itj','TJM souhaité HT', num(D.tjm) ? (+num(D.tjm)).toLocaleString('fr-FR') : '', '€ HT / jour')}</div></div><div class="op-col">${P.openSw('ocdi','Ouvert au CDI', onC,'op-sal')}<div id="op-sal" ${onC ? '' : 'hidden'}>${sfx('isa','Salaire souhaité brut annuel', kfmt(D.sal), '€ brut / an')}</div></div></div>`; })()},
+    ],
+    experience:[{t:'Expériences',d:'Une expérience = un poste dans une entreprise sur un projet donné : titre, entreprise, projet, période, description courte et description longue. Les flèches changent l’ordre.',spec:'cc-experience',html: P.expForm()}],
+    tags:[{t:'Compétences et tags',d:'Quatre catégories (techniques, fonctionnelles, IA, soft skills). Un clic allume le tag (Débutant), chaque clic suivant monte le niveau jusqu’à Expert puis revient à Débutant ; ✕ le retire. Tapez pour chercher ou créer ; « Tous » ouvre la liste complète.',spec:'tags',html: `<div class="tp-leg">${P.lvLegend()}</div>` + P.tpHtml()}],
+    certifications:[{t:'Certifications',d:'Certifications du candidat, sans niveau. Rechercher dans le référentiel puis « Ajouter » (ou Entrée) ; ✕ retire la certification. Une certification absente du référentiel se crée dans Paramètres › Certifications (lien « Gérer les certifications », nouvel onglet).',spec:'cc-certifications',html: P.certForm(ed ? C0.id : '')}],
+    hobbies:[{t:'Hobbies',d:'Champ libre : centres d’intérêt, sports, engagements associatifs.',spec:'cc-hobbies',html: K.field('ihb','Hobbies',P.state.ccHob||'',{area:5})}],
+    localisation:[{t:'Localisation',d:'Adresse, puis position sur la carte : le repère se déplace à la souris ; « Valider la localisation » confirme la position.',spec:'cc-localisation',html: (() => { const g = P.state.locG; return `<div class="field"><label for="loc-a">Adresse du candidat</label><div style="display:flex;gap:8px"><input class="ctl" id="loc-a" value="${g ? g.adr : ''}" placeholder="Numéro, rue, code postal, ville" onkeydown="if(event.key==='Enter'){event.preventDefault();PULSAR.locGo()}"><button type="button" class="btn soft" onclick="PULSAR.locGo()">${P.icon('search','s14')}Localiser</button></div></div>` + (g ? P.mapSvg({id:'locm', pins:[{id:'me', lat:g.lat, lng:g.lng}], center:g, km:P.state.mapKm, drag:true}) + `<div class="loc-bar"><p class="loc-ll">Latitude <b id="loc-lat">${g.lat.toFixed(5)}</b> · Longitude <b id="loc-lng">${g.lng.toFixed(5)}</b></p>${P.locSt()}<button type="button" class="btn pri sm" onclick="PULSAR.locVal()">${P.icon('check','s14')}Valider la localisation</button></div>` : `<p class="muted" style="font-size:var(--fs-sm)">Saisissez une adresse puis « Localiser » pour placer le candidat sur la carte.</p>`); })()}],
+    cv:[{t: ed ? 'CV et versions' : 'CV',d: ed ? 'La version la plus récente est utilisée pour le dossier de compétences ; les anciennes versions sont conservées.' : 'PDF ou Word, 10 Mo maximum. L’historique des versions apparaîtra après la création.',spec:'cc-cv',html: (ed ? P.cvVersFull() + '<div style="height:10px"></div>' : '') + (im ? `<div class="src-ok">${P.icon('file','s22')}<div style="flex:1"><b>CV_Hugues_TESSIER.pdf</b><div class="muted" style="font-size:var(--fs-sm)">Version 1 · sera enregistrée à la création</div></div>${K.btn('Remplacer',{cls:'sm ghost'})}</div>` : `<div class="cc-drop">${P.icon('upload','s22')}<div>${ed ? 'Déposer une nouvelle version du CV' : 'Glissez le CV ici'} ou <a href="#" onclick="event.preventDefault();PULSAR.cvAttach()">choisissez un fichier</a></div></div>`) + (P.state.cvAtt && !ed && !im ? `<div class="src-ok" style="margin-top:10px">${P.icon('file','s22')}<div style="flex:1"><b>CV_candidat.pdf</b><div class="muted" style="font-size:var(--fs-sm)">Joint au candidat · version 1 · aucune analyse IA, les champs saisis sont conservés</div></div></div>` : '')}],
+    positionnements:[{t:'Positionnements',d:'Facultatif à la création.',spec:'cc-pos',html: (ed ? K.rows([{ic:'briefcase',tone:'green',t:'BES-0217 · Développeur React senior',s:'Groupe Hélios · candidat présenté le 7 nov.',right:P.badge('Positionnement','Candidat présenté')}]) + '<div style="height:10px"></div>' : '') + P.pk('ib','besoin', ed ? 'Positionner sur un autre besoin' : 'Positionner sur un besoin','',{help:'Recherche par intitulé, client, lieu ou référence ; les besoins dont le délai est court sont signalés.'})}]
+  };
+  const DUPS = im ? [['CAN-0987','Hugues TESSIER','Développeur Java · Lyon · ajouté le 14 mars 2025','Même email (h.tessier@exemple.fr) et même nom'],['CAN-1044','Hugo TESSIER','Développeur back-end Java · Villeurbanne · ajouté le 2 sept. 2026','Même téléphone et nom proche']]
+    : li ? [['CAN-1118','Pauline RENAUD','Data engineer · Nantes · ajoutée le 6 oct. 2026','Même profil LinkedIn']] : [];
+  const dupHtml = DUPS.length && !(P.state.dupX||{})[etat] ? `<div class="dup-w" role="alert" data-spec="doublons"><span class="dup-ic">${P.icon('alert','s22')}</span><div class="dup-b"><b>Doublon possible : ${DUPS.length > 1 ? DUPS.length + ' candidats ressemblent' : 'un candidat ressemble'} à celui que vous ajoutez</b><span>Vérifiez avant de créer un second dossier. Les fiches s’ouvrent dans un nouvel onglet.</span><ul>${DUPS.map(d => `<li><a href="e-19-fiche-candidat.html" target="_blank" rel="noopener"><span class="tag mono">${d[0]}</span> <b>${d[1]}</b> ${P.icon('arrow-right','s14')}</a><span class="muted">${d[2]}</span><span class="dup-why">${d[3]}</span></li>`).join('')}</ul></div><button type="button" class="btn icon ghost dup-x" aria-label="Ce n’est pas un doublon : fermer l’avertissement" data-tip="Ce n’est pas un doublon : fermer l’avertissement" onclick="PULSAR.dupClose()">${P.icon('x','s16')}</button></div>` : '';
+  const tabs = [['profil','Profil'],['experience','Expérience',(P.state.ccExp||[]).length],['tags','Tags',P._tp.size],['certifications','Certifications',(P.state.ccCert||[]).length],['localisation','Localisation'],['hobbies','Hobbies'],['cv', ed ? 'CV et versions' : 'CV'],['positionnements','Positionnements']];
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs: ed ? [['Accueil','e-02-ma-journee.html'],['Sourcing'],['CVthèque','E-18'],['Antoine MORIN','E-19'],['Modifier']] : [['Accueil','e-02-ma-journee.html'],['Sourcing'],['CVthèque','E-18'],['Ajouter un candidat']],
+    eyebrow: ed ? 'Candidat · ' + C0.id : 'Sourcing', title: ed ? 'Modifier · Antoine MORIN' : 'Ajouter un candidat',
+    sub: ed ? 'Mêmes onglets que la fiche ; les appels et ConfCall restent consultables dans la fiche.' : im ? 'Champs et tags proposés depuis le CV : vérifiez-les avant de créer le candidat.' : li ? 'Champs et tags récupérés depuis LinkedIn : complétez l’email et le téléphone.' : 'Saisie directe, par exemple pendant un appel : les tags se cochent en un clic.',
+    back: ed ? ['Fiche du candidat','E-19'] : ['CVthèque','E-18'],
+    banner: dupHtml + `<div data-spec="onglets">${K.tabs(tabs, tab, 'PULSAR.ccTab')}</div>`,
+    sections: S[tab],
+    aside: (pre && !DUPS.length ? K.card('Doublons',`<p class="muted" style="font-size:var(--fs-sm2);margin:0">Aucun candidat avec cet email, ce nom ou ce profil LinkedIn dans la CVthèque.</p>`,{ic:'search',tone:'green'}) : '') + (ed ? '' : K.next(null,['Le candidat entre dans la CVthèque avec ses tags.','Il est retrouvé par les filtres par tags et la recherche IA.','Ses appels Aircall se rattachent automatiquement par son téléphone.'])),
+    topBar:1,
+    submit:[ed ? 'Enregistrer les modifications' : 'Créer le candidat',"PULSAR.cvCreate()"]
+  });
+  if (tab==='localisation') P.locWire();
+});
+P.cvCreate = () => { const n = P._tp.size; if (P.etat()==='modifier') { const C0 = P.CANDIDATS[0]; P.TG().links[C0.id] = Object.fromEntries(P._tp); P.certCommit(C0.id); { const M = P.ETR(); if (P.state.ccEtr) M[C0.id] = Object.assign({}, P.state.ccEtr); else delete M[C0.id]; } if (P.state.locG) C0.geo = Object.assign({}, P.state.locG); P.done(`Antoine MORIN modifié · ${n} tag${n>1?'s':''}`,'e-19-fiche-candidat.html','E-19','profil'); return; } P.done(`Candidat créé : CAN-1193 · ${n} tag${n>1?'s':''} liés`,'e-18-candidats.html','E-18','cvtheque'); };
+
+
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

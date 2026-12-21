@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Créer une société · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-10C', parent:'E-10', titre:'Créer une société', url:'/crm/comptes/nouveau', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['saisie','Saisie'],['doublon','Doublon détecté'],['client','Société cliente (facturation)'],['etranger','Société hors France']],
+  refs:['F-120','RG-CRM-01'],
+  annotations:{
+    foreign:{t:'Société hors France',d:'Case à cocher : remplace le SIREN par le pays et le numéro d’identification de la société (obligatoires). Seul cas où une société peut être enregistrée sans lien avec la base INSEE.',refs:['D187']},
+    'societe-liaison':{t:'Base INSEE',d:'Même composant que partout ailleurs : interrupteur « Liée à la base INSEE », recherche Sirene (nom, SIREN, SIRET, TVA), contrôle « déjà dans le CRM » ; création impossible sans liaison INSEE, sauf société étrangère.',refs:['D187']},
+    ident:{t:'Identification',d:'Raison sociale obligatoire et unique ; le domaine email rattache automatiquement les RDV et les emails ; le SIREN complète les données légales.',refs:['F-120','RG-CRM-01']},
+    dup:{t:'Contrôle de doublon',d:'Pulsar compare raison sociale, SIREN et domaine email aux comptes existants avant l’enregistrement.',refs:['RG-CRM-01']},
+    fact:{t:'Facturation',d:'Obligatoire avant la première facture d’un client : adresse, conditions de paiement, destinataires des factures.',refs:['F-120']}
+  },
+  doc:{but:'Créer un prospect ou un client, sans doublon, avec son propriétaire et sa BU.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+P.e10cOk = () => { const sw = document.getElementById('cso-lk'), z = document.getElementById('cso-soc'), ck = document.getElementById('cso-lk-fr'), v = id => ((document.getElementById(id) || {}).value || '').trim();
+  if (ck && ck.checked) { if (!v('cso-in')) return P.toast('Indiquez le nom de la société étrangère', null, 'warn'); if (!v('cso-lk-fr-n')) return P.toast('Indiquez le numéro d’identification de la société étrangère', null, 'warn'); return P.done('Société étrangère créée', 'e-11-fiche-compte.html', 'E-11', 'synthese'); }
+  if (!(sw && sw.getAttribute('aria-checked') === 'true' && z && z.dataset.soc)) return P.toast('Recherchez et liez la société dans la base INSEE (ou cochez « Société étrangère »)', null, 'warn');
+  P.done(`Société ${z.dataset.soc} créée (SIREN ${z.dataset.sir})`, 'e-11-fiche-compte.html', 'E-11', 'synthese'); };
+
+P.renderers.push(function(etat){
+  const dup = etat==='doublon', cli = etat==='client', fr = etat==='etranger';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['CRM'],['Sociétés','E-10'],['Créer une société']],
+    eyebrow:'CRM', title:'Créer une société', sub:'Un prospect ou un client. Pulsar vérifie les doublons avant l’enregistrement.',
+    back:['Sociétés','E-10'],
+    banner: dup ? K.banner('crit','Cette société existe déjà','« Groupe Pharmavie » est un prospect de Guillaume PICARD depuis le 12 sept. 2026. Ouvrez-le plutôt que d’en créer un second.',K.btn('Ouvrir la société existante',{cls:'sm dark',e:'E-11'}),'dup') : '',
+    sections:[
+      {t:'Identification',d:'Le nom tel qu’il apparaîtra partout dans Pulsar.',spec:'ident',html:
+        P.socField('cso', fr?'Helvetia Conseil':dup?'Groupe Pharmavie':cli?'MUTUELLE DES HAUTS-DE-SEINE':'', cli?'775 671 845':'', {crm:1, label:'Raison sociale'})+
+        (dup?`<p class="help" style="color:var(--coral-ink);margin:-4px 0 10px">Une société « Groupe Pharmavie » existe déjà.</p>`:'')+
+        G(200,F('ct','Type',cli?'Client':'Prospect',{sel:['Prospect','Client']}))+
+        F('cd','Domaine email',fr?'helvetia-conseil.example':dup?'pharmavie.example':cli?'mhs.example':'ponant-assurances.example',{help:'Sert à rattacher automatiquement RDV et emails'})},
+      {t:'Entreprise',d:'Pour segmenter le portefeuille et les campagnes.',html:
+        G(200,F('se','Secteur',cli?'Assurance':'Assurance',{sel:['Assurance','Banque','Énergie','Industrie','Santé','Transport','Secteur public','Autre']})+F('ef','Effectif','1 000 à 4 999',{sel:['Moins de 250','250 à 999','1 000 à 4 999','5 000 et plus']}))+
+        G(200,F('vi','Ville du siège',cli?'Nanterre':'Brest')+F('sw','Site web',cli?'www.mhs.example':'www.ponant-assurances.example'))},
+      {t:'Rattachement',d:'Qui suit la société et d’où il vient.',html:
+        G(200,F('co','Propriétaire',P.persona().n.includes('FAURE')?'Selim BOUAILA':'Selim BOUAILA',{req:1,sel:['Selim BOUAILA','Sophie GIRAUD','Nathalie GARNIER','Guillaume PICARD']})+F('bu','BU','BU ESN',{req:1,sel:['BU ESN','BU Data & IA']}))+
+        F('or','Origine','Prospection directe',{sel:['Prospection directe','RDV SDR','Partenaire SDR','Salon','Recommandation','Site web']})},
+      {t:'Facturation',d:cli?'Obligatoire pour un client : sans elle, la première facture est bloquée.':'À compléter quand le prospect devient client.',spec:'fact',html: cli ?
+        F('fa','Adresse de facturation','21 rue de l’Exemple, 92000 Nanterre',{req:1})+
+        G(200,F('fc','Conditions de paiement','45 jours fin de mois',{req:1,sel:['30 jours net','45 jours fin de mois','60 jours net']})+F('fm','Email des factures','factures@mhs.example',{req:1}))+
+        F('fp','Portail de dépôt des factures','Aucun',{sel:['Aucun','Chorus Pro','Portail fournisseur client']})
+        : `<p class="muted" style="font-size:13px;margin:0">Rien à saisir pour un prospect.</p>`}
+    ],
+    aside: K.card('Contrôle de doublon',dup?K.rows([{ic:'alert',tone:'coral',t:'Groupe Pharmavie',s:'Prospect · Guillaume PICARD · même domaine email'}]):`<p class="muted" style="font-size:12.5px;margin:0">Aucune société proche trouvée (raison sociale, SIREN, domaine email).</p>`,{ic:'search',tone:dup?'coral':'green',spec:'dup'}) +
+      K.next(null,['La société apparaît dans votre portefeuille et dans la recherche globale.','Les emails et RDV du domaine sont rattachés automatiquement.','Ajoutez ensuite les contacts et une première affaire.']),
+    submit: dup ? null : ['Créer la société',"PULSAR.e10cOk()"]
+  });
+  /* Même logique qu'ailleurs : société liée à la base INSEE (recherche Sirene), ou société étrangère ; création directe : liaison INSEE activée d'office */
+  setTimeout(() => { const sw = document.getElementById('cso-lk'); if (!sw) return; if (etat === 'saisie' && sw.getAttribute('aria-checked') !== 'true') { P.socLk('cso'); P.socSir && P.socSir('cso', 1); }
+    if (fr) { const ck = document.getElementById('cso-lk-fr'); if (ck && !ck.checked) { ck.checked = true; ck.dispatchEvent(new Event('change')); const pz = document.getElementById('cso-lk-fr-p'), nz = document.getElementById('cso-lk-fr-n'); if (pz) pz.value = 'Suisse'; if (nz) nz.value = 'CHE-105.932.180'; } } }, 60);
+});
+
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

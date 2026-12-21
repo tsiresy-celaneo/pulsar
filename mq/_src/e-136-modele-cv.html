@@ -1,0 +1,40 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-136', titre:'Modèle CV', url:'/modeles/cv', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU'],
+  etats:[["modele", "Modèle actuel"], ["apercu", "Visualiser le modèle"], ["maj", "Mettre à jour le modèle"]],
+  refs:["Demande du 25/11/2026", "D225", "D226"],
+  notes:['Modèle utilisé par l’IA pour générer les CV au format CELANEO (Word et PDF). Les valeurs dynamiques sont entre crochets ; les informations du commercial sont celles de la personne choisie à la génération. Rendu : _src/e-136-modele-cv.html.'],
+  annotations:{
+    modele:{t:'Modèle actuel',d:'Fichier PDF en vigueur, version, date et auteur du dépôt ; Visualiser (aperçu) et Télécharger.',refs:['D226']},
+    champs:{t:'Valeurs dynamiques',d:'Entre crochets dans le modèle ; remplacées à la génération par les données du candidat et par celles du référent choisi (nom, fonction, email, téléphones).',refs:['D226']},
+    maj:{t:'Mise à jour',d:'Dépôt d’un nouveau PDF : il devient le modèle en vigueur pour les générations suivantes ; les versions précédentes restent dans l’historique. Les CV déjà générés ne changent pas.',refs:['D226']}
+  },
+  doc:{but:'Tenir à jour le modèle de CV CELANEO utilisé par l’IA.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.state.cvTpl = P.state.cvTpl || [{v:'v04', f:'Modele_CV_CELANEO_v04.pdf', d:'2026-10-02', by:'Mathieu DELIN', sz:'420 Ko'},{v:'v03', f:'Modele_CV_CELANEO_v03.pdf', d:'2026-03-18', by:'Mathieu DELIN', sz:'405 Ko'},{v:'v02', f:'Modele_CV_CELANEO_v02.pdf', d:'2025-06-05', by:'Sophie GIRAUD', sz:'398 Ko'}];
+const F = [['Candidat',[['[PRENOM_CANDIDAT]','Prénom du candidat'],['[NOM_CANDIDAT]','Nom du candidat (ou initiales si anonymisé)'],['[TITRE]','Titre du profil'],['[ANNEES_EXPERIENCE]','Années d’expérience'],['[SYNTHESE]','Synthèse du profil'],['[DISPONIBILITE]','Disponibilité'],['[EXPERIENCES]','Bloc répété : titre, entreprise, projet, période, description'],['[COMPETENCES_TECHNIQUES]','Tags et niveaux'],['[COMPETENCES_FONCTIONNELLES]','Tags et niveaux'],['[COMPETENCES_IA]','Tags et niveaux'],['[SOFT_SKILLS]','Tags'],['[FORMATIONS]','Formations et certifications'],['[LANGUES]','Langues']]],
+  ['Commercial en charge (choisi à la génération)',[['[NOM_COMMERCIAL]','Prénom et nom'],['[FONCTION_COMMERCIAL]','Fonction (Directeur du développement, Commercial ESN…)'],['[EMAIL_COMMERCIAL]','Email professionnel'],['[TEL_MOBILE_COMMERCIAL]','Téléphone mobile'],['[TEL_FIXE_COMMERCIAL]','Téléphone fixe']]],
+  ['Document',[['[DATE_GENERATION]','Date de génération'],['[REFERENCE_BESOIN]','Besoin visé, si le CV est généré pour un positionnement']]]];
+P.tplView = () => K.modal('tplv', P.state.cvTpl[0].f, `<div class="cvp"><div class="cvp-page tpl"><div class="cvp-h"><b>[PRENOM_CANDIDAT] [NOM_CANDIDAT]</b><span>[TITRE] · [ANNEES_EXPERIENCE] d’expérience</span><span>Disponibilité : [DISPONIBILITE]</span></div><h4>Synthèse</h4><p>[SYNTHESE]</p><h4>Expériences</h4><p><b>[EXPERIENCE.TITRE]</b> · [EXPERIENCE.ENTREPRISE] · [EXPERIENCE.PERIODE]<br>[EXPERIENCE.PROJET] — [EXPERIENCE.DESCRIPTION]</p><h4>Compétences</h4><p>Techniques : [COMPETENCES_TECHNIQUES]<br>Fonctionnelles : [COMPETENCES_FONCTIONNELLES]<br>IA : [COMPETENCES_IA]<br>Savoir-être : [SOFT_SKILLS]</p><h4>Formation et langues</h4><p>[FORMATIONS] · [LANGUES]</p><div class="tpl-foot"><b>Votre contact CELANEO</b><span>[NOM_COMMERCIAL] · [FONCTION_COMMERCIAL]</span><span>[EMAIL_COMMERCIAL] · [TEL_MOBILE_COMMERCIAL] · [TEL_FIXE_COMMERCIAL]</span><small>CELANEO TECH · document généré le [DATE_GENERATION]</small></div></div></div>`,
+  `<button type="button" class="btn" onclick="PULSAR.K.clear('tplv');if(PULSAR.etat()==='apercu')PULSAR.setEtat('modele')">Fermer</button><button type="button" class="btn pri" onclick="PULSAR.toast('Téléchargement du modèle',null,'info')">${P.icon('download','s14')}Télécharger</button>`, {w:720, spec:'modele', close:"PULSAR.K.clear('tplv');if(PULSAR.etat()==='apercu')PULSAR.setEtat('modele')"});
+P.tplUp = () => K.modal('tplu', 'Mettre à jour le modèle de CV', `<p class="help" style="margin:0 0 10px">Déposez le nouveau modèle au format PDF. Conservez les valeurs dynamiques entre crochets (liste à droite de la page) : l’IA les remplace à la génération.</p><button type="button" class="cc-drop" style="width:100%;font:inherit;background:none;cursor:pointer" onclick="PULSAR.tplUpOk()">${P.icon('upload','s22')}<span>Glissez le PDF ici ou choisissez un fichier</span></button>`, `<button type="button" class="btn" onclick="PULSAR.K.clear('tplu');if(PULSAR.etat()==='maj')PULSAR.setEtat('modele')">Annuler</button>`, {w:520, spec:'maj', close:"PULSAR.K.clear('tplu');if(PULSAR.etat()==='maj')PULSAR.setEtat('modele')"});
+P.tplUpOk = () => { const n = +P.state.cvTpl[0].v.slice(1) + 1, v = 'v' + String(n).padStart(2, '0'); P.state.cvTpl.unshift({v, f:`Modele_CV_CELANEO_${v}.pdf`, d:P.TODAY, by:'Vous', sz:'431 Ko'}); K.clear('tplu'); P.setEtat('modele'); P.toast(`Nouveau modèle en vigueur : Modele_CV_CELANEO_${v}.pdf · 14 valeurs dynamiques reconnues`); };
+P.renderers.push(function(etat){
+  const T = P.state.cvTpl, cur = T[0];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Modèle CV']]) +
+    K.ph({eyebrow:'Modèles',title:'Modèle CV',sub:'Modèle utilisé par l’IA pour générer les CV au format CELANEO, en Word et en PDF.',actions:`<button type="button" class="btn pri" onclick="PULSAR.tplUp()">${P.icon('upload','s16')}Mettre à jour le modèle</button>`}) +
+    `<div class="grid g3"><div class="span2" style="display:flex;flex-direction:column;gap:16px;min-width:0">` +
+    K.banner('info','Comment fonctionne le modèle','Ce PDF sert de gabarit : l’IA en reprend la mise en page et remplace les valeurs dynamiques écrites entre crochets, par exemple [NOM_CANDIDAT] ou [EMAIL_COMMERCIAL]. Les informations du commercial en charge (nom, fonction, email, téléphones) ne sont pas figées : lors de chaque génération, depuis la fiche du candidat, on choisit la personne CELANEO qui apparaîtra sur le CV.') +
+    P.CV_RULE + K.card('Modèle en vigueur', `<div class="cvv"><div class="cvv-r cur"><span class="cvv-ic">${P.icon('file','s16')}</span><div class="cvv-t"><b>${cur.f}</b><span>Version ${cur.v} · déposée le ${P.fmtD(cur.d)} par ${cur.by} · ${cur.sz}</span></div><span class="tag cvv-on">En vigueur</span><button type="button" class="btn icon ghost sm" aria-label="Visualiser le modèle" data-tip="Visualiser" onclick="PULSAR.tplView()">${P.icon('eye','s16')}</button><button type="button" class="btn icon ghost sm" aria-label="Télécharger le modèle" data-tip="Télécharger" onclick="PULSAR.toast('Téléchargement du modèle',null,'info')">${P.icon('download','s16')}</button></div></div>`, {ic:'file', tone:'violet', spec:'modele'}) +
+    K.card(`Versions précédentes <span class="ux-count">${T.length - 1}</span>`, `<div class="cvv">${T.slice(1).map(x => `<div class="cvv-r"><span class="cvv-ic">${P.icon('file','s16')}</span><div class="cvv-t"><b>${x.f}</b><span>Version ${x.v} · déposée le ${P.fmtD(x.d)} par ${x.by} · ${x.sz}</span></div><span class="tag">Remplacé</span><button type="button" class="btn icon ghost sm" aria-label="Télécharger" data-tip="Télécharger" onclick="PULSAR.toast('Téléchargement de ${x.f}',null,'info')">${P.icon('download','s16')}</button></div>`).join('')}</div><p class="help" style="margin:10px 0 0">Un nouveau modèle s’applique aux générations suivantes ; les CV déjà générés ne changent pas.</p>`, {ic:'clock', tone:'slate'}) +
+    `</div><div>` + K.card('Valeurs dynamiques', F.map(([g, L]) => `<div class="tplf"><small>${g}</small>${L.map(([k, d]) => `<div class="tplf-r"><code>${k}</code><span>${d}</span></div>`).join('')}</div>`).join(''), {ic:'sparkle', tone:'green', spec:'champs'}) + `</div></div>`;
+  K.clear('tplv'); K.clear('tplu');
+  if (etat==='apercu') P.tplView(); if (etat==='maj') P.tplUp();
+});
+})();

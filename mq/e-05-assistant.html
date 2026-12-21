@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistant IA · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-05', titre:'Assistant IA', url:'(panneau latéral)', lot:0, lotDev:3,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['accueil','Ouverture : suggestions'],['donnees','Question sur les données'],['action','Action préparée à valider'],['usage','Question sur l’usage'],['refus','Donnée hors périmètre (refus)'],['reflexion','Réponse en cours']],
+  refs:['F-011','RG-SEC-02','RG-SEC-05','CA-004'],
+  notes:['Fonction du lot de développement 3, maquettée dès maintenant car le bouton est présent dans la barre du haut de tous les écrans.','Changez de rôle : les questions et réponses s’adaptent (ADV, Commercial, Direction, Manager, Salarié, Avant-vente).','État « refus » : l’assistant applique exactement les droits de l’utilisateur (critère CA-004).'],
+  doc:{but:'L’assistant répond à vos questions sur Pulsar et sur les données de votre périmètre, cite ses sources et prépare des actions que vous validez vous-même.',sections:[['Ce qu’il fait',['Répondre avec des tableaux et des liens vers les objets.','Préparer un formulaire pré-rempli (avenant, relance, note de frais).']],['Ce qu’il ne fait pas',['Il ne valide, n’envoie ni n’enregistre rien à votre place.','Il ne montre jamais une donnée que votre rôle ne permet pas de voir.']]]}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-02-ma-journee.html">Accueil</a><span class="sep">›</span><span class="cur" aria-current="page">Assistant IA</span></nav>
+<div class="ph"><div class="ph-txt"><div class="eyebrow">Panneau latéral</div><h1>Assistant Pulsar</h1><p class="sub">L’assistant s’ouvre à droite de n’importe quel écran, depuis l’icône étincelle de la barre du haut. Il répond avec vos droits, cite ses sources et prépare des actions que vous validez.</p></div><div class="ph-actions"><button class="btn pri" onclick="PULSAR.openAssistant(PULSAR.etat()==='reflexion'?'donnees':PULSAR.etat(),{force:true})">Ouvrir l’assistant</button></div></div>
+<div class="grid g3" style="max-width:860px">
+  <div class="card" style="padding:18px"><span class="pi t-violet c-violet" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></svg></span><b>Des réponses sourcées</b><p class="muted" style="font-size:13px;margin-top:4px">Chaque réponse cite les données utilisées et leur fraîcheur.</p></div>
+  <div class="card" style="padding:18px"><span class="pi t-green c-green" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px"><svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b>Vous gardez la main</b><p class="muted" style="font-size:13px;margin-top:4px">Les actions sont préparées dans le formulaire habituel, jamais exécutées seules.</p></div>
+  <div class="card" style="padding:18px"><span class="pi t-coral c-coral" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;margin-bottom:10px"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>Vos droits, pas plus</b><p class="muted" style="font-size:13px;margin-top:4px">Une donnée hors de votre périmètre est refusée explicitement.</p></div>
+</div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+P.renderers.push(function(etat){
+  const d = document.getElementById('ai-drawer'); if (d) d.remove();
+  if (['chargement','erreur','refuse'].includes(etat) || !P.isInterne()) return;
+  setTimeout(() => P.openAssistant(etat==='reflexion'?'donnees':etat, {force:true, thinking:etat==='reflexion'}), 0);
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

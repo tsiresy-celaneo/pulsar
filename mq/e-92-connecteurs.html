@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connecteurs · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-92', titre:'Connecteurs', url:'/parametres/connecteurs', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['etat','État des connecteurs'],['erreur','PayFit en erreur (mode dégradé)'],['detail','Détail d’un connecteur']],
+  refs:['F-009','F-040','F-185','RG-SEC-08','JOB-02','JOB-04','JOB-14','JOB-16','JOB-30','JOB-32'],
+  annotations:{sup:{t:'Supervision',d:'Dernière synchronisation, volumes, erreurs, relance manuelle. Santé contrôlée toutes les 15 minutes (JOB-30).',refs:['F-009','JOB-30']},deg:{t:'Mode dégradé PayFit',d:'Si la dernière synchronisation PayFit date de plus de 24 h : bandeau partout et suspension du contrôle automatique des CRA.',refs:['F-185','RG-SEC-08']},sec:{t:'Secrets',d:'Jetons d’API dans un coffre de secrets, jamais en clair.',refs:['RG-SEC-08']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const err = etat==='erreur';
+  const C = [['PayFit','Salariés, contrats, absences, temps, titres, bulletins','Absences : chaque heure · le reste : 3 h',err?'Il y a 27 h':'Il y a 12 min',err?'r':'g',err?'Jeton expiré (401)':'—','JOB-02'],['Pennylane','Factures, avoirs, rapprochements, fournisseurs','15 min + webhooks','Il y a 4 min','g','—','JOB-04'],['Qonto','Solde et transactions','Chaque nuit','5 h 30','g','—','JOB-31'],['Google Agenda','RDV des internes','15 min','Il y a 6 min','g','—','JOB-14'],['Gmail','Emails clients et candidats','10 min','Il y a 3 min','g','—','JOB-16'],['Lemlist','Séquences de prospection','15 min','Il y a 9 min','o','2 contacts rejetés','JOB-32'],['Read AI','Comptes rendus de réunion','Temps réel','Il y a 1 h','g','—','JOB-15'],['Edenred','Commande de titres (export)','Le 25 du mois','25 oct.','g','—','JOB-21']];
+  const BR = {PayFit:['PF','#0f62fe','RH et paie'],Edenred:['ED','#e4002b','RH et paie'],Pennylane:['PL','#6f4cff','Finance'],Qonto:['QO','#1d1d1b','Finance'],Gmail:['GM','#ea4335','Communication'],'Google Agenda':['GA','#1a73e8','Communication'],Lemlist:['LE','#316bff','Prospection'],'Read AI':['RA','#5b4bff','Communication']};
+  const VOL = {PayFit:'46 salariés · 7 absences',Pennylane:'38 factures · 12 rapprochements',Qonto:'214 transactions',Gmail:'312 emails rattachés','Google Agenda':'27 RDV',Lemlist:'148 envois · 2 rejets','Read AI':'6 comptes rendus',Edenred:'1 commande · 44 salariés'};
+  const lab = s => s==='g'?'Opérationnel':s==='o'?'Avertissement':'En erreur', tone = s => s==='g'?'green':s==='o'?'amber':'coral';
+  const runs = (c) => Array.from({length:24},(_,k)=> c[4]==='r'&&k>20?'r':c[4]==='o'&&(k===9||k===17)?'o':'g');
+  const card = c => { const b = BR[c[0]]; return `<button type="button" class="cx" onclick="PULSAR.setEtat('detail')" aria-label="${c[0]} : ${lab(c[4])}">
+    <div class="cx-h"><span class="cx-logo" style="background:${b[1]}">${b[0]}</span><div class="cx-t"><b>${c[0]}</b><small>${b[2]}</small></div><span class="pill t-${tone(c[4])} c-${tone(c[4])}">${lab(c[4])}</span></div>
+    <p class="cx-d">${c[1]}</p>
+    <div class="cx-runs" title="24 dernières exécutions">${runs(c).map(r=>`<i class="${r}"></i>`).join('')}</div>
+    <dl class="cx-m"><div><dt>Dernière synchro</dt><dd>${c[3]}</dd></div><div><dt>Fréquence</dt><dd>${c[2]}</dd></div><div><dt>Volume 24 h</dt><dd>${VOL[c[0]]}</dd></div></dl>
+    ${c[5]!=='—'?`<div class="cx-w ${c[4]}">${P.icon('alert','s14')}${c[5]}</div>`:''}
+  </button>`; };
+  const nOk = C.filter(c=>c[4]==='g').length, nW = C.filter(c=>c[4]==='o').length, nE = C.filter(c=>c[4]==='r').length;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Connecteurs']]) + K.ph({eyebrow:'Paramètres · supervision',title:'Connecteurs',sub:'Les échanges avec les outils de CELANEO TECH, sous surveillance permanente.',actions:K.btn('Tout vérifier maintenant',{ic:'refresh',on:"PULSAR.toast('Contrôle de santé lancé sur les 8 connecteurs')"})}) +
+    (err?K.banner('crit','PayFit : dernière synchronisation il y a 27 heures','Mode dégradé : bandeau affiché à tous, contrôle automatique des CRA suspendu. Renouvelez le jeton d’API.',K.btn('Reconnecter PayFit',{cls:'sm dark'}),'deg'):'') +
+    K.kpis([['Connecteurs','8','','tous actifs','flat'],['Opérationnels',String(nOk),'',nOk===8?'aucune anomalie':'sur 8','flat',null,null,null,'green'],['Avertissements',String(nW),'','Lemlist : contacts rejetés','flat',null,null,null,'amber'],['En erreur',String(nE),'',nE?'PayFit · mode dégradé':'aucune','flat',null,null,null,nE?'coral':'green']]) +
+    ['RH et paie','Finance','Communication','Prospection'].map(g => { const L = C.filter(c=>BR[c[0]][2]===g); return `<section class="cx-g" data-spec="sup"><h2 class="cx-gt">${g}<span>${L.length}</span></h2><div class="cx-grid">${L.map(card).join('')}</div></section>`; }).join('') +
+    `<p class="muted" style="font-size:12.5px;margin-top:6px">${P.icon('shield','s14')} Santé contrôlée toutes les 15 minutes · jetons d’API stockés dans le coffre de secrets, jamais en clair.</p>`;
+  K.clear('cn');
+  if (etat==='detail') K.drawer('cn','PayFit',K.dl([['Statut','Connecté'],['Jeton','Stocké dans le coffre de secrets · expire le 14 mars 2027','sec'],['Dernière synchronisation','10 nov. · 9 h 48 (absences)'],['Volumes (24 h)','46 salariés · 7 absences · 0 erreur']])+K.table({tools:false,cols:[{l:'Exécution',f:r=>r[0]},{l:'Durée',f:r=>r[1]},{l:'Résultat',f:r=>`<span class="dot-st ${r[3]}">${r[2]}</span>`}],rows:[['10 nov. 9 h 48','4 s','OK','g'],['10 nov. 3 h 00','1 min 12 s','OK','g'],['9 nov. 3 h 00','1 min 08 s','OK','g']]}),K.btn('Fermer',{on:"PULSAR.setEtat('etat')"})+K.btn('Relancer maintenant',{cls:'pri',ic:'refresh',on:"PULSAR.toast('Synchronisation PayFit relancée')"}),{spec:'sup',close:"PULSAR.setEtat('etat')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

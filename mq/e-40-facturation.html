@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Facturation du mois · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-40', titre:'Facturation du mois', url:'/finance/facturation', lot:6, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['prefactures','Pré-factures de novembre'],['detail','Détail d’une pré-facture'],['ecart','Écart avec la facture Pennylane'],['bloquee','Pré-facture bloquée'],['portails','Dépôt sur les portails clients']],
+  refs:['F-080','F-084','RG-FAC-01','RG-RECT-01','RG-ACT-05','RG-CTR-06','RG-COUT-05','JOB-08','EM-17'],
+  notes:['Pulsar n’émet aucune facture : l’ADV crée la facture à la main dans Pennylane à partir de la pré-facture, puis Pulsar la lit et la rapproche.','Le dépôt sur les portails clients est prévu au lot de développement 2.'],
+  annotations:{
+    gen:{t:'Génération',d:'Pré-facture créée à l’événement « CRA verrouillé » (balayage quotidien JOB-08 à 7 h) : jours du CRA (hors non facturables) × TJM consolidé + majorations ± rattrapages ; frais refacturables en lignes séparées, hors CA.',refs:['RG-FAC-01','JOB-08']},
+    st:{t:'Statuts',d:'Prête → Facture créée dans Pennylane (rapprochement automatique) ; Écart si la facture Pennylane diffère ; Bloquée seulement si contrat non actif ou bon de commande épuisé.',refs:['RG-FAC-01','F-080']},
+    ratt:{t:'Ligne de rattrapage',d:'Créée par la correction d’un CRA verrouillé : « Rattrapage {mois} : ±N jours ».',refs:['RG-RECT-01']},
+    nf:{t:'Jours non facturables',d:'Au-delà du plafond : exclus de la pré-facture sans la bloquer, valorisés en perte (jours × TJM).',refs:['RG-ACT-05']},
+    bc:{t:'Bon de commande',d:'Consommation = HT facturé rattaché ; alerte à 80 % ; une pré-facture qui ferait dépasser le bon est bloquée.',refs:['RG-CTR-06']},
+    recap:{t:'Récapitulatif quotidien',d:'Email à l’ADV : prêtes, bloquées, écarts, CRA manquants.',refs:['EM-17']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const tone = s => ({'Prête':'sky','Facture créée dans Pennylane':'green','Écart':'amber','Bloquée':'coral','CRA manquant':'slate'})[s]||'slate';
+P.renderers.push(function(etat){
+  const L = P.PREFACT.map(x=>Object.assign({},x));
+  L.splice(5,0,{ctr:'CM-2026-0050',res:'Antoine MERCIER',cl:'Énergies du Rhône',j:21,tjm:560,ht:11760,frais:0,st:'Prête',fac:null});
+  const tot = L.filter(x=>x.ht).reduce((a,x)=>a+x.ht,0);
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Finance'],['Facturation du mois']].concat(etat==='detail'||etat==='ecart'||etat==='bloquee'?[]:[])) + K.ph({eyebrow:'Finance · CRA d’octobre, facturés début novembre',title:'Facturation du mois',sub:'Une pré-facture par contrat, générée dès que le CRA est verrouillé. Vous créez la facture dans Pennylane : Pulsar la retrouve et la rapproche.',actions:K.btn('Exporter (Excel)',{ic:'download'})+K.btn('Ouvrir Pennylane',{cls:'pri',ic:'globe'})});
+  const steps = K.steps(['CRA verrouillé','Pré-facture prête','Facture créée dans Pennylane','Rapprochée','Encaissée (E-41)'],etat==='ecart'?2:1);
+  const kpis = K.kpis([['À facturer (HT)',P.fmtK(tot),'','sur 8 contrats','','Somme des pré-factures prêtes ou rapprochées','RG-FAC-01'],['Prêtes',1,'','à créer dans Pennylane','','',''],['Écarts',1,'','avec Pennylane','','Facture Pennylane différente de la pré-facture','F-080','','amber'],['Bloquées',1,'','+ 1 CRA manquant','','Contrat non actif ou bon de commande épuisé','RG-FAC-01','','coral']]);
+  const tab = K.table({spec:'st',title:'Pré-factures',cols:[{l:'Contrat',f:r=>`<b>${r.ctr}</b><div class="muted" style="font-size:12px">${r.res}</div>`},{l:'Client',f:r=>r.cl},{l:'Jours',r:1,f:r=>r.j==null?'—':r.j},{l:'TJM',r:1,f:r=>K.eur(r.tjm)},{l:'Montant HT',r:1,f:r=>r.ht?`<b>${K.eur(r.ht)}</b>`:'—'},{l:'Frais refacturés',r:1,f:r=>r.frais?K.eur(r.frais):'—'},{l:'Statut',f:r=>`<span class="pill t-${tone(r.st)} c-${tone(r.st)}">${r.st}</span>${r.ratt?`<div style="font-size:11.5px;margin-top:3px" data-spec="ratt">${r.ratt}</div>`:''}`},{l:'Facture Pennylane',f:r=>r.fac?`<a href="${P.href('E-41')}" data-e="E-41">${r.fac}</a>`:'—'},{l:'',f:r=>r.st==='Écart'?K.btn('Voir l’écart',{cls:'sm soft',on:"PULSAR.setEtat('ecart')"}):r.st==='Bloquée'?K.btn('Débloquer',{cls:'sm soft',on:"PULSAR.setEtat('bloquee')"}):r.st==='CRA manquant'?K.btn('Relancer',{cls:'sm ghost',e:'E-31'}):r.ht?K.btn(r.st==='Prête'?'Créer dans Pennylane':'Ouvrir',{cls:r.st==='Prête'?'sm soft':'sm ghost',on:"PULSAR.setEtat('detail')"}):''}],rows:L,total:['Total',' ','','',`<b>${K.eur(tot)}</b>`,'186 €','','',''],select:true});
+  const portails = K.card('Dépôt sur les portails clients',`<p class="muted" style="font-size:13px;margin-bottom:10px">Certains clients exigent le dépôt de la facture sur leur portail fournisseur. Pulsar suit le dépôt, pas l’envoi.</p>`+K.table({tools:false,cols:[{l:'Client',f:r=>`<b>${r[0]}</b>`},{l:'Portail',f:r=>r[1]},{l:'Facture',f:r=>r[2]},{l:'Statut du dépôt',f:r=>`<span class="pill t-${r[4]} c-${r[4]}">${r[3]}</span>`}],rows:[['Banque Arcadia','Portail achats (Coupa)','F-2026-0409','Déposée le 3 nov.','green'],['Caisse Régionale Atlantique','Chorus Pro','F-2026-0401','À déposer','amber'],['Énergies du Rhône','Portail fournisseur (Ariba)','F-2026-0405','Acceptée par le client','teal']]}),{ic:'globe',tone:'sky'});
+  (document.getElementById('root')||{}).innerHTML = head + steps + K.banner('info','Récapitulatif du jour envoyé à 7 h','1 pré-facture prête, 1 écart, 1 bloquée, 1 CRA manquant (CRA non encore verrouillés listés dans l’email).',null,'recap') + kpis + `<div style="margin-bottom:14px">${K.chips([['prefactures','Pré-factures',L.length],['portails','Portails clients',3]],etat==='portails'?'portails':'prefactures','PULSAR.setEtat')}</div>` + (etat==='portails'?portails:tab);
+  K.clear('pf');
+  if (etat==='detail') K.drawer('pf','Pré-facture · CM-2026-0042',`<div class="banner info" style="margin:0 0 12px">${P.icon('info')}<div class="bt"><b>Document de travail, pas une facture</b><span>Recopiez ces lignes dans Pennylane : la facture sera rapprochée automatiquement.</span></div></div>`+K.dl([['Client','Banque Arcadia (client direct et payeur)'],['Contrat','CM-2026-0042 · Léa MOREAU'],['Période','Octobre 2026'],['Bon de commande','BC-ARC-2026-117 · consommé à 89 % après cette facture','bc'],['Conditions','30 jours fin de mois (méthode A)']])+`<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Ligne</th><th class="r">Qté</th><th class="r">PU HT</th><th class="r">Total HT</th></tr></thead><tbody><tr><td>Prestation de Léa MOREAU · octobre 2026</td><td class="r">21</td><td class="r">620 €</td><td class="r">13 020 €</td></tr><tr data-spec="nf"><td class="muted">Jours non facturables (au-delà du plafond)</td><td class="r">0</td><td class="r">—</td><td class="r">—</td></tr><tr><td><b>Total HT</b></td><td></td><td></td><td class="r"><b>13 020 €</b></td></tr><tr><td class="muted">TVA 20 %</td><td></td><td></td><td class="r">2 604 €</td></tr><tr><td><b>Total TTC</b></td><td></td><td></td><td class="r"><b>15 624 €</b></td></tr></tbody></table></div>`,K.btn('PDF',{ic:'download'})+K.btn('Copier les lignes',{cls:'pri',ic:'copy',on:"PULSAR.toast('Lignes copiées : à coller dans Pennylane')"}),{spec:'gen',close:"PULSAR.setEtat('prefactures')"});
+  if (etat==='ecart') K.drawer('pf','Écart · CM-2026-0038 / F-2026-0412',`<div class="grid g2" style="gap:10px;margin-bottom:12px">${K.card('Pré-facture Pulsar',`<div class="kv" style="font-size:24px;font-weight:800">12 800 €</div><div class="muted">20 jours × 640 €</div>`,{ic:'file',tone:'green'})}${K.card('Facture Pennylane',`<div class="kv" style="font-size:24px;font-weight:800;color:var(--amber-ink)">12 160 €</div><div class="muted">19 jours × 640 €</div>`,{ic:'receipt',tone:'amber'})}</div>`+K.banner('warn','1 jour d’écart (640 € HT)','Le CRA verrouillé d’octobre compte 20 jours facturables. Vérifiez la facture Pennylane ou émettez une facture complémentaire.',null)+K.field('em','Résolution','Facture complémentaire à créer dans Pennylane',{sel:['Facture complémentaire à créer dans Pennylane','Avoir et nouvelle facture','Écart accepté (motif obligatoire)']}),K.btn('Fermer',{on:"PULSAR.setEtat('prefactures')"})+K.btn('Enregistrer',{cls:'pri',on:"PULSAR.setEtat('prefactures');PULSAR.toast('Résolution enregistrée : rapprochement relancé à la prochaine synchronisation')"}),{spec:'st',close:"PULSAR.setEtat('prefactures')"});
+  if (etat==='bloquee') K.drawer('pf','Bloquée · CM-2026-0053',K.banner('crit','Bon de commande BC-HEL-2026-044 épuisé','La pré-facture de 12 600 € ferait dépasser le bon (100 % consommé). Demandez un nouveau bon au client.',null,'bc')+K.dl([['Client','Groupe Hélios'],['Ressource','Lucie BARBIER · 18 jours'],['Commercial','Selim BOUAILA (prévenu)'],['Bon actuel','BC-HEL-2026-044 · 60 000 € · consommé 60 000 €']])+K.field('nb','Nouveau bon de commande','',{help:'Saisi depuis la fiche contrat : la pré-facture se débloque seule.'}),K.btn('Fermer',{on:"PULSAR.setEtat('prefactures')"})+K.btn('Ouvrir le contrat',{cls:'pri',e:'E-21'}),{spec:'bc',close:"PULSAR.setEtat('prefactures')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

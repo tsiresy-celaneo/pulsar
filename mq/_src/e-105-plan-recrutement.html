@@ -1,0 +1,28 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-105', titre:'Plan de recrutement', url:'/sourcing/recrutement', lot:3, lotDev:2,
+  roles:['SA','AD','DD','BU','DL'],
+  etats:[['plan','Postes à pourvoir'],['seuil','Alerte de seuil d’effectif']],
+  refs:['F-183','RG-EFF-03','RG-BU-01'],
+  annotations:{
+    plan:{t:'Postes par BU',d:'Profil, nombre, échéance, statut, besoin lié, candidats liés (avatars et nombre) ; vue limitée à sa BU pour un Responsable de BU. Clic sur une ligne : fiche de poste (E-145) avec ses onglets Poste, Calendrier, Budget, Recrutement, Candidats.',refs:['F-183','RG-BU-01']},
+    seuil:{t:'Projection d’effectif',d:'Quand la projection du plan atteint un seuil d’effectif dans les 6 mois, alerte anticipée.',refs:['RG-EFF-03']}
+  },
+  doc:{but:'Les recrutements prévus par BU, reliés aux besoins clients et au vivier.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  let rows = P.POSTES.map(x => [x.p, x.bu, x.n, x.ech, x.st, x.bes || '—', x.id]);
+  if (P.hasStrict('BU') && !P.hasStrict('DD','AD','SA')) rows = rows.filter(r=>r[1]==='BU ESN');
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Sourcing'],['Plan de recrutement']]) +
+    K.ph({eyebrow:'Sourcing',title:'Plan de recrutement',sub:'Les postes à pourvoir par BU, reliés aux besoins clients et aux candidats.',actions:K.btn('Créer un poste',{cls:'pri',ic:'plus',e:'E-105C'})}) +
+    (etat==='seuil'?K.banner('warn','Projection : 50 salariés atteints en avril 2027','Avec ce plan, l’effectif mensuel atteindrait 50 dans 5 mois. De nouvelles obligations s’activeront après 12 mois consécutifs (règlement intérieur obligatoire, CSE renforcé, lanceurs d’alerte…).',K.btn('Voir les obligations',{cls:'sm dark',e:'E-58'}),'seuil'):'')+
+    K.kpis([['Postes ouverts','6','','sur 5 profils','flat'],['Pourvus cette année','9','','dont 2 cooptations','up'],['Effectif projeté à 6 mois','50','','seuil des 50 salariés','down',null,null,null,'amber'],['Délai moyen de recrutement','38','j','sur 12 mois','up']]) +
+    (K.table({spec:'plan',title:'Postes',cols:[{l:'Profil',f:r=>`<span hidden data-pos="${r[6]}"></span><b>${r[0]}</b>`},{l:'BU',f:r=>r[1]},{l:'Nombre',r:1,f:r=>r[2]},{l:'Échéance',f:r=>r[3]},{l:'Statut',f:r=>`<span class="pill t-${r[4]==='Pourvu'?'green':r[4]==='En cours'?'sky':'slate'} c-${r[4]==='Pourvu'?'green':r[4]==='En cours'?'sky':'slate'}">${r[4]}</span>`},{l:'Besoin',f:r=>`<span class="mono">${r[5]}</span>`},{l:'Candidats',f:r=>{ const L = P.posOf(r[6]); return L.length ? `<span class="av-stack">${L.slice(0,3).map(l => P.avOf(P.CANDIDATS.find(c => c.id === l.cid).n)).join('')}</span> <b>${L.length}</b> lié${L.length > 1 ? 's' : ''}` : '<span class="muted">—</span>'; }}],rows,rowE:'E-145'}).replace('<table class="tbl','<table data-noaug="1" class="tbl'));
+  K.clear('np');
+});
+})();

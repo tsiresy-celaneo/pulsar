@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon compte · Connexions · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-137', titre:'Mon compte · Connexions', url:'/moi/compte', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','ADV','AV','AVS','SAL','CSE'],
+  etats:[['off','Gmail non connecté'],['accord','Étape 1 · Accord à signer'],['signature','Étape 1 · Signature Zoho Sign'],['signe','Accord signé'],['accord-refus','Accord refusé'],['pre','Étape 1 · Préparer'],['choix','Étape 2 · Fenêtre Google : choisir le compte'],['consent','Étape 3 · Fenêtre Google : autoriser'],['retour','Étape 4 · Vérification et première lecture'],['on','Gmail connecté'],['refus','Autorisation annulée'],['perso','Compte personnel refusé'],['bloque','Accès bloqué par l’administrateur Google'],['expire','Reconnexion nécessaire']],
+  refs:['Demande du 25/11/2026','F-188','RG-GM-05','JOB-46','D242','JOB-16','JOB-45','RG-GM-01','RG-GM-02','D235','D236'],
+  notes:['Connexion OAuth 2.0 Google (flux « authorization code » côté serveur, access_type=offline pour obtenir un jeton de rafraîchissement, PKCE). Portées demandées : https://www.googleapis.com/auth/gmail.readonly (lecture) et gmail.compose (brouillons et envoi, uniquement sur action de l’utilisateur), toutes deux « restreintes », + openid email. Application déclarée « Interne » dans Google Cloud (type d’utilisateur Internal) : seuls les comptes celaneo.com, pas de vérification Google. Prérequis administrateur : API Gmail activée, écran de consentement interne, client OAuth Web avec l’URI de retour https://pulsar.celaneo.com/oauth/google/callback, et, si Gmail est restreint dans la console Admin (Sécurité › Accès et contrôle des données › Commandes des API), Pulsar marqué « Fiable ». Jetons chiffrés au repos ; révocation via oauth2.googleapis.com/revoke à la déconnexion. Accord préalable signé via Zoho Sign (offre avec API et webhooks, par exemple Enterprise ou API) : modèle versionné, demande créée par API, signature intégrée, webhook HMAC, PDF signé et certificat archivés. Rendu : assets/v2-gmail.js.'],
+  annotations:{
+    'acc-etape':{t:'Accord préalable (étape 1)',d:'Avant toute connexion, l’accord entre la société employeur du Groupe CELANEO et le salarié est affiché en entier : lecture seule automatique, copie des emails liés à des adresses connues, visibilité par d’autres utilisateurs habilités, finalités, base légale, exclusion des messages personnels, durées, droits, déconnexion, CSE, signature électronique. Champs fusionnés : société, SIRET, nom, poste, email, date. « Signer avec Zoho Sign » (signature intégrée) ou « Recevoir par email ». Signé une seule fois par version.',refs:['RG-GM-05','D242']},
+    'acc-texte':{t:'Texte de l’accord',d:'Modèle Zoho Sign versionné (v1.0). Fondements : C. trav. L. 1121-1, L. 1222-4, L. 2312-38 ; RGPD art. 6.1.f, 12, 13, 15 à 21 ; C. civ. 1366-1367 ; eIDAS. À faire valider par le conseil juridique du Groupe avant mise en production ; la date de consultation du CSE est à compléter.',refs:['D242']},
+    'acc-zoho':{t:'Signature Zoho Sign (simulation)',d:'Signature intégrée (embedded signing) : Pulsar crée la demande depuis le modèle (POST /api/v1/templates/{id}/createdocument, quick send, champs préremplis), puis ouvre la page de signature. Texte de l’accord défilable ; « Terminer la signature » s’active seulement quand l’accord a été lu jusqu’en bas et qu’un code a été saisi (dans la maquette, toute saisie est acceptée), avec une liste de contrôle et un message qui indique ce qui manque. Champ signature, acceptation de la signature électronique, « Refuser de signer ». Contre-signature de l’Employeur automatique (signataire en mode « signer automatiquement » côté Zoho).',refs:['JOB-46']},
+    'acc-signe':{t:'Accord signé',d:'Webhook Zoho Sign RequestCompleted (JOB-46) : statut signé, PDF et certificat dans Mes documents ; puis suite du parcours Gmail. Sur la carte « Gmail connecté » : date, version, lien vers l’accord signé.',refs:['JOB-46']},
+    'gm-carte':{t:'Connexion Gmail',d:'Profils concernés : avant-vente ESN et Solution, ADV, delivery ESN et Solution, SDR, commerciaux ESN et Solution, managers et au-dessus. Les autres profils voient « Non disponible ».',refs:['F-188','D235']},
+    'gm-etapes':{t:'Parcours en 4 étapes',d:'Préparer (ce que Pulsar lira, case à cocher) › Fenêtre Google : choix du compte › Fenêtre Google : consentement (lecture seule) › Retour dans Pulsar : contrôles et première lecture des 30 derniers jours.',refs:['D235']},
+    'gm-google':{t:'Fenêtre Google (simulation)',d:'Ouverte en pop-up par Pulsar ; le contenu exact est affiché par Google. Choisir un compte hors celaneo.com renvoie l’erreur « Compte non autorisé » (RG-GM-01).',refs:['RG-GM-01']},
+    'gm-verif':{t:'Contrôles au retour',d:'Jeton reçu, domaine celaneo.com, test de lecture (users.getProfile), puis première lecture des 30 derniers jours en tâche de fond ; ensuite JOB-16 toutes les heures.',refs:['JOB-16']},
+    'gm-connecte':{t:'Statut de la connexion',d:'Adresse, date de connexion, dernière et prochaine lecture, volumes ; « Lire maintenant » ; « Déconnecter » ouvre une confirmation puis révoque le jeton ; les emails déjà rattachés restent sur les fiches, sans possibilité de les retirer.',refs:['F-188','JOB-45']},
+    'gm-reglages':{t:'Réglages',d:'Rattachement aux fiches (toujours actif), création automatique de candidats (Delivery ESN uniquement), synthèse Mes emails, exclusions d’adresses et de domaines.',refs:['RG-GM-02','RG-GM-04']},
+    'gm-aide':{t:'Aide en ligne',d:'Texte d’aide qui suit l’étape en cours, rappel des 4 étapes et questions fréquentes.',refs:['D235']},
+    'gm-erreur':{t:'Erreurs',d:'Annulation (rien n’est partagé), compte personnel refusé, accès bloqué par l’administrateur Google (admin_policy_enforced), jeton révoqué ou expiré (JOB-45 : bandeau et email).',refs:['JOB-45']}
+  },
+  doc:{but:'Brancher sa boîte Gmail professionnelle sur Pulsar, en étant guidé pas à pas.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Mon espace'],['Mon compte']]) +
+    K.ph({eyebrow:'Mon espace',title:'Mon compte · Connexions',sub:'Les services connectés à votre compte Pulsar. Connectez votre Gmail pour retrouver vos emails sur les fiches et recevoir la synthèse Mes emails.'}) +
+    P.gmPage(etat);
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

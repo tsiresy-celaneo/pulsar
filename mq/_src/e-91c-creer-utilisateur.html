@@ -1,0 +1,71 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-91C', parent:'E-91', titre:'Créer un utilisateur', url:'/parametres/utilisateurs/nouveau', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['saisie','Saisie'],['email','Email déjà utilisé']],
+  refs:['F-002','RG-SEC-03','RG-SEC-06'],
+  annotations:{
+    roles:{t:'Rôles cumulables',d:'Un utilisateur peut cumuler des rôles (ex. Commercial + Salarié) ; unicité sur l’email. Manager et Élu CSE ajoutent automatiquement Salarié.',refs:['F-002']},
+    rattachement:{t:'Rattachement conditionnel',d:'Compte : accès et fin d’accès (tous). Salarié : société employeur, catégorie, manager, date d’entrée. Commercial / SDR / Responsable de BU / Avant-vente ESN : BU et plan de variable. Commercial Solution : plan de variable, offres suivies. Delivery : BU suivie. ADV : sociétés gérées. Élu CSE : collège, fin de mandat. Direction : aucun champ.',refs:[]},
+    sec:{t:'Sécurité',d:'Invitation valable 72 h ; double authentification obligatoire à la première connexion ; désactivation automatique à la date de sortie.',refs:['RG-SEC-03']}
+  },
+  doc:{but:'Créer un accès à Pulsar et attribuer ses rôles.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Rôles cumulables, regroupés ; chaque rôle déclenche ses champs de rattachement */
+const RG = [['Direction', [['AD','Administrateur (direction)'],['DD','Directeur du développement']]],
+  ['Commercial ESN', [['BU','Responsable de BU'],['CO','Commercial'],['SDR','SDR'],['AV','Avant-vente']]],
+  ['Commercial Solution', [['COS','Commercial Solution'],['AVS','Avant-vente Solution']]],
+  ['Delivery et gestion', [['DL','Delivery ESN'],['DLS','Delivery Solution'],['ADV','ADV / RH'],['MGR','Manager']]],
+  ['Salarié', [['SAL','Salarié'],['CSE','Élu CSE']]]];
+const LBL = Object.fromEntries(RG.flatMap(g => g[1]));
+const S = () => P.state.ucR || (P.state.ucR = ['SAL','CO']);
+P.ucToggle = (k, on) => { let R = S().filter(x => x !== k); if (on) R.push(k);
+  if (on && ['CSE','MGR'].includes(k) && !R.includes('SAL')) { R.push('SAL'); P.toast(`${LBL[k]} : le rôle Salarié est ajouté automatiquement`, null, 'info'); }
+  if (!on && k === 'SAL') { const dep = R.filter(x => ['CSE','MGR'].includes(x)); if (dep.length) { R = R.filter(x => !dep.includes(x)); P.toast(`${dep.map(x => LBL[x]).join(' et ')} retiré${dep.length > 1 ? 's' : ''} : nécessite le rôle Salarié`, null, 'warn'); } }
+  P.state.ucR = R; P.saveState && P.saveState(); P.ucPaint(); };
+const has = (...k) => k.some(x => S().includes(x));
+P.ucRoles = () => `<div class="uc-roles" data-spec="roles">${RG.map(g => `<div class="uc-rg"><b>${g[0]}</b>${g[0] === 'Salarié' ? '<small class="muted">CRA, congés, notes de frais, bulletins (Mon espace)</small>' : ''}${g[1].map(r => `<label class="uc-r"><input type="checkbox" ${S().includes(r[0]) ? 'checked' : ''} onchange="PULSAR.ucToggle('${r[0]}',this.checked)">${r[1]}</label>`).join('')}</div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Un seul compte par personne : les rôles se cumulent et les menus fusionnent. Super administrateur : attribuable uniquement par un Super administrateur.</p>`;
+const SOCS = () => (P.SOCG ? P.SOCG() : [{n:'CELANEO TECH'},{n:'GROUPE CELANEO'}]).map(x => x.n);
+const MGRS = ['Sébastien PARISE','Sophie GIRAUD','Jessica VASSEUR','Mathieu DELIN'];
+const sel = (id, l, opts, v, o) => F(id, l, v, Object.assign({sel:opts}, o || {}));
+const blk = (t, why, html) => `<div class="uc-b"><div class="uc-bh"><b>${t}</b><span class="uc-why">${why}</span></div>${html}</div>`;
+P.ucRat = () => { const out = [];
+  out.push(blk('Compte', 'tous les utilisateurs', G(200, `<div class="field"><label for="bd">Accès à partir du <span class="req">*</span></label><input class="ctl" type="date" id="bd" value="2026-12-01"></div><div class="field"><label for="ds">Fin d’accès</label><input class="ctl" type="date" id="ds"><span class="help">Facultatif ; désactivation automatique à cette date. Pour un salarié, reprend la date de sortie.</span></div>`)));
+  if (has('SAL')) out.push(blk('Contrat de travail', 'rôle Salarié', G(200, sel('so', 'Société employeur', SOCS(), 'CELANEO TECH', {req:1}) + sel('cat', 'Catégorie', ['ESN · productif régie (CRA obligatoire)','Solution · équipe forfait','Improductif · équipe interne'], has('DLS','COS','AVS') && !has('CO','SDR','BU','DL') ? 'Solution · équipe forfait' : has('DL','DLS','CO','COS','SDR','AV','AVS','BU','ADV','AD','DD','MGR') ? 'Improductif · équipe interne' : 'ESN · productif régie (CRA obligatoire)', {help:'Détermine qui remplit un CRA ; même code couleur que RH › Salariés.'}) + sel('mg', 'Manager (N+1)', MGRS, 'Jessica VASSEUR', {req:1, help:'Valide CRA, congés et notes de frais.'}) + `<div class="field"><label for="de">Date d’entrée</label><input class="ctl" type="date" id="de" value="2026-12-01"><span class="help">Synchronisée avec PayFit.</span></div>`)));
+  else out.push(`<p class="uc-none">${P.icon('info','s14')}Sans le rôle Salarié : pas de société employeur, de manager ni de catégorie (utilisateur non salarié, ex. mandataire ou prestataire interne).</p>`);
+  if (has('CO','SDR','BU','AV')) out.push(blk('Commercial ESN', [has('BU') ? 'Responsable de BU' : '', has('CO') ? 'Commercial' : '', has('SDR') ? 'SDR' : '', has('AV') ? 'Avant-vente' : ''].filter(Boolean).join(', '), G(200, sel('bu', has('BU') ? 'BU dirigée' : 'BU de rattachement', ['BU ESN','BU Data & IA'], 'BU ESN', {req:1, help:has('BU') ? 'Le responsable voit les contrats, besoins et variables de toute sa BU.' : 'Le CA de ses affaires est rattaché à cette BU (à la date de signature).'}) + (has('CO','SDR','BU') ? sel('vp', 'Plan de variable', ['Commercial ESN 2026','SDR 2026','Responsable de BU 2026','Aucun'], has('BU') ? 'Responsable de BU 2026' : has('CO') ? 'Commercial ESN 2026' : 'SDR 2026', {help:'Paramétré dans Ma variable ; calcul mensuel.'}) : ''))));
+  if (has('COS','AVS')) out.push(blk('Commercial Solution', has('COS') && has('AVS') ? 'Commercial et avant-vente Solution' : has('COS') ? 'Commercial Solution' : 'Avant-vente Solution', G(200, (has('COS') ? sel('vps', 'Plan de variable', ['Commercial Solution 2026','Aucun'], 'Commercial Solution 2026') : '') + sel('ofs', 'Offres suivies', ['Toutes les offres','Agents IA','Tableau de bord et data','Applications métier'], 'Toutes les offres', {help:'Filtre par défaut de ses listes ; il voit toutes les offres.'}))));
+  if (has('DL','DLS')) out.push(blk('Delivery', [has('DL') ? 'Delivery ESN' : '', has('DLS') ? 'Delivery Solution' : ''].filter(Boolean).join(' et '), G(200, (has('DL') ? sel('bud', 'BU suivie (ESN)', ['Toutes les BU','BU ESN','BU Data & IA'], 'Toutes les BU', {help:'Besoins et ressources de cette BU proposés en premier.'}) : '') + (has('DLS') ? `<div class="field"><label>Projets Solution</label><input class="ctl" value="Affecté projet par projet" disabled><span class="help">Le Delivery Solution est désigné sur chaque besoin signé et contrat Solution.</span></div>` : ''))));
+  if (has('MGR')) out.push(blk('Manager', 'rôle Manager', `<p class="help" style="margin:0">Son équipe se constitue depuis la fiche de chaque collaborateur (champ « Manager (N+1) »). Il valide les CRA, congés et notes de frais de son équipe.</p>`));
+  if (has('ADV')) out.push(blk('ADV / RH', 'rôle ADV', G(200, sel('soa', 'Sociétés gérées', ['Toutes les sociétés du groupe'].concat(SOCS()), 'Toutes les sociétés du groupe', {help:'Contrats, factures, fournisseurs et pièces RH de ces sociétés.'}))));
+  if (has('CSE')) out.push(blk('Élu CSE', 'rôle Élu CSE', G(200, sel('cse', 'Collège', ['Cadres','Employés, techniciens et agents de maîtrise'], 'Cadres') + `<div class="field"><label for="csf">Fin de mandat</label><input class="ctl" type="date" id="csf"><span class="help">Le rôle Élu CSE est retiré automatiquement à cette date.</span></div>`)));
+  if (has('AD','DD')) out.push(blk('Direction', has('AD') ? 'Administrateur' : 'Directeur du développement', `<p class="help" style="margin:0">Périmètre : toutes les sociétés et toutes les BU. Aucun rattachement supplémentaire.</p>`));
+  return out.join(''); };
+P.ucAside = () => { const R = S(); return `<div class="card"><div class="ch"><h3>Récapitulatif</h3></div><div class="cb"><div class="uc-sum">${R.length ? R.map(r => `<span class="pill t-green c-green nd">${esc(LBL[r])}</span>`).join('') : '<span class="muted">Aucun rôle coché</span>'}</div><ol class="uc-steps"><li>L’invitation part à l’email saisi (valable 72 h).</li><li>Double authentification à la première connexion.</li><li>Un seul menu qui réunit les rôles cochés.</li>${R.includes('SAL') ? '<li>Salarié créé dans RH › Salariés et rapproché de PayFit.</li>' : ''}</ol></div></div>`; };
+P.ucPaint = () => { const a = document.getElementById('uc-roles'), b = document.getElementById('uc-rat'), c = document.getElementById('uc-aside'); if (a) a.innerHTML = P.ucRoles(); if (b) b.innerHTML = P.ucRat(); if (c) c.innerHTML = P.ucAside(); };
+P.ucSubmit = () => { const v = x => ((document.getElementById(x) || {}).value || '').trim(); if (!v('pn') || !v('nn') || !/^\S+@\S+\.\S+$/.test(v('em'))) return P.toast('Indiquez prénom, nom et email', null, 'warn'); if (!S().length) return P.toast('Cochez au moins un rôle', null, 'warn'); P.done('Invitation envoyée : activation avant 72 h','e-91-utilisateurs.html','E-91','liste'); };
+
+P.renderers.push(function(etat){
+  const em = etat==='email';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Paramètres'],['Utilisateurs et rôles','E-91'],['Créer un utilisateur']],
+    eyebrow:'Paramètres', title:'Créer un utilisateur', sub:'Un compte par personne : les rôles se cumulent. Les champs de rattachement s’adaptent aux rôles cochés.',
+    back:['Utilisateurs et rôles','E-91'],
+    sections:[
+      {t:'Identité',html: G(160,F('pn','Prénom','Manon',{req:1})+F('nn','Nom','PETIT',{req:1}))+G(200,F('em','Email',em?'lea.moreau@celaneo.com':'manon.petit@celaneo.com',{req:1,err:em?'Déjà utilisé par Léa MOREAU : ajoutez-lui plutôt un rôle.':'',help:'Unique ; l’invitation part à cette adresse'})+F('tel','Téléphone (facultatif)',''))},
+      {t:'Rôles',d:'Cumulables.',spec:'roles',html:`<div id="uc-roles">${P.ucRoles()}</div>`},
+      {t:'Rattachement',d:'Selon les rôles cochés.',spec:'rattachement',html:`<div id="uc-rat">${P.ucRat()}</div>`},
+      {t:'Sécurité',spec:'sec',html: K.checks(['Double authentification obligatoire','Envoyer l’invitation maintenant (valable 72 h)'],[0,1])}
+    ],
+    aside: `<div id="uc-aside">${P.ucAside()}</div>`,
+    submit: em ? null : ['Créer et inviter',"PULSAR.ucSubmit()"]
+  });
+});
+
+})();

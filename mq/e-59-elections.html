@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Élections · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-59', titre:'Élections', url:'/conformite/elections', lot:8, lotDev:3,
+  roles:['SA','AD','SAL','CSE'],
+  etats:[['calendrier','Calendrier électoral'],['listes','Listes et candidatures'],['candidater','Déposer ma candidature'],['resultats','Résultats et salariés protégés']],
+  refs:['F-153'],
+  notes:['Écran prévu au lot de développement 3 : la maquette fixe le parcours.'],
+  annotations:{cal:{t:'Calendrier',d:'Étapes légales datées (information, invitation des syndicats, protocole préélectoral, listes, scrutin, proclamation) avec communications associées.',refs:['F-153']},cand:{t:'Candidatures',d:'Dépôt par le salarié, liste par collège, contrôle des éligibilités.',refs:['F-153']},prot:{t:'Salariés protégés',d:'Élus et candidats marqués « protégés » avec date de fin de protection : alerte avant toute rupture.',refs:['F-153']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const admin = P.has('AD');
+  const steps = [['Information des salariés','2 nov. 2026','fait'],['Invitation des organisations syndicales','2 nov. 2026','fait'],['Protocole d’accord préélectoral','23 nov. 2026','à venir'],['Listes électorales générées depuis PayFit','30 nov. 2026','à venir'],['Dépôt des candidatures (en ligne, contrôlées)','7 déc. 2026','à venir'],['Scrutin via le prestataire de vote certifié (1er tour)','15 déc. 2026','à venir'],['Import des résultats, procès-verbaux, salariés protégés','16 déc. 2026','à venir']];
+  const head = K.crumbs([['Accueil',P.home()],['Élections du CSE']]) + K.ph({eyebrow:'Élections professionnelles · 2026',title:'Élections du CSE',badge:'<span class="pill t-sky c-sky">En cours</span>',sub:'Rétroplanning légal généré depuis la date du premier tour fixée par l’Administrateur ; communications automatiques (EM-36).',actions:etat!=='candidater'?K.btn('Déposer ma candidature',{cls:'pri',on:"PULSAR.setEtat('candidater')"}):''});
+  let body;
+  if (etat==='listes'||etat==='candidater') body = K.table({spec:'cand',title:'Candidatures reçues',cols:[{l:'Candidat',f:r=>`<b>${r[0]}</b>`},{l:'Collège',f:r=>r[1]},{l:'Liste',f:r=>r[2]},{l:'Éligibilité',f:r=>`<span class="dot-st g">${r[3]}</span>`}],rows:[['Hugo PERRIN','Cadres','Liste libre','Vérifiée'],['Sophie LEROUX','Employés, techniciens, agents de maîtrise','Liste libre','Vérifiée'],['Marc BLANCHARD','Cadres','Liste libre','Vérifiée']]});
+  else if (etat==='resultats') body = K.card('Élus et salariés protégés',K.table({tools:false,spec:'prot',cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Mandat',f:r=>r[1]},{l:'Protection jusqu’au',f:r=>r[2]}],extra:K.btn('Importer les résultats du prestataire',{cls:'sm',ic:'download'}),rows:[['Hugo PERRIN','Titulaire · Cadres','16 juin 2031'],['Sophie LEROUX','Titulaire · ETAM','16 juin 2031'],['Marc BLANCHARD','Candidat non élu','16 juin 2027']]}),{ic:'shield',tone:'violet'});
+  else body = K.card('Calendrier électoral',K.rows(steps.map(s=>({ic:s[2]==='fait'?'check':'calendar',tone:s[2]==='fait'?'green':'sky',t:s[0],s:s[1],right:s[2]==='fait'?'<span class="pill t-green c-green">Fait</span>':''}))),{ic:'calendar',tone:'sky',spec:'cal'});
+  (document.getElementById('root')||{}).innerHTML = head + `<div style="margin-bottom:14px">${K.chips([['calendrier','Calendrier'],['listes','Candidatures',3],['resultats','Résultats']],etat==='candidater'?'listes':etat,'PULSAR.setEtat')}</div>` + body;
+  K.clear('cd');
+  if (etat==='candidater') K.drawer('cd','Déposer ma candidature',K.dl([['Salarié',P.persona().n],['Collège','Cadres (d’après votre contrat)'],['Ancienneté','Éligible (≥ 1 an)']])+K.field('cl','Liste','Liste libre',{sel:['Liste libre']})+K.field('pf','Profession de foi (facultatif)','',{area:4}),K.btn('Annuler',{on:"PULSAR.setEtat('listes')"})+K.btn('Déposer',{cls:'pri',on:"PULSAR.setEtat('listes');PULSAR.toast('Candidature déposée : accusé de réception envoyé')"}),{spec:'cand',close:"PULSAR.setEtat('listes')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

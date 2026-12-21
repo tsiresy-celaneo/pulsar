@@ -1,0 +1,24 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-93', titre:'Tâches automatiques', url:'/parametres/taches', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['liste','Toutes les tâches'],['erreur','Une tâche en échec'],['detail','Historique d’une tâche']],
+  refs:['F-009','F-146','JOB-30'],
+  notes:['La liste reprend toutes les tâches JOB du cahier des charges (texte exact à l’interrupteur Spécifications).'],
+  annotations:{list:{t:'Tâches automatiques',d:'Fréquence, dernière exécution, durée, résultat ; relance manuelle ; échec : alerte aux Super administrateurs.',refs:['F-009','JOB-30']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const S = P.SPECS||{};
+  const jobs = Object.keys(S).filter(k=>/^JOB-\d+$/.test(k)).sort((a,b)=>+a.slice(4)-+b.slice(4)).map(k=>{const p=String(S[k]).split(' · ');return [k,p[0],p[1]||'',p[2]||''];});
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Tâches automatiques']]) + K.ph({eyebrow:'Paramètres · supervision',title:'Tâches automatiques',sub:`Les ${jobs.length} tâches qui font tourner Pulsar sans intervention, et leur dernier résultat.`}) +
+    (etat==='erreur'?K.banner('crit','JOB-04 · Synchronisation Pennylane en échec depuis 9 h 15','3 tentatives : délai dépassé côté Pennylane. Les statuts de paiement ne sont plus à jour.',K.btn('Relancer',{cls:'sm dark',on:"PULSAR.setEtat('liste');PULSAR.toast('JOB-04 relancée')"}),'list'):'') +
+    K.table({spec:'list',title:'Tâches',cols:[{l:'Tâche',f:r=>`<b>${r[0]}</b> ${r[1]}`},{l:'Fréquence',f:r=>`<span style="font-size:12.5px">${r[2]}</span>`},{l:'Rôle',f:r=>`<span class="muted" style="font-size:12px">${r[3].slice(0,110)}${r[3].length>110?'…':''}</span>`},{l:'Dernier résultat',f:r=>`<span class="dot-st ${etat==='erreur'&&r[0]==='JOB-04'?'r':'g'}">${etat==='erreur'&&r[0]==='JOB-04'?'Échec':'OK'}</span>`},{l:'',f:r=>K.btn('Historique',{cls:'sm ghost',on:"PULSAR.setEtat('detail')"})}],rows:jobs});
+  K.clear('jd');
+  if (etat==='detail') K.drawer('jd','JOB-08 · Pré-facturation',K.table({tools:false,cols:[{l:'Exécution',f:r=>r[0]},{l:'Durée',f:r=>r[1]},{l:'Résultat',f:r=>r[2]}],rows:[['10 nov. 7 h 00','18 s','OK · 2 prêtes, 1 bloquée'],['9 nov. 7 h 00','16 s','OK · 3 prêtes'],['Événement « CRA verrouillé » 6 nov. 14 h 12','2 s','OK · 1 prête']]}),K.btn('Fermer',{on:"PULSAR.setEtat('liste')"})+K.btn('Relancer maintenant',{cls:'pri',ic:'refresh'}),{close:"PULSAR.setEtat('liste')"});
+});
+})();

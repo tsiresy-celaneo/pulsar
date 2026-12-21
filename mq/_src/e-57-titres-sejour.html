@@ -1,0 +1,30 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-57', titre:'Titres de séjour', url:'/conformite/titres-sejour', lot:8, lotDev:1,
+  roles:['SA','AD','ADV','CO','DL','BU'],
+  etats:[['tableau','Tableau de bord'],['echeance','Titre à J-30'],['expire','Titre expiré (J0, sans récépissé)'],['mission','Contrat au-delà du titre']],
+  refs:['F-048','RG-ETR-01','RG-ETR-02','RG-ETR-03','RG-ETR-04','JOB-17','RG-DOC-08'],
+  notes:['Commercial, Delivery et BU ne voient qu’un voyant sur les fiches (jamais le document) ; l’ADV et les Administrateurs voient ce tableau.'],
+  annotations:{
+    req:{t:'Autorisation requise',d:'Si la nationalité n’est ni UE, ni EEE, ni suisse.',refs:['RG-ETR-01']},
+    rap:{t:'Rappels',d:'J-150, J-120, J-90, J-75, J-60, J-30, J-15, J-7, J-1, J0 (paramétrables par type) ; tâche quotidienne à 7 h.',refs:['RG-ETR-02','JOB-17']},
+    j0:{t:'À J0 sans document valide',d:'Mission suspendue, CRA bloqué ; interdiction de démarrer, positionner, prolonger ou renouveler ; alerte aux Administrateurs.',refs:['RG-ETR-03']},
+    fin:{t:'Fin de contrat au-delà du titre',d:'Alerte si la fin d’un contrat de mission ou d’un avenant dépasse l’expiration du titre.',refs:['RG-ETR-04']}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  if (!P.has('ADV','AD')) { (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Titres de séjour']]) + K.ph({title:'Titres de séjour'}) + K.banner('info','Vous voyez un voyant, pas le document','Sur les fiches ressources, un voyant indique si un consultant est positionnable : vert (titre valide), orange (expire sous 90 jours), rouge (bloqué).',K.btn('Voir les ressources',{cls:'sm dark',e:'E-26'}),'j0'); return; }
+  const ex = etat==='expire';
+  const R = [['Alexandre DUPUIS','Titre de séjour pluriannuel « talent »','14 déc. 2026',34,etat==='echeance'?'J-30 envoyé':'J-60 envoyé','o','Dossier déposé le 2 nov. (preuve jointe) · récépissé attendu'],['Marc BLANCHARD','Carte de résident','12 mai 2031',1644,'—','g',''],['Marie LAMBERT',ex?'Titre « salarié » (expiré)':'Titre « salarié »',ex?'10 nov. 2026':'28 févr. 2027',ex?0:110,ex?'J0 : bloquée':'J-120 envoyé',ex?'r':'g',ex?'Aucun récépissé déposé':'']];
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Conformité'],['Titres de séjour']]) + K.ph({eyebrow:'Conformité · confidentiel',title:'Titres de séjour',sub:'Autorisations de travail des salariés non européens : rappels automatiques et blocages à l’échéance.'}) +
+    (ex?K.banner('crit','Marie LAMBERT : titre expiré aujourd’hui, sans récépissé','Mission CM-2026-0058 (Banque Arcadia) suspendue, CRA bloqué, aucun positionnement ni prolongation possible. Les Administrateurs sont alertés.',K.btn('Déposer un récépissé',{cls:'sm dark'}),'j0'):'') +
+    (etat==='mission'?K.banner('warn','Contrat au-delà du titre : Alexandre DUPUIS','Le contrat CM-2026-0044 se termine le 30 juin 2027, le titre expire le 14 déc. 2026.',K.btn('Voir le contrat',{cls:'sm dark',e:'E-21'}),'fin'):'') +
+    K.kpis([['Salariés concernés',3,'','sur 46','','Nationalité hors UE, EEE et Suisse','RG-ETR-01'],['Expirent sous 90 j',1,'','','','','RG-ETR-02','','amber'],['Bloqués',ex?1:0,'','','','Sans document valide à J0','RG-ETR-03','',ex?'coral':'green'],['Contrats au-delà du titre',etat==='mission'?1:0,'','','','','RG-ETR-04']]) +
+    K.table({spec:'rap',title:'Titres en cours',cols:[{l:'Salarié',f:r=>`<a href="${P.href('E-27')}" data-e="E-27"><b>${r[0]}</b></a>`},{l:'Document',f:r=>r[1]},{l:'Expire le',f:r=>r[2]},{l:'Délai',f:r=>r[3]<=0?K.due('r','Expiré'):r[3]<=90?K.due('o',`J-${r[3]}`):K.due('g',`J-${r[3]}`)},{l:'Dernier rappel',f:r=>r[4]},{l:'Statut',f:r=>`<span class="dot-st ${r[5]}">${r[5]==='g'?'Positionnable':r[5]==='o'?'À renouveler':'Bloqué'}</span>${r[6]?`<div class="muted" style="font-size:11.5px">${r[6]}</div>`:''}`}],rows:R});
+});
+})();

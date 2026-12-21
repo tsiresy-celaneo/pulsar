@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Informations entreprise · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-74', titre:'Informations entreprise', url:'/moi/entreprise', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['nominal','1 document à lire'],['lecture','Lecture en cours (pas encore en bas)'],['lu','Document lu, accusé possible'],['tout-lu','Tous les documents lus']],
+  refs:['F-143','F-155','F-174','RG-DOC-04','EM-25'],
+  notes:['La rubrique Santé au travail dépend de la société employeuse : changez la société dans la barre de maquette (CELANEO TECH / GROUPE CELANEO).','Les coordonnées de santé au travail sont des données d’exemple, à paramétrer par société (E-90).'],
+  annotations:{
+    docs:{t:'Documents d’entreprise versionnés',d:'Administrables par l’ADV et les Managers ; ciblage par entité ou population. Chaque nouvelle version d’un document obligatoire demande un nouvel accusé (EM-25). Document obligatoire non lu = dossier incomplet.',refs:['F-143','RG-DOC-04','EM-25']},
+    reader:{t:'Lecture et accusé',d:'La case « J’ai lu » ne s’active qu’après avoir fait défiler jusqu’en bas. Accusé horodaté, tableau de suivi et relances côté ADV.',refs:['F-143','CA-162']},
+    health:{t:'Santé au travail de ma société',d:'Fiche par société (GROUPE CELANEO, CELANEO TECH) : service de prévention et de santé au travail, centre médical, médecin, contact prévention, numéros d’urgence. Modifiable par l’ADV ou les Administrateurs, historisée.',refs:['F-155']},
+    display:{t:'Affichages obligatoires',d:'Informations légales ajoutées automatiquement selon les seuils d’effectif (dès 1, 11, 50 salariés).',refs:['F-174']},
+    cse:{t:'CSE',d:'Composition, contacts, référent harcèlement, calendrier électoral (dès 11 salariés).',refs:[]}
+  },
+  doc:{but:'Les règles et informations de votre entreprise, toujours dans leur dernière version.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Informations entreprise</span></nav>
+<div class="ph"><div class="ph-txt"><div class="eyebrow">Mon espace</div><h1>Informations entreprise</h1><p class="sub">Règlement intérieur, chartes, santé au travail et instances du personnel de votre société.</p></div></div>
+<div id="ent-root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+const SANTE = {
+  'CELANEO TECH':[['Service de prévention et de santé au travail','SPST Paris Centre (exemple) · 01 •• •• •• ••'],['Centre médical','12 rue de l’Exemple, 75002 Paris'],['Médecin du travail','Dr Anne LAMBERT'],['Contact prévention','Jessica VASSEUR · référente santé-sécurité'],['Document unique','Mis à jour le 15 septembre 2026'],['Numéros d’urgence','15 SAMU · 18 Pompiers · 112']],
+  'GROUPE CELANEO':[['Service de prévention et de santé au travail','SPST Île-de-France Ouest (exemple) · 01 •• •• •• ••'],['Centre médical','5 avenue de l’Exemple, 92100 Boulogne-Billancourt'],['Médecin du travail','Dr Pierre MOULIN'],['Contact prévention','Mathieu DELIN'],['Document unique','Mis à jour le 2 juin 2026'],['Numéros d’urgence','15 SAMU · 18 Pompiers · 112']]
+};
+P.renderers.push(function(etat){
+  const tout = etat==='tout-lu';
+  const docs = M.entreprise.map((d,i)=> i===0 && tout ? Object.assign({},d,{lu:'10 novembre 2026'}) : d);
+  const aLire = docs.filter(d=>!d.lu).length;
+  (document.getElementById('ent-root')||{}).innerHTML = `
+  ${aLire?`<div class="banner warn">${P.icon('book')}<div class="bt"><b>1 document obligatoire à lire : règlement intérieur (v03)</b><span>${docs[0].resume} Tant qu’il n’est pas lu, votre dossier est incomplet.</span></div><div class="ba"><button class="btn sm dark" onclick="PULSAR.setEtat('lecture')">Lire maintenant</button></div></div>`:''}
+  <div class="grid g3"><div class="span2" style="min-width:0"><div class="card" data-spec="docs"><div class="ch"><span class="pi t-sky c-sky">${P.icon('book')}</span><div class="ch-txt"><h3>Documents de l’entreprise</h3><div class="cs">Version en vigueur · ${docs.length-aLire} sur ${docs.length} lus</div></div></div><div class="cb"><ul class="list">${docs.map((d,i)=>`<li class="row"><span class="pi ${d.lu?'t-green c-green':'t-amber c-amber'}">${P.icon(d.lu?'check':'book','s16')}</span><span class="rt"><b>${d.t} <span class="mono muted" style="font-weight:500">${d.v}</span></b><small>${d.lu?'Lu le '+d.lu:'Nouvelle version du '+d.date+' · à lire'}${d.oblig?' · obligatoire':''}</small></span>${d.lu?`<button class="btn sm ghost" onclick="PULSAR.toast('Ouverture de ${d.t.replace(/’/g,'')}')">Relire</button>`:`<button class="btn sm soft" onclick="PULSAR.setEtat('lecture')">Lire et accuser réception</button>`}</li>`).join('')}</ul></div></div></div>
+  <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+    <div class="card" data-spec="health"><div class="ch"><span class="pi t-coral c-coral">${P.icon('shield')}</span><div class="ch-txt"><h3>Santé au travail</h3><div class="cs">${P.state.soc}</div></div></div><div class="cb"><dl class="gloss" style="grid-template-columns:1fr;gap:2px">${SANTE[P.state.soc].map(r=>`<dt style="color:var(--muted);font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-top:8px">${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div></div>
+    <div class="card" data-spec="display"><div class="ch"><span class="pi t-slate c-slate">${P.icon('flag')}</span><div class="ch-txt"><h3>Affichages obligatoires</h3></div></div><div class="cb"><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)">${['Inspection du travail et défenseur des droits','Égalité de rémunération femmes-hommes','Lutte contre les discriminations et le harcèlement','Horaires collectifs et congés payés','Consignes de sécurité et d’incendie'].map(x=>`<li style="margin-bottom:4px">${x}</li>`).join('')}</ul></div></div>
+    <div class="card" data-spec="cse"><div class="ch"><span class="pi t-violet c-violet">${P.icon('users')}</span><div class="ch-txt"><h3>CSE</h3><div class="cs">Comité social et économique</div></div></div><div class="cb"><dl class="gloss"><dt>Titulaire</dt><dd>Hugo PERRIN</dd><dt>Suppléante</dt><dd>Émilie FONTAINE</dd><dt>Référente harcèlement</dt><dd>Émilie FONTAINE</dd></dl></div></div>
+  </div></div>`;
+  const ex = document.getElementById('rdr'); if (ex) ex.remove();
+  if (etat==='lecture' || etat==='lu') {
+    const s = document.createElement('div'); s.className='scrim'; s.id='rdr';
+    const RI = [['Ce qui change dans la v03','Télétravail : autorisation du supérieur hiérarchique, exercé depuis le lieu de résidence communiqué. Horaires de référence précisés : 9 h - 12 h et 14 h - 18 h.'],['I. Hygiène et sécurité','Consignes de sécurité, accidents, matériel, tabac, alcool, visites médicales.'],['II. Discipline','Instructions, horaires, accès aux locaux, absences, retards, télétravail, congés, matériel, usage des locaux.'],['III. Sanctions et procédure disciplinaire','Échelle des sanctions et garanties du salarié.'],['IV. Harcèlement et agissements sexistes','Dispositions légales, recours et contacts.'],['V. Entrée en vigueur','Le règlement entre en vigueur le 1er septembre 2026, après communication à l’inspection du travail.']];
+    s.innerHTML = `<div class="modal" role="dialog" aria-label="Règlement intérieur" data-spec="reader" style="width:min(760px,100%)"><div class="drawer-h"><h3>Règlement intérieur · v03 du 1er septembre 2026</h3><button class="btn icon ghost" aria-label="Fermer" onclick="PULSAR.setEtat('nominal')">${P.icon('x')}</button></div>
+      <div id="rd" style="overflow-y:auto;padding:18px 22px;font-size:14px;line-height:1.65;flex:1">${RI.map((r,i)=>`<h4 style="font-size:14px;font-weight:800;margin:${i?16:0}px 0 4px">${r[0]}</h4><p>${r[1]} Texte intégral repris de l’annexe 1 du dossier d’accueil.</p>`).join('')}<div style="height:${etat==='lu'?0:420}px"></div><p class="muted">Fin du document.</p></div>
+      <div style="padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap"><label class="check" style="flex:1"><input type="checkbox" id="lu" ${etat==='lu'?'':'disabled'}> J’ai lu le règlement intérieur jusqu’au bout</label><button class="btn pri" id="ack" disabled onclick="PULSAR.setEtat('tout-lu');PULSAR.toast('Accusé de lecture enregistré le 10 novembre à 10 h 12')">Accuser réception</button></div>
+      <p class="help" id="lh" style="padding:0 18px 12px">${etat==='lu'?'Vous pouvez cocher la case.':'Faites défiler jusqu’en bas pour activer la case.'}</p></div>`;
+    document.body.appendChild(s);
+    const rd = s.querySelector('#rd'), lu = s.querySelector('#lu'), ack = s.querySelector('#ack');
+    rd.onscroll = () => { if (rd.scrollTop + rd.clientHeight >= rd.scrollHeight - 8) { lu.disabled = false; s.querySelector('#lh').textContent = 'Vous pouvez cocher la case.'; } };
+    lu.onchange = () => ack.disabled = !lu.checked;
+    s.onclick = e => { if (e.target===s) P.setEtat('nominal'); };
+  }
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

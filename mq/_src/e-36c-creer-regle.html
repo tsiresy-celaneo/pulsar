@@ -1,0 +1,37 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-36C', parent:'E-36', titre:'Créer une règle de prime', url:'/fin-de-mois/primes/regles/nouvelle', lot:5, lotDev:1,
+  roles:['SA','AD','ADV'],
+  etats:[['saisie','Saisie'],['net','Montant exprimé en net']],
+  refs:['F-136','RG-PAI-04'],
+  annotations:{
+    rule:{t:'Règle de prime',d:'Condition, montant, périodicité et population ; la règle calcule chaque mois les primes dues, reprises dans le récapitulatif PayFit.',refs:['F-136']},
+    net:{t:'Montant net',d:'Un montant net est converti en brut estimé pour la paie ; le brut réel est constaté sur le bulletin.',refs:['RG-PAI-04']}
+  },
+  doc:{but:'Paramétrer une prime versée automatiquement aux salariés concernés.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  const net = etat==='net';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Fin de mois'],['Éléments variables de paie','E-36'],['Créer une règle de prime']],
+    eyebrow:'Paie', title:'Créer une règle de prime', sub:'La prime est calculée chaque mois et reprise dans le récapitulatif PayFit.',
+    back:['Éléments variables','E-36'],
+    sections:[
+      {t:'Règle',spec:'rule',html: F('rn','Nom','Prime de tutorat',{req:1})+F('rty','Type','Ponctuelle sur événement',{sel:['Au prorata des jours en mission','Sur présence en mission','Ponctuelle sur événement']})},
+      {t:'Condition',d:'Ce qui déclenche la prime.',html: F('rc','Condition','Tuteur désigné d’un nouvel arrivant, après sa période d’essai',{area:2})+K.checks(['Neutraliser les absences (congés, maladie)'],[0])},
+      {t:'Montant',spec:'net',html: G(160,F('rm','Montant',net?'300 €':'400 €',{req:1})+F('rb','Exprimé en',net?'Net':'Brut',{sel:['Brut','Net'],help:net?'≈ 385 € brut estimé pour la paie':''})+F('rp','Périodicité','Ponctuelle',{sel:['Mensuelle','Trimestrielle','Annuelle','Ponctuelle']}))},
+      {t:'Population',html: F('rpo','Bénéficiaires','Tous les salariés',{sel:['Tous les salariés','Productifs régie','Équipe interne']})+G(200,F('rd','Applicable à partir du','01/12/2026',{req:1})+F('rf','Jusqu’au','—'))},
+      {t:'Paie',html: F('rr','Rubrique PayFit','Prime exceptionnelle',{sel:['Prime exceptionnelle','Prime de mission','Prime d’assiduité','Prime de cooptation']})}
+    ],
+    aside: K.next(null,['La règle s’applique dès le mois de paie suivant la date d’effet.','Les primes calculées apparaissent dans le récapitulatif du mois, à saisir dans PayFit.']),
+    submit:['Créer la règle',"PULSAR.done('Règle de prime créée','e-36-elements-variables.html','E-36','regles')"]
+  });
+});
+
+})();

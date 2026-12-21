@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conformité · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-96', titre:'Conformité', url:'/conformite', lot:8, lotDev:2,
+  roles:['SA','AD','ADV'],
+  etats:[['synthese','Synthèse'],['urssaf','Vérifier une attestation URSSAF'],['cloture','État de clôture'],['intragroupe','Conventions intra-groupe'],['das2','Commissions tiers et DAS2'],['mutuelle','Dispenses de mutuelle'],['dependance','Dépendance des freelances']],
+  refs:['F-158','F-162','F-163','F-164','F-173','F-185','RG-CONF-06','RG-CONF-10','RG-CONF-11','RG-CONF-13','RG-CONF-14','RG-CONF-17','RG-CONF-18','JOB-37'],
+  annotations:{
+    clo:{t:'État de clôture',d:'Factures à établir, factures non parvenues, charges à payer sur variables, congés payés. Brouillon → Validé (double authentification) → Figé ; un état figé n’est jamais recalculé, toute modification crée un état « rectificatif ».',refs:['RG-CONF-13','F-163','JOB-37']},
+    ig:{t:'Intra-groupe',d:'Facture intra-groupe sans convention active : alerte. Refacturation mensuelle = clé de la convention ; mise à disposition de personnel au coût exact, marge 0. Alerte 60 jours avant l’échéance.',refs:['RG-CONF-14','F-164']},
+    das:{t:'DAS2',d:'Cumul TTC par bénéficiaire non salarié et par année des sommes versées ; au-delà de 1 200 €, inclusion dans l’état du 15 janvier.',refs:['RG-CONF-11','F-162']},
+    tiers:{t:'Commission tiers',d:'Activable et payable seulement avec contrat d’apport signé, preuve d’intervention et déclaration de conflit d’intérêts ; bénéficiaire lié au client refusé.',refs:['RG-CONF-10']},
+    mut:{t:'Dispenses de mutuelle',d:'Registre des dispenses avec justificatif et date de fin ; rappels avant l’échéance ; export.',refs:['F-158','RG-CONF-06']},
+    dep:{t:'Dépendance économique',d:'Alerte si la part du CA du freelance réalisée avec nous dépasse 50 % ou si ses missions continues dépassent 24 mois.',refs:['RG-CONF-18','F-173']}
+  }
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const tiles = [['cloture','État de clôture d’octobre','Brouillon prêt depuis le 3 nov.','amber','receipt'],['urssaf','Vérification des attestations URSSAF','1 attestation à vérifier (DUVAL CONSEIL)','coral','shield'],['intragroupe','Conventions intra-groupe','1 convention échoit dans 52 jours','amber','layers'],['das2','Commissions tiers et DAS2','2 bénéficiaires au-delà de 1 200 €','sky','file'],['mutuelle','Dispenses de mutuelle','1 justificatif expire en décembre','amber','shield'],['dependance','Dépendance des freelances','DUVAL CONSEIL : 26 mois continus','coral','alert']];
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Conformité','e-96-conformite.html']].concat(etat==='synthese'?[]:[[tiles.find(t=>t[0]===etat)[1]]])) + K.ph({eyebrow:'Conformité',title:etat==='synthese'?'Conformité':tiles.find(t=>t[0]===etat)[1],sub:etat==='synthese'?'Les contrôles comptables, sociaux et fournisseurs, avec ce qu’il reste à faire.':''});
+  let body;
+  const PR = {coral:['Prioritaire','crit'],amber:['À surveiller','warn'],sky:['Information','info']};
+  const DOM = {cloture:'Comptable',urssaf:'Fournisseurs',intragroupe:'Groupe',das2:'Fiscal',mutuelle:'Social',dependance:'Fournisseurs'};
+  if (etat==='synthese') body = K.kpis([['Contrôles suivis','6','','comptables, sociaux, fournisseurs','flat'],['Prioritaires',String(tiles.filter(t=>t[3]==='coral').length),'','à traiter cette semaine','flat',null,null,null,'coral'],['À surveiller',String(tiles.filter(t=>t[3]==='amber').length),'','échéances à venir','flat',null,null,null,'amber'],['Prochaine échéance','31 déc.','','convention intra-groupe','flat',null,null,null,'sky']]) +
+    `<div class="cf-grid">${tiles.map(t=>`<button type="button" class="cf cf-${t[3]}" onclick="PULSAR.setEtat('${t[0]}')"><div class="cf-h"><span class="cf-ic t-${t[3]} c-${t[3]}">${P.icon(t[4])}</span><span class="cf-dom">${DOM[t[0]]}</span><span class="pill t-${t[3]} c-${t[3]}">${PR[t[3]][0]}</span></div><b class="cf-t">${t[1]}</b><span class="cf-s">${t[2]}</span><span class="cf-go">Ouvrir le contrôle ${P.icon('arrow-right','s14')}</span></button>`).join('')}</div>`;
+  if (etat==='urssaf') body = K.card('Vérifier l’authenticité · DUVAL CONSEIL',K.dl([['Pièce déposée','Attestation de vigilance URSSAF v05 · déposée le 9 nov. sur le portail freelance'],['Code de sécurité','J7K2 9QPL XM41 R8TB']])+K.field('ur','Résultat de la vérification sur urssaf.fr','Authentique',{sel:['Authentique','Non authentique'],req:1})+`<div style="border:1.5px dashed var(--line-2);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--muted)">Joindre la preuve (capture du résultat)</div><div style="margin-top:12px;display:flex;justify-content:flex-end">${K.btn('Enregistrer : lever l’avertissement',{cls:'pri',on:"PULSAR.setEtat('synthese');PULSAR.toast('Attestation validée : facture DC-2026-025 réintégrée au fichier SEPA')"})}</div>`,{ic:'shield',tone:'coral',spec:'tiers'});
+  if (etat==='cloture') body = K.banner('warn','2 CRA d’octobre non validés','Paul GIRARD (non soumis) et Marie LAMBERT (dossier incomplet) : montants estimés, signalés dans l’état.',K.btn('Tableau CRA',{cls:'sm dark',e:'E-31'}),'clo') + K.steps(['Brouillon (le 3)','Validé (double authentification)','Figé · PDF et Excel envoyés à l’expert-comptable'],0) + K.table({spec:'clo',title:'État de clôture · octobre 2026',cols:[{l:'Rubrique',f:r=>`<b>${r[0]}</b>`},{l:'Détail',f:r=>r[1]},{l:'Montant',r:1,f:r=>`<b>${r[2]}</b>`}],rows:[['Factures à établir','CRA d’octobre verrouillés sans facture Pennylane (CM-2026-0053, CM-2026-0051)','12 600 €'],['Factures non parvenues','Horizon Portage (Lucie BARBIER) : facture d’octobre non parvenue, relevé soumis le 3 nov.','10 620 €'],['Charges à payer sur variables','Primes acquises non versées + charges estimées (45 %)','3 712 €'],['Congés payés','Provision au 31 oct.','214 380 €']]}) + `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">${K.btn('Exporter',{ic:'download'})}${K.btn('Valider (code de double authentification)',{cls:'pri',ic:'key'})}</div>`;
+  if (etat==='intragroupe') body = K.banner('warn','Convention de mise à disposition à renouveler','CELANEO TECH → CELANEO CONSEIL : échéance le 31 déc. 2026.',null,'ig') + K.table({spec:'ig',title:'Conventions',cols:[{l:'Convention',f:r=>`<b>${r[0]}</b>`},{l:'Clé',f:r=>r[1]},{l:'Refacturé en octobre',r:1,f:r=>r[2]},{l:'Échéance',f:r=>r[3]}],rows:[['Frais de siège · CELANEO TECH → CELANEO CONSEIL','4 % du CA','3 120 €','31 déc. 2027'],['Mise à disposition · Mathieu DELIN (20 %)','Coût exact, marge 0','2 418 €','31 déc. 2026']]});
+  if (etat==='das2') body = K.table({spec:'das',title:'Cumul 2026 des bénéficiaires non salariés',cols:[{l:'Bénéficiaire',f:r=>`<b>${r[0]}</b>`},{l:'Nature',f:r=>r[1]},{l:'Versé TTC 2026',r:1,f:r=>r[2]},{l:'DAS2',f:r=>`<span class="pill t-${r[4]} c-${r[4]}">${r[3]}</span>`},{l:'Pièces',f:r=>`<span data-spec="tiers" class="dot-st ${r[5]}">${r[5]==='g'?'Complètes':'Preuve d’intervention manquante'}</span>`}],rows:[['Axe Capital','Commission d’apport','8 940 €','Incluse','violet','g'],['Jean-Pierre RENAUD (apporteur)','Commission d’apport','1 080 €','Sous le seuil','slate','o']]});
+  if (etat==='mutuelle') body = K.table({spec:'mut',title:'Registre des dispenses',cols:[{l:'Salarié',f:r=>`<b>${r[0]}</b>`},{l:'Motif',f:r=>r[1]},{l:'Justificatif valable jusqu’au',f:r=>r[2]},{l:'Statut',f:r=>`<span class="dot-st ${r[3]}">${r[3]==='g'?'Valide':'À renouveler'}</span>`}],rows:[['Sophie LEROUX','Couverture par le contrat du conjoint','31 déc. 2026','o'],['Hugo PERRIN','CDD de moins de 12 mois','—','g']]});
+  if (etat==='dependance') body = K.banner('warn','DUVAL CONSEIL : 26 mois de missions continues','Seuil : 24 mois. Le commercial et l’Administrateur sont alertés ; la part de CA déclarée est de 100 %.',null,'dep') + K.table({tools:false,cols:[{l:'Freelance',f:r=>`<b>${r[0]}</b>`},{l:'Part de CA déclarée',r:1,f:r=>r[1]},{l:'Missions continues',r:1,f:r=>r[2]},{l:'Alerte',f:r=>r[3]}],rows:[['DUVAL CONSEIL (Romain DUVAL)','100 %','26 mois','<span class="dot-st r">Oui</span>'],['Horizon Portage (porté)','—','8 mois','<span class="dot-st g">Non</span>']]});
+  (document.getElementById('root')||{}).innerHTML = head + body;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

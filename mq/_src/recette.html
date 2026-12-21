@@ -1,0 +1,103 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'RECETTE', titre:'Recette guidée des cas d’usage', url:'recette.html', lot:0, lotDev:'—', shell:false, generic:false,
+  etats:[['liste','Cas d’usage par rôle']],
+  refs:['20261116_Pulsar_Cas-d-usage-par-role_v2.2.docx'],
+  notes:['Outil de recette de la maquette : les 244 cas d’usage du document « Cas d’usage par rôle » v2.2, chacun déroulé écran par écran avec les changements de rôle.']
+};
+<!--@BODY-->
+<style>
+.rc{max-width:1180px;margin:0 auto;padding:0 16px 120px}
+.rc-top{background:#0f1720;color:#fff}
+.rc-top .in{max-width:1180px;margin:0 auto;padding:22px 16px 34px}
+.rc-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800}
+.rc-brand img{width:30px;height:30px;border-radius:9px}
+.rc-top h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:22px 0 6px}
+.rc-top p{max-width:78ch;opacity:.8;font-size:14.5px;line-height:1.55;margin:0}
+.rc-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.rc-how div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);font-size:13px;line-height:1.45}
+.rc-how b{display:block;color:#30CB88;margin-bottom:3px}
+.rc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:-22px 0 18px}
+.rc-k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.rc-k small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}.rc-k b{font-size:26px;font-weight:800}
+.rc-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.rc-bar .ctl{max-width:320px}
+.rc-roles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.rc-ch h2{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;margin:26px 0 10px}
+.rc-ch h2 .av{width:30px;height:30px}
+.rc-uc{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;scroll-margin-top:20px}
+.rc-uc:target{box-shadow:0 0 0 2px #30CB88}
+.rc-uh{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;cursor:pointer}
+.rc-code{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--mint);color:var(--green-ink);text-align:center}
+.rc-tt b{display:block;font-size:14px}.rc-tt small{font-size:12px;color:var(--ink-3)}
+.rc-flow{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.rc-flow .av{width:22px;height:22px;font-size:9px}.rc-flow i{font-style:normal;color:var(--ink-3);font-size:11px}
+.rc-st{font-size:11.5px;font-weight:700;white-space:nowrap}
+.rc-det{display:none;padding:0 14px 14px}
+.rc-uc.open .rc-det{display:block}
+.rc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 18px;font-size:12.5px;margin:4px 0 10px;color:var(--ink-2)}
+.rc-meta b{color:var(--ink)}
+.rc-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.rc-tbl th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--line)}
+.rc-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rc-tbl tr.sw td{border-top:2px solid #f0a020}
+.rc-tbl tr.sw td:first-child::after{content:' ⇄';color:#c27c00;font-weight:800}
+.rc-go{all:unset;cursor:pointer;font-weight:700;color:var(--green-ink)}.rc-go:hover{text-decoration:underline}
+.rc-res{display:inline-block;min-width:16px;text-align:center;font-weight:800}
+.rc-res.ok{color:var(--green-ink)}.rc-res.ko{color:#a3271f}.rc-res.vu{color:var(--ink-3)}
+@media (max-width:760px){.rc-uh{grid-template-columns:70px minmax(0,1fr)}.rc-flow,.rc-st{grid-column:2}.rc-flow{justify-content:flex-start}}
+</style>
+<div class="rc-top"><div class="in">
+  <a class="rc-brand" href="accueil.html"><img src="assets/logo-64.png" alt="">Pulsar · maquette</a>
+  <h1>Recette guidée des cas d’usage</h1>
+  <p>Les 244 cas d’usage du document « Cas d’usage par rôle » (v2.2 du 16 novembre 2026, dont 98 nouveaux et 33 modifiés en V2), chacun déroulé sur les vrais écrans de la maquette, étape par étape. Quand le cas passe d’une personne à une autre, la recette change de rôle toute seule : un seul testeur suffit, sans aucun compte à ouvrir.</p>
+  <div class="rc-how"><div><b>1. Choisir un cas</b>Filtrez par rôle ou cherchez un mot, puis « Dérouler ».</div><div><b>2. Suivre le guide</b>Un panneau en bas à droite donne l’action du scénario, l’écran, l’état et la personne connectée.</div><div><b>3. Changement de rôle</b>Signalé en orange dans le panneau et par un bandeau au centre de l’écran.</div><div><b>4. Noter</b>« Conforme » ou « À corriger » avec un commentaire ; export CSV ici.</div></div>
+</div></div>
+<div class="rc" id="rc"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+const ORDER = ['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','ADV','AV','AVS','SAL','CSE','FRL','PSDR','CAN','EXT','SYS'];
+const EXTN = 'Extension Chrome (Gmail et LinkedIn)';
+let fV2 = false;
+P._rcV2 = () => { fV2 = !fV2; draw(); };
+const SYSN = 'Système (tâches automatiques)';
+let fRole = '', fq = '';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pers = r => P.ROLES[r.split('+')[0]] ? P.ROLES[r.split('+')[0]].p : {n:'Système',i:'⚙',c:'slate'};
+const rname = r => r.includes('+') ? r.split('+').map(x=>P.ROLES[x]?P.ROLES[x].nom:x).join(' + ') : P.ROLES[r] ? P.ROLES[r].nom : r==='EXT' ? EXTN : SYSN;
+const scr = e => (P.SCREENS[e]&&P.SCREENS[e][0]) || (e==='E-01'?'Connexion':e);
+const stat = (u, R) => { const v = u.s.map((_,i)=>(R[u.id+'#'+i]||{}).v||''); if (v.some(x=>x==='ko')) return ['ko','À corriger']; if (v.every(x=>x==='ok')) return ['ok','Conforme']; if (v.some(x=>x)) return ['vu','En cours · '+v.filter(Boolean).length+'/'+v.length]; return ['', 'Non testé']; };
+P._rcRole = r => { fRole = fRole===r ? '' : r; draw(); };
+P._rcQ = v => { fq = v.toLowerCase(); draw(true); };
+P._rcOpen = id => { const el = document.getElementById(id); if (el) el.classList.toggle('open'); };
+P._rcReset = () => P.confirm('Effacer les résultats', 'Tous les résultats de recette enregistrés dans ce navigateur seront effacés.', 'Effacer', () => { P.recSave({}); draw(); });
+P._rcCsv = () => {
+  const R = P.recRes(); const rows = [['Cas','Titre','Étape','Rôle','Écran','État','Action','Résultat','Commentaire','Date']];
+  P.RECETTE.forEach(u => u.s.forEach((s,i) => { const r = R[u.id+'#'+i]||{}; rows.push([u.id,u.t,i+1,rname(s[0]),s[1]+' '+scr(s[1]),s[2],s[3],r.v==='ok'?'Conforme':r.v==='ko'?'À corriger':r.v==='vu'?'Vu':'',r.n||'',r.d?r.d.slice(0,10):'']); }));
+  const csv = '﻿' + rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  P.download('recette-cas-usage.csv', csv, 'text/csv');
+};
+function draw(keepFocus){
+  const R = P.recRes(); const U = P.RECETTE;
+  const all = U.map(u => stat(u,R)[0]);
+  const by = {}; U.forEach(u => { const r = u.id.split('-')[0]; (by[r] = by[r] || []).push(u); });
+  const match = u => (!fV2 || u.v2) && (!fRole || u.id.startsWith(fRole+'-')) && (!fq || (u.id+' '+u.t+' '+u.obj+' '+u.s.map(s=>s[3]+' '+scr(s[1])).join(' ')).toLowerCase().includes(fq));
+  const flow = u => { const seq = []; u.s.forEach(s => { if (seq[seq.length-1] !== s[0]) seq.push(s[0]); }); return seq.map((r,i)=>`${i?'<i>›</i>':''}<span class="av ${pers(r).c}" title="${rname(r)} · ${pers(r).n}">${pers(r).i}</span>`).join(''); };
+  const row = u => { const st = stat(u,R); const roles = new Set(u.s.map(s=>s[0])).size; return `<div class="rc-uc" id="${u.id}">
+    <div class="rc-uh" onclick="PULSAR._rcOpen('${u.id}')"><span class="rc-code">${u.id}</span><div class="rc-tt"><b>${esc(u.t)}</b>${u.v2?` <span class="pill ${u.v2==='Nouveau'?'t-green c-green':'t-amber c-amber'}" title="${esc(u.v2)}">V2 · ${u.v2==='Nouveau'?'nouveau':'modifié'}</span>`:''}<small>${u.s.length} étapes · ${roles>1?roles+' rôles':'1 rôle'} · ${esc(u.obj)}</small></div><div class="rc-flow">${flow(u)}</div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="rc-st ${st[0]==='ko'?'c-coral':st[0]==='ok'?'c-green':''}">${st[1]}</span><button type="button" class="btn sm pri" onclick="event.stopPropagation();PULSAR.recGo('${u.id}',0)">${P.icon('arrow-right','s14')}Dérouler</button></div></div>
+    <div class="rc-det"><div class="rc-meta">${u.v2?`<span><b>Évolution V2 :</b> ${esc(u.v2)}</span>`:''}<span><b>Déclencheur :</b> ${esc(u.dec)}</span><span><b>Préconditions :</b> ${esc(u.pre)}</span><span><b>Résultat attendu :</b> ${esc(u.res)}</span><span><b>Référence :</b> ${esc(u.ref)}</span></div>
+    <table class="rc-tbl"><thead><tr><th>#</th><th>Rôle</th><th>Écran · état</th><th>Action du scénario</th><th></th></tr></thead><tbody>${u.s.map((s,i)=>{ const r = R[u.id+'#'+i]||{}; return `<tr class="${i&&u.s[i-1][0]!==s[0]?'sw':''}"><td>${i+1}</td><td style="white-space:nowrap"><span class="av ${pers(s[0]).c}" style="width:20px;height:20px;font-size:9px;display:inline-grid;vertical-align:middle;margin-right:5px">${pers(s[0]).i}</span>${rname(s[0])}</td><td><button type="button" class="rc-go" onclick="PULSAR.recGo('${u.id}',${i})">${s[1]} · ${esc(scr(s[1]))}</button><div class="muted" style="font-size:11.5px">état ${esc(s[2])}</div></td><td>${esc(s[3])}${r.n?`<div class="c-coral" style="font-size:11.5px;margin-top:3px">✗ ${esc(r.n)}</div>`:''}</td><td><span class="rc-res ${r.v||''}">${r.v==='ok'?'✓':r.v==='ko'?'✗':r.v==='vu'?'•':''}</span></td></tr>`; }).join('')}</tbody></table></div></div>`; };
+  const shown = U.filter(match);
+  (document.getElementById('rc')||{}).innerHTML = `
+  <div class="rc-kpis"><div class="rc-k"><small>Cas d’usage</small><b>${U.length}</b></div><div class="rc-k"><small>Étapes à dérouler</small><b>${U.reduce((a,u)=>a+u.s.length,0)}</b></div><div class="rc-k"><small>Conformes</small><b class="c-green">${all.filter(x=>x==='ok').length}</b></div><div class="rc-k"><small>À corriger</small><b class="c-coral">${all.filter(x=>x==='ko').length}</b></div><div class="rc-k"><small>Non testés</small><b>${all.filter(x=>!x).length}</b></div></div>
+  <div class="rc-bar"><input class="ctl" id="rc-q" placeholder="Rechercher un cas, un écran, une action…" value="${esc(fq)}" oninput="PULSAR._rcQ(this.value)"><span style="flex:1"></span><button type="button" class="btn sm ghost" onclick="PULSAR._rcCsv()">${P.icon('download','s14')}Exporter les résultats (CSV)</button><button type="button" class="btn sm ghost" onclick="PULSAR._rcReset()">Effacer les résultats</button><a class="btn sm ghost" href="accueil.html">Carte des parcours</a></div>
+  <div class="rc-roles">${ORDER.filter(r=>by[r]).map(r=>`<button type="button" class="chip ${fRole===r?'on':''}" onclick="PULSAR._rcRole('${r}')">${r==='SYS'?'Système':rname(r)} <b>${by[r].length}</b></button>`).join('')}<button type="button" class="chip ${fV2?'on':''}" onclick="PULSAR._rcV2()">Nouveaux et modifiés V2 <b>${U.filter(u=>u.v2).length}</b></button></div>
+  ${ORDER.filter(r=>by[r]&&by[r].some(match)).map(r=>`<section class="rc-ch"><h2><span class="av ${pers(r).c}">${pers(r).i}</span>${r==='SYS'?SYSN:rname(r)}<span class="muted" style="font-size:13px;font-weight:600">${by[r].filter(match).length} cas</span></h2>${by[r].filter(match).map(row).join('')}</section>`).join('') || K.empty(['Aucun cas ne correspond','Changez de rôle ou de recherche.'])}`;
+  if (keepFocus) { const i = document.getElementById('rc-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  const h = location.hash.slice(1); if (h && !keepFocus) { const el = document.getElementById(h); if (el) { el.classList.add('open'); setTimeout(()=>el.scrollIntoView({block:'center'}), 50); } }
+  const fin = new URLSearchParams(location.search).get('fin'); if (fin && !keepFocus) { P.toast && P.toast(fin + ' déroulé jusqu’au bout'); }
+}
+P.renderers.push(() => draw());
+})();

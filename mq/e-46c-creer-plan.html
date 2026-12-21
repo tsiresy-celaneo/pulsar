@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Créer un plan de variable · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-46C', parent:'E-46', titre:'Créer un plan de variable', url:'/pilotage/variable/plans/nouveau', lot:7, lotDev:1,
+  roles:['SA','AD','DD'],
+  etats:[['saisie','Saisie'],['chevauchement','Chevauchement de périodes']],
+  refs:['F-103','RG-VAR-03','RG-VAR-10'],
+  annotations:{
+    comp:{t:'Composantes',d:'Commission sur marge (paliers ou tranches), prime par affaire, prime à la signature, composante management.',refs:['F-103','RG-VAR-10']},
+    mm:{t:'Marge minimum',d:'Sous la marge minimum par mission, la mission n’est pas commissionnée.',refs:['RG-VAR-03']},
+    per:{t:'Période',d:'Deux versions actives d’un même plan ne peuvent pas se chevaucher : une facture suit le plan en vigueur à sa date.',refs:['F-103']}
+  },
+  doc:{but:'Définir les règles de calcul de la variable d’une population, datées et versionnées.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  const ch = etat==='chevauchement';
+  const bar = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Borne basse (incluse)</th><th>Borne haute (exclue)</th><th class="r">Taux</th></tr></thead><tbody>${[['0 %','15 %','0 %'],['15 %','20 %','12 %'],['20 %','25 %','15 %'],['25 %','—','18 %']].map(r=>`<tr><td><input class="ctl" style="width:80px" value="${r[0]}"></td><td>${r[1]}</td><td class="r"><input class="ctl" style="width:70px;text-align:right" value="${r[2]}"></td></tr>`).join('')}</tbody></table></div><div style="margin-top:8px">${K.btn('Ajouter un palier',{cls:'sm ghost',ic:'plus',on:'PULSAR.addPalier(this)'})}</div>`;
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs:[['Accueil','e-02-ma-journee.html'],['Pilotage'],['Plans de variable','E-46'],['Créer un plan']],
+    eyebrow:'Pilotage · variable commerciale', title:'Créer un plan de variable', sub:'Un plan est daté et versionné : une facture suit toujours le plan en vigueur à sa date.',
+    back:['Plans de variable','E-46'],
+    banner: ch ? K.banner('crit','Période en chevauchement','« Plan Commercial 2026 » v2 est actif jusqu’au 31 déc. 2026. Faites démarrer ce plan le 1er janv. 2027, ou créez plutôt une nouvelle version.',K.btn('Créer une nouvelle version',{cls:'sm dark',on:"PULSAR.goto('e-46-plans-variable.html','E-46','version')"})) : '',
+    sections:[
+      {t:'Plan',spec:'per',html: F('pn','Nom',ch?'Plan Commercial 2026':'Plan Avant-vente 2027',{req:1})+G(160,F('pp','Population',ch?'Commerciaux':'Avant-vente',{sel:['Commerciaux','SDR','Responsables de BU','Avant-vente']})+F('pd','Début',ch?'01/12/2026':'01/01/2027',{req:1,err:ch?'Chevauche la v2 active.':''})+F('pf','Fin','31/12/2027'))},
+      {t:'Composantes',d:'Cumulables.',spec:'comp',html: K.checks(['Commission sur marge','Prime par affaire signée','Prime à la signature','Composante management'],[0,1])},
+      {t:'Commission sur marge',d:'Paliers globaux appliqués à la marge de chaque mission.',html: K.radios('pmo',['Paliers (taux du palier atteint)','Tranches (taux par tranche)'],0)+bar},
+      {t:'Marge minimum',spec:'mm',html: G(200,F('pm','Marge minimum par mission','15 %',{req:1})+F('ppa','Prime par affaire signée','300 €'))+F('ppl','Plafond annuel','12 000 €')},
+      {t:'Bénéficiaires',html: K.checks(['Thomas LEMAIRE','Selim BOUAILA','Guillaume PICARD'],[0])+F('pv','Validation des primes','Directeur du développement',{sel:['Directeur du développement','Administrateur (direction)']})}
+    ],
+    aside: K.card('Simulation',K.dl([['Mission à 24,8 % de marge','palier 20–25 % : 15 %'],['Marge mensuelle 3 380 €','commission 507 €']]),{ic:'calc',tone:'green'}) + K.next(null,['Le plan est enregistré en brouillon.','À l’activation, les bénéficiaires le voient dans « Ma variable ».']),
+    submit: ch ? null : ['Enregistrer en brouillon',"PULSAR.done('Plan enregistré en brouillon','e-46-plans-variable.html','E-46','liste')"]
+  });
+});
+
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

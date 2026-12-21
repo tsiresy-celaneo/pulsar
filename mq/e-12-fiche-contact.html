@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche contact · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-12', titre:'Fiche contact', url:'/crm/contacts/:id', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['nominal','Fiche contact'],['campagne','Ajouter à une campagne Lemlist'],['doublon','Doublon détecté']],
+  refs:['F-120','F-124','F-125','RG-CRM-01'],
+  annotations:{
+    'ct-postes':{t:'Historique des postes',d:'Une seule fiche par personne. « Changement de poste » : nouvelle société (CRM ou INSEE), nouvelle fonction, date ; le poste précédent passe dans l’historique (fonction, société, période). Appels, ConfCall, emails et notes suivent la personne, pas la société ; sur la fiche de l’ancienne société, le contact apparaît comme « ancien contact ».',refs:['D278']},
+
+    'ml-onglet':{t:'Onglet Emails',d:'Emails échangés avec l’adresse du contact, captés toutes les heures dans les boîtes Gmail connectées (JOB-16), du plus récent au plus ancien, avec destinataires, boîte qui l’a capté, contenu complet et pièces jointes. Même onglet sur la fiche prospect.',refs:['F-189','D237']},
+    id:{t:'Identité et rôle',d:'Fonction, société, rôle dans la décision ; email unique, domaine rattaché au compte.',refs:['F-120']},
+    lem:{t:'Statut Lemlist',d:'Synchronisation bidirectionnelle : séquence, ouvertures, réponses (classement automatique).',refs:['F-125','JOB-32']},
+    hist:{t:'Historique',d:'RDV (Google Agenda), emails capturés (Gmail), affaires et notes, du plus récent au plus ancien.',refs:['F-124','JOB-14','JOB-16']},
+    dup:{t:'Dédoublonnage',d:'Email ou nom + société identiques : fusion proposée, jamais automatique.',refs:['F-120','JOB-28']}
+  },
+  doc:{but:'Tout ce qui concerne une personne chez un client ou un prospect.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['CRM'],['Sociétés','E-10'],['Assurances Méridien','E-11'],['Sandrine MOREAU-LEROY']]) +
+    (etat==='doublon'?K.banner('warn','Doublon probable : « S. Moreau-Leroy » (même email) créé par Lucas BERTRAND le 5 nov.','Fusionnez les deux fiches : l’historique des deux est conservé.',K.btn('Comparer et fusionner',{cls:'sm dark'}),'dup'):'') +
+    K.fiche({av:'SM',avc:'sky',eyebrow:'Contact',title:'Sandrine MOREAU-LEROY',badge:'<span class="tag">Décideuse</span>',sub:'Directrice de projets · Assurances Méridien',actions:K.btn('Ajouter à une campagne',{ic:'send',on:"PULSAR.setEtat('campagne')"})+K.btn('Créer une affaire',{cls:'pri',ic:'plus',e:'E-14C'}),kpis:[['Dernier échange','9 nov.'],['RDV','1 tenu'],['Statut Lemlist','En séquence'],['Affaires','1 ouverte']]}) +
+    `<div class="grid g3"><div class="span2" style="min-width:0">${K.card('Historique',K.rows([{ic:'calendar',tone:'violet',t:'RDV de découverte avec Selim BOUAILA',s:'Aujourd’hui 15 h 30 · brief prêt'},{ic:'calendar',tone:'violet',t:'RDV de qualification (Lucas BERTRAND, SDR)',s:'9 nov. · compte rendu Read AI rattaché'},{ic:'mail',tone:'sky',t:'A répondu à la séquence « Modernisation SI » (étape 2)',s:'4 nov. · Lemlist'},{ic:'mail',tone:'sky',t:'Email ouvert 3 fois',s:'28 oct. · Lemlist'}]),{ic:'clock',tone:'slate',spec:'hist'})}</div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">${K.card('Coordonnées',K.dl([['Email','s.moreauleroy@meridien.example'],['Téléphone','01 •• •• •• 48'],['Société','<a href="'+P.href('E-11')+'" data-e="E-11">Assurances Méridien</a>'],['Propriétaire','Selim BOUAILA']],100),{ic:'user',tone:'sky',spec:'id'})}${K.card('Lemlist',K.dl([['Campagne','Modernisation SI · assurance'],['Étape','2 sur 4'],['Statut','<span class="pill t-green c-green">A répondu</span>']],90),{ic:'send',tone:'violet',spec:'lem'})}</div></div>`;
+  K.clear('cp');
+  if (etat==='campagne') K.drawer('cp','Ajouter à une campagne',K.field('cmp','Campagne Lemlist','Relance décideurs assurance · T4',{sel:['Relance décideurs assurance · T4','Modernisation SI · assurance','Invitation petit-déjeuner data']})+K.banner('info','Le contact est déjà dans une séquence','Il sera retiré de « Modernisation SI · assurance » pour éviter deux séquences en parallèle.'),K.btn('Annuler',{on:"PULSAR.setEtat('nominal')"})+K.btn('Ajouter à la campagne',{cls:'pri',on:"PULSAR.setEtat('nominal');PULSAR.toast('Contact ajouté à la campagne Lemlist')"}),{spec:'lem'});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

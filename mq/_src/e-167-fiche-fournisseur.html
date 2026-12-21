@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-167', titre:'Fiche fournisseur', url:'/fournisseurs/:id', lot:4, lotDev:'V2', parent:'E-24',
+  roles:['SA','AD','DD','ADV','DLS'],
+  etats:[['identite','Identité'],['contacts','Contacts'],['documents','Documents'],['contrats','Contrats fournisseurs'],['factures','Factures']],
+  refs:['Demande du 06/12/2026'],
+  notes:['Type (auto-entrepreneur, freelance, société), identité, TVA, pièces de vigilance et contrats fournisseurs.'],
+  annotations:{}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(etat){ const r = document.getElementById('root'); if (r) r.innerHTML = P.frsFiche(etat); }); })();

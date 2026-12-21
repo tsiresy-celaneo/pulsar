@@ -1,0 +1,27 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-91', titre:'Utilisateurs et rôles', url:'/parametres/utilisateurs', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['liste','Utilisateurs'],['fiche','Modifier les rôles'],['voir','Se connecter en tant que (confirmation)']],
+  refs:['F-002','F-003','RG-SEC-01','RG-SEC-02','RG-SEC-03','RG-SEC-06','RG-BU-01','UC-01'],
+  annotations:{roles:{t:'Rôles cumulables',d:'Un utilisateur peut cumuler des rôles (ex. Salarié + Élu CSE) ; unicité sur l’email seulement ; désactivation automatique à la date de sortie.',refs:['F-002']},sa:{t:'Super administrateur',d:'Seul un Super administrateur attribue ou retire ce rôle ; le compte primaire admin-pulsar@celaneo.com le garde toujours.',refs:['RG-SEC-06','RG-SEC-03']},totp:{t:'Double authentification',d:'Obligatoire pour tout compte ; réinitialisation par un Administrateur.',refs:['RG-SEC-01','UC-01']},voir:{t:'Voir en tant que',d:'Super administrateur seulement, lecture seule, journalisé.',refs:['F-003']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const sa = P.hasStrict('SA');
+  const U = Object.entries(P.ROLES).filter(([k])=>!['CAN'].includes(k)).map(([k,r])=>[r.p.n,k==='CSE'?'Salarié + Élu CSE':k==='SAL'?'Salarié':r.nom+(P.INTERNES.includes(k)&&!['SAL','CSE','FRL','PSDR'].includes(k)?' + Salarié':''),k==='FRL'||k==='PSDR'?'Externe':'Interne',k==='SAL'?'Il y a 2 h':'Aujourd’hui','Actif',k]);
+  U.push(['admin-pulsar@celaneo.com','Super administrateur (compte primaire)','Interne','1er nov.','Actif','SA']);
+  U.push(['Hélène DUMAS','Commercial ESN','Interne','—','Invité (invitation envoyée le 24 nov.)','CO']);
+  U.push(['Partenaire Axe Capital','Partenaire SDR','Externe','12 oct.','Suspendu (contrat en renégociation)','PSDR']);
+  U.push(['Laura CHEVALIER','Salarié','Interne','31 août','Désactivé (sortie le 31 août)','SAL']);
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Utilisateurs et rôles']]) + K.ph({eyebrow:'Paramètres',title:'Utilisateurs et rôles',sub:'Comptes, rôles cumulables, double authentification et désactivation automatique à la sortie.',actions:K.btn('Créer un utilisateur',{cls:'pri',ic:'plus',e:'E-91C'})});
+  (document.getElementById('root')||{}).innerHTML = head + K.table({spec:'roles',title:'Utilisateurs',cols:[{l:'Utilisateur',f:r=>`<b>${r[0]}</b>`},{l:'Rôles',f:r=>r[1].split(' + ').map(x=>`<span class="tag">${x}</span>`).join(' ')},{l:'Type',f:r=>r[2]},{l:'Dernière connexion',f:r=>r[3]},{l:'Statut',f:r=>`<span class="dot-st ${r[4]==='Actif'?'g':/^Invité/.test(r[4])?'y':/^Suspendu/.test(r[4])?'o':'r'}">${r[4]}</span>`},{l:'',f:r=>r[0].startsWith('admin-pulsar')?'<span class="tag" data-spec="sa" title="Supprimer, désactiver et retirer le rôle indisponibles">Compte primaire · verrouillé</span>':`<span class="u-acts"><button type="button" class="btn icon ghost sm" aria-label="Modifier ${r[0]}" data-tip="Modifier les rôles" onclick="PULSAR.setEtat('fiche')">${P.icon('edit','s16')}</button>${sa ? (/^Actif/.test(r[4]) ? P.impBtn(r[5], r[0], r[1]) : `<button type="button" class="btn icon ghost sm" disabled aria-label="Se connecter en tant que" data-tip="Compte non actif : connexion impossible">${P.icon('eye','s16')}</button>`) : ''}</span>`}],rows:U,select:true});
+  K.clear('uf');
+  if (etat==='fiche') K.drawer('uf','Rôles de Hugo PERRIN',`${['Salarié','Élu CSE','Manager','ADV'].map((x,i)=>`<label style="display:flex;gap:8px;padding:6px 0;font-size:13.5px"><input type="checkbox" ${i<2?'checked':''}>${x}</label>`).join('')}<label style="display:flex;gap:8px;padding:6px 0;font-size:13.5px;${sa?'':'opacity:.5'}" data-spec="sa"><input type="checkbox" ${sa?'':'disabled'}>Super administrateur ${sa?'':'<span class="muted">(réservé aux Super administrateurs)</span>'}</label>`+K.dl([['Double authentification','Active · '+K.btn('Réinitialiser',{cls:'sm ghost',on:"PULSAR.toast('Identité vérifiée par appel à un numéro connu ; motif obligatoire ; email de sécurité envoyé')"})],['Date de sortie','— (désactivation automatique à cette date)']]),K.btn('Annuler',{on:"PULSAR.setEtat('liste')"})+K.btn('Enregistrer (code demandé)',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('Rôles mis à jour : action journalisée')"}),{spec:'roles',close:"PULSAR.setEtat('liste')"});
+  if (etat==='voir') setTimeout(() => P.impAsk('SAL','Léa MOREAU','Salarié'), 0); if (false) K.modal('uf','Voir en tant que Léa MOREAU',`<p>Vous allez voir Pulsar exactement comme Léa MOREAU, en <b>lecture seule</b>. Cette consultation est journalisée.</p>`,K.btn('Annuler',{on:"PULSAR.setEtat('liste')"})+K.btn(sa?'Continuer':'Réservé au Super administrateur',{cls:'pri',dis:!sa,on:"PULSAR.set({role:'SAL'});PULSAR.nav('e-70-mon-espace.html')"}),{spec:'voir',w:460,close:"PULSAR.setEtat('liste')"});
+});
+})();

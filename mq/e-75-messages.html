@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Écrire au service administratif · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-75', titre:'Écrire au service administratif', url:'/moi/messages', lot:1, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['fil','Conversation en cours'],['nouveau','Nouveau message'],['envoye','Message envoyé'],['traite','Conversation traitée'],['vide','Aucun message']],
+  refs:['F-142','EM-21'],
+  notes:['Les messages arrivent dans la boîte de réception de l’ADV (E-76, lot 5) avec statut Nouveau → En cours → Traité ; une nouvelle réponse du salarié rouvre la conversation.','Escalade : un message sans réponse depuis 2 jours ouvrés remonte au niveau suivant (JOB-20).'],
+  annotations:{
+    list:{t:'Mes conversations',d:'Une conversation par demande, avec catégorie et statut (Nouveau, En cours, Traité). Historique conservé.',refs:['F-142']},
+    thread:{t:'Fil de la conversation',d:'Réponses du service administratif dans le fil, avec pièces jointes ; chaque réponse est aussi envoyée par email (EM-21). Répondre à une conversation traitée la rouvre.',refs:['F-142','EM-21']},
+    form:{t:'Nouveau message',d:'Clairement adressé au service administratif. Catégorie obligatoire (paie, absence, attestation, document, matériel, autre), objet, message, pièce jointe facultative.',refs:['F-142']},
+    sla:{t:'Délai de réponse',d:'Un message sans réponse depuis 2 jours ouvrés est escaladé automatiquement.',refs:['JOB-20']}
+  },
+  doc:{but:'Posez vos questions au service administratif : paie, absence, attestation, document, matériel. Tout est tracé dans un fil.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-70-mon-espace.html">Mon espace</a><span class="sep">›</span><span class="cur" aria-current="page">Écrire au service administratif</span></nav>
+<div class="ph"><div class="ph-txt"><div class="eyebrow">Mon espace</div><h1>Écrire au service administratif</h1><p class="sub">Une question sur votre paie, une absence, une attestation ? Le service administratif vous répond ici et par email.</p></div><div class="ph-actions"><button class="btn pri" onclick="PULSAR.setEtat('nouveau')">Nouveau message</button></div></div>
+<div id="msg-root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, M = P.MOI;
+const stT = {'En cours':'sky','Traité':'green','Nouveau':'amber'};
+let sel = 0;
+P._msel = i => { sel = i; P.setEtat(i===1?'traite':'fil'); };
+P.renderers.push(function(etat){
+  const vide = etat==='vide';
+  let msgs = vide ? [] : M.messages.slice();
+  if (etat==='envoye') msgs = [{id:'MSG-0419',cat:'Absence',obj:'RTT du 13 novembre',st:'Nouveau',date:'10 novembre',fil:[['me','Bonjour, mon RTT du 13 novembre après-midi est bien dans PayFit, mais je voudrais le déplacer au 20. Est-ce possible ?','10 novembre · 10 h 24']]}].concat(msgs);
+  const cur = etat==='traite' ? msgs[1] : msgs[0];
+  const form = etat==='nouveau';
+  const list = vide ? `<div class="empty"><div class="ill">${P.icon('mail','s22')}</div><b>Aucun message</b><span>Écrivez au service administratif : la réponse arrivera ici et par email.</span><button class="btn sm pri" onclick="PULSAR.setEtat('nouveau')">Écrire un message</button></div>`
+    : `<ul class="list" data-spec="list">${msgs.map((m,i)=>`<li><button class="row" style="width:100%;background:${!form&&m===cur?'var(--mint)':'none'};border:0;border-radius:12px;padding:10px;text-align:left;cursor:pointer;color:var(--ink)" onclick="PULSAR._msel(${etat==='envoye'?0:i})"><span class="pi t-slate c-slate">${P.icon('mail','s16')}</span><span class="rt"><b>${m.obj}</b><small>${m.cat} · ${m.date}</small></span><span class="pill t-${stT[m.st]} c-${stT[m.st]}">${m.st}</span></button></li>`).join('')}</ul>`;
+  const thread = !cur ? '' : `<div class="card" data-spec="thread" style="display:flex;flex-direction:column;min-height:420px"><div class="ch"><div class="ch-txt"><h3>${cur.obj}</h3><div class="cs">${cur.cat} · <span class="mono">${cur.id}</span></div></div><span class="pill t-${stT[cur.st]} c-${stT[cur.st]}">${cur.st}</span></div>
+    <div class="cb" style="flex:1">${cur.fil.map(f=>`<div class="msg ${f[0]==='me'?'me':'ai'}">${f[0]==='me'?'':`<span class="av">${M.adv.split(' ').map(x=>x[0]).join('')}</span>`}<div class="bubble" style="${f[0]==='me'?'':'background:var(--surface-2)'}">${f[0]==='me'?'':`<b style="display:block;font-size:12.5px">${M.adv} · service administratif</b>`}${f[1]}${f[3]?`<div style="margin-top:8px"><span class="tag">${P.icon('file','s14')}${f[3]}</span></div>`:''}<div style="font-size:11px;opacity:.7;margin-top:4px">${f[2]}</div></div></div>`).join('')}
+    ${cur.st==='Nouveau'?`<p class="help" data-spec="sla" style="text-align:center">Message reçu par le service administratif. Réponse habituelle sous 2 jours ouvrés.</p>`:''}</div>
+    <div style="padding:12px 16px;border-top:1px solid var(--line)"><form style="display:flex;gap:8px" onsubmit="event.preventDefault();PULSAR.toast('Réponse envoyée${cur.st==='Traité'?' : la conversation est rouverte':''}')"><input class="ctl" placeholder="${cur.st==='Traité'?'Répondre rouvrira la conversation…':'Répondre…'}" aria-label="Répondre"><button class="btn icon ghost" type="button" aria-label="Joindre un fichier" onclick="PULSAR.pickFile(this)">${P.icon('file','s16')}</button><button class="btn pri" type="submit">Envoyer</button></form></div></div>`;
+  const nf = `<div class="card" data-spec="form"><div class="ch"><span class="pi t-green c-green">${P.icon('send')}</span><div class="ch-txt"><h3>Nouveau message au service administratif</h3><div class="cs">Destinataire : ${M.adv} et l’équipe ADV</div></div></div><div class="cb">
+    <div class="field"><label>Catégorie <span class="req">*</span></label><div style="display:flex;flex-wrap:wrap;gap:6px">${['Paie','Absence','Attestation','Document','Matériel','Autre'].map((c,i)=>`<button type="button" class="chip ${i===1?'on':''}">${c}</button>`).join('')}</div></div>
+    <div class="field"><label for="ob">Objet <span class="req">*</span></label><input id="ob" class="ctl" value="RTT du 13 novembre"></div>
+    <div class="field"><label for="tx">Message <span class="req">*</span></label><textarea id="tx" class="ctl" rows="5">Bonjour, mon RTT du 13 novembre après-midi est bien dans PayFit, mais je voudrais le déplacer au 20. Est-ce possible ?</textarea></div>
+    <div class="field"><label>Pièce jointe <span class="muted" style="text-transform:none;letter-spacing:0">(facultatif)</span></label><div style="border:1.5px dashed var(--line-2);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--muted)">Glissez un fichier ou <a href="#" onclick="event.preventDefault()">parcourez</a></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="PULSAR.setEtat('fil')">Annuler</button><button class="btn pri" onclick="PULSAR.setEtat('envoye');PULSAR.toast('Message envoyé au service administratif')">Envoyer mon message</button></div></div></div>`;
+  (document.getElementById('msg-root')||{}).innerHTML = vide ? list : `<div class="grid g3"><div class="card" style="padding:8px;align-self:start"><div class="lbl" style="padding:8px 10px">Mes conversations</div>${list}</div><div class="span2" style="min-width:0">${form?nf:thread}</div></div>`;
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

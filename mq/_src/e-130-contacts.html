@@ -1,0 +1,16 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-130', titre:'Contacts', url:'/crm/contacts', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','AV','AVS','DL','DLS','ADV'],
+  etats:[["tous", "Tous les contacts"], ["prospects", "Prospects"], ["encours", "En cours"], ["clients", "Clients"], ["archives", "Contacts archivés"], ["archiver", "Archiver un contact"]],
+  refs:["Demande du 20/11/2026"],
+  notes:['Qualification : Prospect (contacté ou à contacter, sans business pour l’instant), En cours (démarche engagée), Client (au moins une affaire signée, ESN ou Solution : automatique). Estampille ESN, Solution ou les deux. Clic : vue complète du contact (appels, notes, comptes rendus et écoute Aircall, affaires). Rendu : assets/v2-aircall.js.'],
+  annotations:{
+    'ct-postes':{t:'Historique des postes',d:'Une seule fiche par personne. « Changement de poste » : nouvelle société (CRM ou INSEE), nouvelle fonction, date ; le poste précédent passe dans l’historique (fonction, société, période). Appels, ConfCall, emails et notes suivent la personne, pas la société ; sur la fiche de l’ancienne société, le contact apparaît comme « ancien contact ».',refs:['D278']},
+
+    'ml-onglet':{t:'Onglet Emails',d:'Emails échangés avec l’adresse du contact, captés toutes les heures dans les boîtes Gmail connectées (JOB-16), du plus récent au plus ancien, avec destinataires, boîte qui l’a capté, contenu complet et pièces jointes. Même onglet sur la fiche prospect.',refs:['F-189','D237']},contacts:{t:'Contacts',d:'Filtres par qualification ; cloisonnement par activité selon l’interrupteur.',refs:['20/11']}},
+  doc:{but:'Retrouver tous les contacts et leur niveau de relation.'}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->

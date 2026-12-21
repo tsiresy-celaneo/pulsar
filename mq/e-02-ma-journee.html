@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma journée · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-02', titre:'Ma journée', url:'/', lot:0, lotDev:1,
+  roles:['SA','AD','DD','BU','MGR','CO','SDR','DL','ADV','AV','SAL','CSE'],
+  etats:[['nominal','Journée type'],['degrade','Mode dégradé PayFit'],['vide','Tout est à jour (aucune tâche)']],
+  refs:['F-007','F-185','F-187','RG-ANN-01','RG-RECT-01','RG-SEC-08','RG-PAIE-01','CA-206','CA-325','CA-326','CA-311'],
+  notes:['Le contenu des cartes dépend du rôle : changez de type d’utilisateur dans la barre de maquette pour comparer ADV, Commercial, Direction, Manager, Salarié…',
+         'Changez la date simulée (le 25, dernier jour du mois) pour voir apparaître les tâches de paie de l’ADV et l’échéance du CRA du salarié.',
+         'Pour un Salarié seul, l’accueil détaillé est « Mon espace » (E-70, lot 1) ; cette version de Ma journée en est l’aperçu.'],
+  annotations:{
+    dash:{t:'Ma journée personnalisable',d:'Grille de 4 colonnes et d’autant de lignes que nécessaire. Mode « Personnaliser » : glisser-déposer d’un bloc par sa poignée — lâché au centre d’un autre bloc, les deux blocs s’échangent (emplacement et largeur, annulable) ; lâché ailleurs, il s’insère et les autres se décalent (aperçu en pointillé pendant le geste) ; boutons monter / descendre et flèches du clavier, étirement du bord droit sur 1, 2, 3 ou 4 colonnes, masquage d’un bloc et remise depuis « Ajouter un bloc », retour à la disposition par défaut. Les blocs remontent automatiquement pour ne laisser aucun trou. Persistance : profil de l’utilisateur en base (table user_preference, clé « ma_journee », JSON {version, blocs:[{id, colonne, ligne, largeur}], masques:[id]}) par utilisateur et par combinaison de rôles, écrite par PUT /api/me/preferences/ma_journee à chaque modification (anti-rebond 1 s), relue à la connexion. Un nouveau bloc lié à un rôle ajouté apparaît en bas ; sur téléphone, les blocs s’empilent dans l’ordre de lecture.',calc:'ordre de lecture = ligne puis colonne'},
+    hero:{t:'Accueil adapté au rôle',d:'Salutation avec le prénom, date du jour en clair et phrase de synthèse générée à partir des tâches et indicateurs du rôle. Sur mobile, cet écran est prioritaire.',refs:['F-007']},
+    progress:{t:'Avancement de la journée',d:'Nombre de tâches du jour déjà traitées sur le total. Une tâche passe « traitée » quand l’objet lié change de statut (pas de case à cocher manuelle).',calc:'tâches traitées ÷ tâches du jour',refs:['F-007']},
+    tasks:{t:'Tâches du jour',d:'Triées par échéance (en retard en tête, en rouge). Chaque tâche ouvre directement l’écran et l’objet concernés : 3 clics maximum pour toute action quotidienne. Une échéance RH non traitée reste en tâche rouge.',refs:['CA-206','RG-CTR-11'],src:'Tâches générées par les règles et les JOB'},
+    kpis:{t:'Cartes indicateurs',d:'Libellé, valeur, variation vs période précédente, mini-courbe 12 mois, icône i (règle + source). Clic = liste détaillée. Les montants respectent le périmètre du rôle.',refs:['RG-SEC-02']},
+    alerts:{t:'Alertes prioritaires',d:'Les 3 alertes non résolues les plus graves du périmètre. Lien vers le centre d’alertes (E-04).',refs:['F-006','JOB-20']},
+    rdv:{t:'RDV du jour',d:'Importés de Google Agenda toutes les 15 minutes (invités externes). « Brief prêt » ouvre la fiche affaire ou société avec l’historique ; mise à jour rapide après le RDV, prioritaire sur mobile.',refs:['JOB-14'],roles:'CO, BU, DD, SDR'},
+    anniv:{t:'Anniversaires',d:'Jour même et 7 jours suivants, prénom, nom, entité, jour et mois uniquement. Jamais pour un compte Salarié seul, freelance ou externe. Un salarié qui décoche « Afficher mon anniversaire » disparaît aussitôt.',refs:['RG-ANN-01','F-187','CA-325','CA-326'],roles:'AD, DD, BU, CO, SDR, DL, ADV, MGR, SA, AV'},
+    perimes:{t:'Fenêtre des documents périmés',d:'Pièces salariés et fournisseurs expirées ou dans leur fenêtre d’alerte, recalculées chaque nuit. Échelle d’urgence : rouge dépassé, orange 1-3 j, jaune 4-7 j, vert au-delà.',refs:['JOB-01','RG-DOC-02'],roles:'ADV, AD'},
+    rectif:{t:'Bandeau « Rectificatif à faire »',d:'Affiché tant qu’un rectificatif paie ou titres-restaurant est « À faire ». Disparaît quand l’ADV clique « Rectificatif fait » sur E-100.',refs:['RG-RECT-01'],roles:'ADV (et SA)'},
+    degrade:{t:'Bandeau mode dégradé PayFit',d:'Si la dernière synchronisation PayFit date de plus de 24 h : bandeau et suspension du contrôle automatique des CRA, qui attendent un contrôle manuel.',refs:['RG-SEC-08','F-185','RG-CRA-07','CA-311']},
+    recap:{t:'Récapitulatif des éléments variables',d:'Prêt le 25 du mois pour la saisie manuelle dans PayFit ; clôture de paie le dernier jour du mois.',refs:['RG-PAIE-01'],roles:'ADV'},
+    shortcuts:{t:'Raccourcis',d:'Écrans les plus utilisés du rôle.',refs:[]},
+    mission:{t:'Ma mission',d:'Mission en cours (ou intercontrat) du salarié, avec son manager opérationnel à la date.',refs:['RG-SEC-04']}
+  },
+  doc:{
+    but:'Ma journée rassemble ce qui demande votre attention aujourd’hui : vos tâches, vos alertes, vos rendez-vous et vos indicateurs. Le contenu change selon votre rôle.',
+    sections:[
+      ['Comment les tâches sont triées',['Par échéance : ce qui est en retard apparaît en premier, en rouge.','Chaque bouton ouvre directement l’écran et l’objet à traiter.','Une tâche disparaît dès que l’objet est traité, sans case à cocher.']],
+      ['D’où viennent les chiffres','Survolez l’icône i d’un indicateur : elle donne la règle de calcul et la source (Pulsar, PayFit ou Pennylane).'],
+      ['Les bandeaux',['Rouge : quelque chose bloque, le bouton mène à la solution.','Orange : avertissement, rien n’est bloqué.']]
+    ],
+    gloss:[['CRA','Compte rendu d’activité mensuel du consultant'],['Rectificatif','Correction à reporter à la main dans PayFit ou chez Edenred après une modification de CRA'],['Mode dégradé','PayFit n’est plus synchronisé depuis plus de 24 h'],['TACE','Taux d’activité congés exclus']]
+  },
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<nav class="crumbs" aria-label="Fil d’Ariane"><a href="e-02-ma-journee.html">Accueil</a><span class="sep">›</span><span class="cur" aria-current="page">Ma journée</span></nav>
+<div id="banners"></div>
+<section id="hero" class="card" data-spec="hero" style="padding:22px 24px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:linear-gradient(120deg,var(--surface) 55%,var(--mint) 100%)"></section>
+<div id="j-body"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR;
+const ANN_ROLES = ['AD','DD','BU','CO','SDR','DL','ADV','MGR','SA','AV'];
+const dueCls = {r:'r',o:'o',y:'y',g:'g',n:'n'};
+function due(s){ const [c,l] = s.split(':'); return `<span class="due ${dueCls[c]}">${P.icon(c==='r'?'alert':'calendar','s14')}${l}</span>`; }
+function journee(){
+  const r = P.roles(); const pick = ['SA','AD','ADV','DD','BU','MGR','CO','COS','DL','DLS','SDR','AV','AVS','SAL','CSE'].find(x => r.includes(x)) || 'SAL';
+  const J = JSON.parse(JSON.stringify(P.JOURNEE[pick === 'CSE' ? 'SAL' : pick])); J.key = pick;
+  const d = P.date();
+  if (pick === 'ADV' && d === '25') J.taches.unshift({t:'Saisir le récapitulatif des éléments variables dans PayFit',s:'Prêt ce matin · 46 salariés · 38 lignes',due:'o:Aujourd’hui',e:'E-36',a:'Ouvrir le récapitulatif',ico:'coins',tone:'amber'});
+  if (pick === 'ADV' && d === '30') J.taches.unshift({t:'Clôture de paie aujourd’hui',s:'Les éléments connus après cette date passeront en rectificatif',due:'r:Aujourd’hui',e:'E-36',a:'Vérifier',ico:'coins',tone:'coral'});
+  if ((pick === 'SAL' || pick==='CSE') && d === '30') { J.taches[0].due = 'r:Aujourd’hui'; J.phrase = 'C’est le dernier jour pour soumettre votre CRA de novembre : il vous reste 2 jours à saisir.'; }
+  if (pick === 'MGR' && d === '30') J.taches.unshift({t:'Rappel CRA du jour (J) envoyé à 3 consultants',s:'À J+4, vous serez en copie des relances',due:'o:Aujourd’hui',e:'E-31',a:'Voir',ico:'calendar',tone:'amber'});
+  const order = {r:0,o:1,y:2,g:3,n:4};
+  J.taches.sort((a,b) => order[a.due[0]] - order[b.due[0]]);
+  return J;
+}
+P.renderers.push(function(etat){
+  const J = journee(), p = P.persona(), D = P.DATES[P.date()], vide = etat === 'vide';
+  const late = J.taches.filter(t => t.due[0]==='r').length;
+  const done = vide ? J.taches.length : 1, total = J.taches.length;
+  const pct = total ? Math.round(done/total*100) : 100;
+  /* Bandeaux */
+  const rectifRole = P.hasStrict('ADV','SA');
+  (document.getElementById('banners')||{}).innerHTML =
+    (etat==='degrade' && P.hasStrict('ADV','SA','AD') ? `<div class="banner warn" data-spec="degrade">${P.icon('alert')}<div class="bt"><b>Données PayFit du lundi 9 novembre à 7 h : contrôle automatique des CRA suspendu</b><span>La synchronisation PayFit a échoué depuis plus de 24 h. Les CRA soumis attendent votre contrôle manuel jusqu’à la reprise.</span></div><div class="ba">${P.hasStrict('SA')?'<a class="btn sm dark" data-e="E-92" href="#">Reconnecter PayFit</a>':'<a class="btn sm dark" data-e="E-31" href="#">Contrôler les CRA</a>'}</div></div>` : '') +
+    (!vide && rectifRole ? `<div class="banner crit" data-spec="rectif">${P.icon('refresh')}<div class="bt"><b>2 rectificatifs à faire : 1 paie, 1 titres-restaurant</b><span>Le CRA d’octobre de Léa MOREAU a été corrigé (+2 jours) après la clôture de paie. Saisissez la régularisation dans PayFit et chez Edenred, puis marquez-les « Rectificatif fait ».</span></div><div class="ba"><a class="btn sm dark" data-e="E-100" href="#">Ouvrir les rectificatifs</a></div></div>` : '') +
+    (P.date()==='25' && P.hasStrict('ADV') && !vide ? `<div class="banner info" data-spec="recap">${P.icon('coins')}<div class="bt"><b>Le récapitulatif des éléments variables de novembre est prêt</b><span>À saisir à la main dans PayFit avant la clôture de paie du lundi 30 novembre.</span></div><div class="ba"><a class="btn sm dark" data-e="E-36" href="#">Ouvrir le récapitulatif</a></div></div>` : '');
+  /* En-tête */
+  const circ = 2*Math.PI*30;
+  (document.getElementById('hero')||{}).innerHTML = `<div style="flex:1;min-width:240px"><div class="eyebrow">${P.icon('calendar','s14')}${D.jour} · ${P.state.soc}</div><h1 style="font-size:28px;font-weight:800;letter-spacing:-.02em">Bonjour ${p.n.split(' ')[0]}</h1><p class="sub" style="font-size:14px;color:var(--ink-2);margin-top:6px;max-width:64ch">${vide ? 'Tout est à jour. Aucune tâche ne vous attend aujourd’hui : profitez-en pour avancer sur vos dossiers de fond.' : J.phrase}</p></div>
+  <div data-spec="progress" style="display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 16px">
+    <svg width="72" height="72" viewBox="0 0 72 72" role="img" aria-label="${done} tâches traitées sur ${total}"><circle cx="36" cy="36" r="30" fill="none" stroke="var(--surface-3)" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="var(--green)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct/100)}" transform="rotate(-90 36 36)" style="transition:stroke-dashoffset .7s"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)" font-family="Manrope, sans-serif">${pct}%</text></svg>
+    <div><div class="lbl">Ma journée</div><b style="font-size:15px">${done} / ${total} tâches traitées</b><div class="muted" style="font-size:12.5px">${vide ? 'Bravo, tout est fait' : (late ? `${late} en retard` : 'Aucune en retard')}</div></div></div>`;
+  /* Corps */
+  const tasks = vide ? `<div class="empty"><div class="ill">${P.icon('check','s22')}</div><b>Tout est à jour</b><span>Les nouvelles tâches apparaîtront ici dès qu’un objet demandera votre action.</span></div>`
+    : `<ul class="list">${J.taches.map(t => `<li class="row"><span class="pi t-${t.tone} c-${t.tone}">${P.icon(t.ico,'s16')}</span><span class="rt"><b>${t.t}</b><small>${t.s}</small></span>${due(t.due)}<a class="btn sm soft" href="#" data-e="${t.e}">${t.a}</a></li>`).join('')}</ul>`;
+  const kpiTone = ['green','sky','amber','violet'];
+  const kpiCards = J.kpis.map((k,i) => {
+    const [l,v,u,dl,trend,rg,rule,src,sp] = k;
+    const tone = trend==='down' && /perdu|Rectif|périmés|retard|Intercontrat|alerte/i.test(l+dl) ? 'var(--coral-ink)' : 'var(--green)';
+    return `<div class="card kpi" role="link" tabindex="0" data-e="${rg.startsWith('E-')?rg:(J.shortcuts[0]||['','E-50'])[1]}" style="color:inherit;text-decoration:none"><div class="kl"><span class="pi t-${kpiTone[i%4]} c-${kpiTone[i%4]}">${P.icon(['chart','calendar','coins','alert'][i%4],'s14')}</span><span style="flex:1">${l}</span>${P.i(l, rule, src)}</div><div class="kv"><span data-count="${vide && /Rectif|périmés/.test(l)?'0':v}">${vide && /Rectif|périmés/.test(l)?'0':v}</span>${u?`<small>${u}</small>`:''}</div><div class="kd"><span class="${trend==='up'?'var-up':trend==='down'?'var-down':''}">${trend==='up'?'▲':trend==='down'?'▼':'●'}</span>${dl}</div>${P.spark(sp, tone)}</div>`;
+  });
+  const alerts = P.alertsFor(P.roles()).filter(a => a.st!=='resolue').sort((a,b)=>({crit:0,warn:1,info:2}[a.g]-{crit:0,warn:1,info:2}[b.g])).slice(0,3);
+  const gTone = {crit:['coral','Critique','alert'],warn:['amber','Attention','alert'],info:['sky','Information','info']};
+  const alertCard = `<div class="card" id="alerts" data-spec="alerts"><div class="ch"><span class="pi t-coral c-coral">${P.icon('bell')}</span><div class="ch-txt"><h3>Alertes prioritaires</h3><div class="cs">${vide?'Aucune alerte ouverte':`${P.alertsFor(P.roles()).filter(a=>a.st!=='resolue').length} non résolues dans votre périmètre`}</div></div><a class="btn sm link" href="e-04-alertes.html">Tout voir</a></div><div class="cb">${vide||!alerts.length ? `<div class="empty" style="padding:18px"><b>Aucune alerte</b></div>` : `<ul class="list">${alerts.map(a=>`<li class="row"><span class="pill t-${gTone[a.g][0]} c-${gTone[a.g][0]}">${gTone[a.g][1]}</span><span class="rt"><b>${a.t}</b><small>${a.dom} · il y a ${a.age}</small></span></li>`).join('')}</ul>`}</div></div>`;
+  const rdv = J.rdv && !vide ? `<div class="card" data-spec="rdv"><div class="ch"><span class="pi t-sky c-sky">${P.icon('calendar')}</span><div class="ch-txt"><h3>Mes RDV du jour</h3><div class="cs">Google Agenda · mis à jour il y a 6 min</div></div></div><div class="cb"><ul class="list">${J.rdv.map(x=>`<li class="row"><span class="mono" style="font-size:13px;font-weight:700;width:44px">${x[0]}</span><span class="rt"><b>${x[1]}</b><small>${x[2]}</small></span><a class="btn sm ghost" href="#" data-e="E-14">${x[3]}</a></li>`).join('')}</ul></div></div>` : '';
+  const showAnniv = P.roles().some(x => ANN_ROLES.includes(x));
+  const anniv = showAnniv ? `<div class="card" data-spec="anniv"><div class="ch"><span class="pi t-yellow c-yellow">${P.icon('cake')}</span><div class="ch-txt"><h3>Anniversaires</h3><div class="cs">Aujourd’hui et les 7 prochains jours</div></div></div><div class="cb"><ul class="list">${P.ANNIV.map(a=>`<li class="row"><span class="av ${a.today?'amber':''}">${a.n.split(' ').map(x=>x[0]).join('').slice(0,2)}</span><span class="rt"><b>${a.n}</b><small>${a.ent}</small></span><span class="${a.today?'pill t-yellow c-yellow nd':'tag'}">${a.today?'Aujourd’hui':a.j}</span></li>`).join('')}</ul></div></div>` : '';
+  const perimes = J.periment && !vide ? `<div class="card" data-spec="perimes"><div class="ch"><span class="pi t-amber c-amber">${P.icon('file')}</span><div class="ch-txt"><h3>Documents périmés ou à renouveler</h3><div class="cs">Pièces salariés et vigilance fournisseurs</div></div><a class="btn sm link" href="#" data-e="E-96">Tout voir</a></div><div class="cb"><ul class="list">${P.PERIMES.map(x=>`<li class="row"><span class="rt"><b>${x[0]}</b><small>${x[1]}</small></span><span class="due ${x[3]}">${P.icon(x[3]==='r'?'alert':'calendar','s14')}${x[2]}</span></li>`).join('')}</ul></div></div>` : '';
+  const mission = J.mission ? `<div class="card" data-spec="mission"><div class="ch"><span class="pi t-green c-green">${P.icon('briefcase')}</span><div class="ch-txt"><h3>Ma mission</h3><div class="cs">En cours</div></div></div><div class="cb"><dl class="gloss"><dt>Client</dt><dd>${J.mission.client}</dd><dt>Rôle</dt><dd>${J.mission.role}</dd><dt>Fin prévue</dt><dd>${J.mission.fin}</dd><dt>Manager</dt><dd>${J.mission.manager}</dd></dl></div></div>` : '';
+  const sc = `<div class="card" data-spec="shortcuts"><div class="ch"><span class="pi t-slate c-slate">${P.icon('layers')}</span><div class="ch-txt"><h3>Raccourcis</h3></div></div><div class="cb" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${J.shortcuts.map(s=>`<a class="btn ghost" style="justify-content:flex-start;border-radius:14px;white-space:normal;text-align:left" href="#" data-e="${s[1]}">${P.icon(s[2],'s16')}${s[0]}</a>`).join('')}</div></div>`;
+  const taskCard = `<div class="card" id="tasks" data-spec="tasks"><div class="ch"><span class="pi t-green c-green">${P.icon('check')}</span><div class="ch-txt"><h3>Mes tâches du jour</h3><div class="cs">Triées par échéance · un clic ouvre l’objet à traiter</div></div>${!vide?`<span class="pill t-${late?'coral':'green'} c-${late?'coral':'green'}">${late?late+' en retard':'À jour'}</span>`:''}</div><div class="cb">${tasks}</div></div>`;
+  const B = [
+    ...kpiCards.map((h,i) => { const n = kpiCards.length, w = n>=4 ? 1 : n===3 ? (i===0?2:1) : n===2 ? 2 : 4; const x = n>=4 ? (i%4)+1 : n===3 ? [1,3,4][i] : n===2 ? i*2+1 : 1;
+      return {id:'kpi-'+(i+1), t:J.kpis[i][0], html:`<div data-spec="kpis">${h}</div>`, x, w, order:0}; }),
+    {id:'tasks', t:'Mes tâches du jour', html:taskCard, x:1, w:3, order:1},
+    {id:'alerts', t:'Alertes prioritaires', html:alertCard, x:4, w:1, order:1},
+    rdv && {id:'rdv', t:'Mes RDV du jour', html:rdv, x:1, w:3, order:2},
+    mission && {id:'mission', t:'Ma mission', html:mission, x:4, w:1, order:2},
+    perimes && {id:'perimes', t:'Documents périmés', html:perimes, x:1, w:3, order:3},
+    anniv && {id:'anniv', t:'Anniversaires', html:anniv, x:4, w:1, order:3},
+    {id:'shortcuts', t:'Raccourcis', html:sc, x:4, w:1, order:4}
+  ].filter(Boolean);
+  P.dash(document.getElementById('j-body'), B, {key: P.roles().join('+') + ':' + P.persona().n, spec:'dash', after: () => P.countUp(document.getElementById('j-body'))});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

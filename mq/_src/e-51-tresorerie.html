@@ -1,0 +1,36 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-51', titre:'Trésorerie', url:'/pilotage/tresorerie', lot:6, lotDev:2,
+  roles:['SA','AD'],
+  etats:[['s13','13 semaines'],['m12','12 mois'],['pessimiste','Scénario pessimiste'],['seuil','Alerte sous le seuil']],
+  refs:['F-085','JOB-31','RG-FAC-04','RG-FAC-05','RG-FAC-07'],
+  notes:['Solde de départ lu dans Qonto chaque nuit ; flux prévus calculés depuis les factures, les pré-factures, la paie et les fournisseurs.'],
+  annotations:{
+    plan:{t:'Plan de trésorerie',d:'13 semaines ou 12 mois, trois scénarios ; recalcul chaque nuit à 5 h 30 et alerte aux Administrateurs sous le seuil.',refs:['F-085','JOB-31']},
+    enc:{t:'Encaissements prévus',d:'Factures non soldées à leur échéance (corrigée du DSO réel du client), puis pré-factures et CA des contrats actifs.',refs:['RG-FAC-04','RG-FAC-05']},
+    dec:{t:'Décaissements prévus',d:'Paie et charges sociales, fournisseurs « payé quand payé », TVA, loyers et abonnements récurrents.',refs:['RG-FAC-07']},
+    sc:{t:'Scénarios',d:'Central : DSO réel. Optimiste : échéance contractuelle. Pessimiste : DSO + 15 jours et fins de mission non renouvelées.',refs:['F-085']}
+  }
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const m12 = etat==='m12';
+  const lab = m12 ? ['Nov.','Déc.','Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.'] : Array.from({length:13},(_,i)=>'S'+(46+i>52?46+i-52:46+i));
+  const c = m12 ? [412,438,401,426,452,470,489,455,471,498,512,530] : [412,396,451,438,402,388,446,431,418,404,462,449,438];
+  const pe = c.map((v,i)=>Math.round(v-i*(m12?14:4.6)-(etat==='seuil'?(m12?60:70):0)));
+  const op = c.map((v,i)=>Math.round(v+i*(m12?6:2)));
+  const seuil = 300;
+  const head = K.crumbs([['Accueil','e-02-ma-journee.html'],['Pilotage'],['Trésorerie']]) + K.ph({eyebrow:'Pilotage · CELANEO TECH',title:'Trésorerie',sub:'Solde projeté à partir des encaissements et décaissements prévus. Recalculé chaque nuit.',actions:K.btn('Exporter',{ic:'download'})});
+  const mi = pe.indexOf(Math.min(...pe));
+  const ban = etat==='seuil' ? K.banner('crit',`Solde projeté sous le seuil : ${m12?'en '+lab[mi].toLowerCase():'semaine '+lab[mi].slice(1)}`,`Scénario pessimiste : ${Math.min(...pe)} k€ pour un seuil de 300 k€. Cause principale : encaissement de Groupe Hélios (17 952 €) et paie de décembre avec 13e mois.`,K.btn('Voir les retards',{cls:'sm dark',e:'E-41'}),'plan') : '';
+  const kp = K.kpis([['Solde Qonto ce matin','412','k€','au 10 nov. · 5 h 30','','Solde lu dans Qonto','JOB-31'],['Point bas (central)',m12?'401':'388','k€',m12?'en janvier':'semaine 51','','Solde projeté le plus bas sur l’horizon','F-085','','sky'],['Point bas (pessimiste)',Math.min(...pe),'k€','seuil : 300 k€',etat==='seuil'?'down':'',' ','F-085','',etat==='seuil'?'coral':'amber'],['Encaissements prévus',m12?'2 940':'612','k€',m12?'12 mois':'13 semaines','','Factures et pré-factures à encaisser','RG-FAC-05']]);
+  const series = [{n:'Central',v:c,c:'var(--green)'},{n:'Optimiste',v:op,c:'var(--sky-ink)',dash:1},{n:'Pessimiste',v:pe,c:'var(--coral-ink)',dash:etat!=='pessimiste'&&etat!=='seuil'}];
+  const flux = K.table({tools:false,spec:'enc',cols:[{l:'Semaine',f:r=>`<b>${r[0]}</b>`},{l:'Encaissements',r:1,f:r=>`<span style="color:var(--green-ink)">+${r[1]} k€</span>`},{l:'Décaissements',r:1,f:r=>`<span data-spec="dec" style="color:var(--coral-ink)">−${r[2]} k€</span>`},{l:'Principaux flux',f:r=>r[3]},{l:'Solde fin',r:1,f:r=>`<b>${r[4]} k€</b>`}],rows:[['S46 (9–15 nov.)',43,59,'Groupe Hélios 13,4 k€ · DUVAL CONSEIL −13,7 k€ · TVA d’octobre −38 k€',396],['S47 (16–22 nov.)',78,23,'Promesse Groupe Hélios 18 k€ · Banque Arcadia 15,6 k€',451],['S48 (23–29 nov.)',21,34,'Loyers et abonnements',438],['S49 (30 nov.–6 déc.)',96,132,'Paie de novembre −118 k€ · Caisse Régionale Atlantique 32,5 k€',402]]});
+  (document.getElementById('root')||{}).innerHTML = head + ban + kp + `<div style="margin-bottom:14px;display:flex;gap:12px;flex-wrap:wrap">${K.chips([['s13','13 semaines'],['m12','12 mois']],m12?'m12':'s13','PULSAR.setEtat')}<span style="flex:1"></span><span data-spec="sc">${K.chips([['s13','Central'],['pessimiste','Pessimiste']],etat==='pessimiste'||etat==='seuil'?'pessimiste':'s13','PULSAR.setEtat')}</span></div>` +
+    K.card('Solde projeté (k€)',K.chartLine(lab,series,{fmt:v=>Math.round(v)+'',zero:seuil,min:200,every:m12?1:2,label:'Solde projeté'})+`<p class="muted" style="font-size:12px;margin-top:6px">Pointillé rouge : seuil d’alerte de 300 k€ (paramétrable).</p>`,{ic:'chart',tone:'green',spec:'plan'}) + K.card('Flux des 4 prochaines semaines (scénario central)',flux,{ic:'euro',tone:'violet'});
+});
+})();

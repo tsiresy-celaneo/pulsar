@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formulaire avenant · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-23', titre:'Formulaire avenant', url:'/missions/contrats/:id/avenant', parent:'E-20', lot:4, lotDev:1,
+  roles:['SA','AD','ADV','CO','BU'],
+  etats:[['avenant','Créer un avenant']],
+  refs:['F-023','RG-CTR-01','RG-CTR-07','UC-10','D378'],
+  notes:['Même formulaire que « Créer un avenant » de la fiche contrat (D378) : cases cumulables changement de TJM, prolongation, hausse du plafond de jours ; date d’effet, état, date de signature, fichiers ; pas d’envoi en signature.'],
+  annotations:{form:{t:'Avenant',d:'Valeurs en vigueur rappelées (TJM, plafond et jours consommés, fin) ; le nouveau plafond doit dépasser le plafond actuel.',refs:['D378']}}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){ const P = PULSAR, K = P.K; P.renderers.push(function(){ const r = document.getElementById('root'); if (!r) return; const CU = P.avCur();
+  r.innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Commercial ESN'],['Contrats ESN','E-20'],['CM-2026-0042','E-21'],['Créer un avenant']]) + K.ph({eyebrow:'Contrat de mission · CM-2026-0042', title:'Créer un avenant', sub:`Léa MOREAU · Banque Arcadia · plafond ${CU.pl} jours (${CU.cons} consommés) · fin le ${P.frD(CU.fin)}`, actions:K.btn('Ajouter un avenant', {cls:'pri', ic:'plus', on:'PULSAR.avForm()'})}) + `<div class="card" data-spec="form"><div class="cb"><p style="margin:0">Un avenant peut cumuler un changement de TJM, une prolongation de la mission et une hausse du plafond de jours facturables. Les avenants du contrat se suivent dans la fiche contrat, onglet « Contrat et avenants ».</p><div style="margin-top:12px">${K.btn('Voir les avenants du contrat', {ic:'arrow-right', e:'E-21'})}</div></div></div>`;
+   }); })();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

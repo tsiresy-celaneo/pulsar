@@ -1,0 +1,13 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-160', titre:'Fiche besoin Solution', url:'/commercial-solution/besoins/:id', lot:10, lotDev:'V2', parent:'E-159',
+  roles:['SA','AD','DD','COS','AVS'],
+  etats:[['besoin','Onglet Besoin'],['douleur','Onglet Douleur et enjeux'],['perimetre','Onglet Périmètre et offre'],['chiffrage','Onglet Chiffrage'],['equipe','Onglet Équipe'],['agenda','Onglet Agenda'],['pipeline','Onglet Pipeline'],['contrat','Onglet Contrat'],['edition','Modifier le besoin']],
+  refs:['Demande du 02/12/2026'],
+  notes:['Fiche d’un besoin Solution (affaire au forfait), ouverte depuis la liste des besoins Solution ou le Forecast Solution.'],
+  annotations:{'bs-douleur':{t:'Douleur et enjeux',d:'Douleur, impact mesuré, décideur, budget annoncé ; bloquante pour « Proposition ». Bouton Documenter la douleur.',refs:[]},'bs-chiffrage':{t:'Chiffrage',d:'Montant du forfait (et récurrent), charge estimée, probabilité, montant pondéré avec calque du calcul ; jalons de facturation prévus.',refs:[]},'bs-pipeline':{t:'Pipeline',d:'Étapes franchies et étape actuelle du Pipeline Solution ; mode d’emploi du pipeline.',refs:[]}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){ const P = PULSAR; P.renderers.push(function(etat){ (document.getElementById('root')||{}).innerHTML = P.bsFiche(etat); }); })();

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes emails · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-138', titre:'Mes emails', url:'/mes-emails', lot:10, lotDev:'V2',
+  roles:['SA','AD','DD','BU','MGR','CO','COS','SDR','DL','DLS','ADV','AV','AVS'],
+  etats:[['apres-midi','Synthèse de 14 h'],['matin','Synthèse de 9 h'],['a-jour','Tout est traité'],['non-connecte','Gmail non connecté']],
+  refs:['Demande du 25/11/2026','F-190','JOB-44','RG-GM-02','D238'],
+  notes:['Synthèse calculée par JOB-44 à 9 h et 14 h (jours ouvrés) sur les emails de la boîte de réception des 7 derniers jours, sans réponse et non archivés. Les emails sans lien avec un candidat ou un contact ne sont pas conservés au-delà de 7 jours (RG-GM-02). « Traité » masque l’email de la synthèse sans rien changer dans Gmail (accès en lecture seule). Rendu : assets/v2-gmail.js.'],
+  annotations:{
+    'me-maj':{t:'Mise à jour',d:'Heure de la synthèse affichée (9 h ou 14 h), nombre d’emails analysés, prochaine mise à jour. « Actualiser » relance le calcul à la demande.',refs:['JOB-44']},
+    'me-resume':{t:'Résumé IA',d:'Trois à cinq phrases : ce qui attend une réponse, les décisions attendues, les sujets sensibles.',refs:['F-190']},
+    'me-repondre':{t:'À répondre',d:'Emails reçus d’un interlocuteur externe ou interne, sans réponse de votre part, du plus ancien au plus récent ; délai d’attente, résumé et suggestion d’action de l’IA ; lien vers Gmail ; « Traité ».',refs:['F-190']},
+    'me-importants':{t:'Importants',d:'Emails jugés importants par l’IA (décision attendue, client, direction, signature) même s’ils ne demandent pas de réponse.',refs:['F-190']},
+    'me-actions':{t:'Actions à faire',d:'Actions extraites des emails, avec l’interlocuteur et l’échéance mentionnée ; case à cocher quand c’est fait.',refs:['F-190']},
+    'me-sensibles':{t:'Sensibles',d:'Réclamation, litige, juridique, confidentialité, données personnelles, résiliation, ton négatif : étiquette du motif.',refs:['F-190']},
+    'sim-maquette':{t:'Interrupteur de simulation (maquette seulement)',d:'N’existe pas dans l’application : permet de passer de la vue avec données à la vue « Gmail non connecté ».'},
+    'me-vide':{t:'Gmail non connecté',d:'Lien direct vers Mon compte pour connecter sa boîte.',refs:['F-188']}
+  },
+  doc:{but:'Savoir en un coup d’œil ce qui attend une réponse ou une action dans sa boîte mail.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  if (etat !== 'non-connecte') P.state.mlLast = etat;
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Ma journée','e-02-ma-journee.html'],['Mes emails']]) +
+    K.ph({eyebrow:'Ma journée',title:'Mes emails',sub:'La synthèse de votre boîte Gmail, mise à jour chaque jour à 9 h et à 14 h : ce qui attend une réponse, ce qui est important, les actions à faire et les sujets sensibles.', actions:P.simSw([['data','Avec données'],['off','Gmail non connecté']], etat === 'non-connecte' ? 'off' : 'data', v => v === 'off' ? 'non-connecte' : (P.state.mlLast || 'apres-midi'))}) +
+    P.myMails(etat);
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

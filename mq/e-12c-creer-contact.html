@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Créer un contact · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-12C', parent:'E-10', titre:'Créer un contact', url:'/crm/contacts/nouveau', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['saisie','Saisie'],['doublon','Email déjà utilisé (création bloquée)'],['doublon-tel','Téléphone déjà utilisé (création bloquée)'],['edition','Modifier un contact']],
+  refs:['F-121','RG-CRM-01','RG-SEC-02'],
+  annotations:{
+    ct:{t:'Contact',d:'Une seule fiche par personne, rattachée à sa société actuelle (l’historique des postes est conservé sur la fiche).',refs:['F-121','RG-CRM-01','D278']},
+    'id-unique':{t:'Email et téléphone uniques',d:'Dès que l’email (adresse complète) ou le téléphone (10 chiffres) saisi correspond à une personne existante, contact OU candidat, une pop-in s’ouvre aussitôt : « Cet email / ce numéro est déjà utilisé », nom de la personne et lien « Ouvrir la fiche de … ». La création est bloquée (bouton masqué) tant que la saisie n’est pas corrigée. Un numéro de standard est enregistré sur une seule personne de la société.',refs:['D278','RG-CRM-01']},
+    rgpd:{t:'Prospection et RGPD',d:'Base légale (intérêt légitime B2B), information à la première sollicitation, opposition respectée par Lemlist.',refs:['RG-SEC-02']}
+  },
+  doc:{but:'Ajouter un interlocuteur à une société, avec son rôle dans la décision.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K, F = K.field, G = K.grid;
+
+P.renderers.push(function(etat){
+  const dup = etat==='doublon', edit = etat==='edition', X = edit && P.state.ctEdit ? P.state.ctEdit : null, c = X ? X.c : null, fromL = !!(X && X.list);
+  const fn0 = c ? c[0] : ((dup||edit)?'Claire':'Julie'), ln0 = c ? c[1] : ((dup||edit)?'MORVAN':'LECLERC'), nm0 = `${fn0} ${ln0}`, soc0 = c ? c[3] : 'Banque Arcadia';
+  (document.getElementById('root')||{}).innerHTML = K.formPage({
+    crumbs: fromL ? [['Accueil','e-02-ma-journee.html'],['Prospection'],['Listes d’appels','e-129-listes-appels.html?etat=listes'],[X.list,'e-129-listes-appels.html?etat=liste'],[nm0,'e-129-listes-appels.html?etat=prosp-view'],['Modifier']] : X ? [['Accueil','e-02-ma-journee.html'],['CRM'],['Contacts','e-130-contacts.html'],[nm0,'e-12-fiche-contact.html?etat=v2-360'],['Modifier']] : [['Accueil','e-02-ma-journee.html'],['CRM'],['Sociétés','E-10'],['Banque Arcadia','E-11'],['Créer un contact']],
+    eyebrow: fromL ? `Prospect · ${X.list} · ${X.ln||''}` : 'CRM · ' + soc0, title:edit ? `Modifier ${X ? nm0 : 'le contact'}` : 'Créer un contact', sub: X ? 'Formulaire unique du contact, depuis le CRM ou depuis une liste d’appels (mêmes champs, enregistrés sur la même fiche).' : 'Un interlocuteur d’une société, avec son rôle dans la décision.',
+    back: fromL ? ['Détail du prospect','e-129-listes-appels.html?etat=prosp-view'] : X ? ['Détail du contact','e-12-fiche-contact.html?etat=v2-360'] : ['Banque Arcadia','E-11'],
+    banner: '',
+    sections:[
+      {t:'Identité',spec:'ct',html: G(160,F('cp','Prénom',fn0,{req:1})+F('cnn','Nom',ln0,{req:1}))+F('cf','Fonction',c ? c[2] : 'Responsable des études informatiques')+P.premField('cp', (edit||dup) ? nm0 : '')},
+      {t:'Coordonnées',html: F('ce','Email professionnel',c ? (c[5]==='—'?'':c[5]) : dup?'claire.morvan@banque-arcadia.example':'j.leclerc@banque-arcadia.example',{req:!c,err:dup?'Email déjà utilisé par Claire MORVAN : création bloquée.':''})+G(200,F('ctel','Téléphone',c ? c[4] : etat==='doublon-tel' ? '02 41 77 30 00' : '01 •• •• •• ••',{err:etat==='doublon-tel'?'Numéro déjà utilisé par Pascal VIDAL : création bloquée.':''})+F('cli','LinkedIn','linkedin.com/in/' + nm0.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-')))},
+      {t:'Société et rôle',d:'La société du contact (libre, société du CRM ou base INSEE) et son rôle dans la décision.',html:
+        P.socField('cso', soc0, '', {crm:1, label:'Société'})+F('cr','Rôle dans la décision','Prescriptrice',{sel:['Décideur','Acheteur','Prescripteur','Utilisateur','Autre']})+
+        F('cm','Manager (organigramme)','Claire MORVAN',{sel:['—','Claire MORVAN','Pierre VIDAL','Nadia RENAUD']})+K.checks(['Contact principal de la société','Destinataire des documents réglementaires'],[])},
+      ...(fromL ? [{t:'Liste d’appels',d:`Champs propres à la liste ${X.list} : affichés seulement quand on modifie depuis la liste.`,spec:'liste',html: F('cst','Statut d’appel',c[6],{sel:['À appeler','À rappeler','Messagerie','Non joint','Joint · pas maintenant','RDV pris','Numéro invalide']}) + P.urgFields('cu', (P.URG||{})[nm0])}] : []),
+      {t:'Prospection',d:'Information RGPD et séquences Lemlist.',spec:'rgpd',html:
+        F('cb','Base légale','Intérêt légitime (prospection B2B)',{sel:['Intérêt légitime (prospection B2B)','Consentement']})+
+        F('cs','Ajouter à une séquence Lemlist','Aucune',{sel:['Aucune','Relance décideurs assurance · T4','Modernisation SI bancaire']})}
+    ],
+    aside: K.next(null,['Le contact apparaît dans l’onglet Contacts de la société et dans l’organigramme.','Ses emails échangés avec l’équipe sont rattachés automatiquement.','S’il s’oppose à la prospection, Lemlist l’exclut de toutes les séquences.']),
+    submit: dup || etat==='doublon-tel' ? null : [edit ? 'Enregistrer' : 'Créer le contact', X ? `PULSAR.premSave('cp',(document.getElementById('cp').value+' '+document.getElementById('cnn').value).trim());PULSAR.toast('<b>${nm0}</b> · modifications enregistrées (tracées : date, auteur)');PULSAR.nav('${fromL ? 'e-129-listes-appels.html?etat=prosp-view' : 'e-12-fiche-contact.html?etat=v2-360'}')` : "PULSAR.premSave('cp',(document.getElementById('cp').value+' '+document.getElementById('cnn').value).trim());PULSAR.done('Contact créé','e-11-fiche-compte.html','E-11','contacts')"]
+  });
+  P.idWire([['ce','em'],['ctel','tel']], X ? nm0 : '');
+  if (dup) P.idDupAsk(P.KNOWN_ID[0], 'em', P.KNOWN_ID[0].em, 'ce'); else if (etat==='doublon-tel') P.idDupAsk(P.KNOWN_ID[2], 'tel', P.KNOWN_ID[2].tel, 'ctel'); else K.clear('iddup');
+});
+
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

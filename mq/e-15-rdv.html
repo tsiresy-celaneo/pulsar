@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RDV à qualifier · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-15', titre:'RDV à qualifier', url:'/crm/rdv', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR'],
+  etats:[['liste','RDV importés'],['fiche','Fiche de qualification (SDR)'],['valider','Validation par le DD ou un BU'],['brief','Brief de RDV (mobile)'],['apres','Mise à jour rapide après le RDV']],
+  refs:['F-122','RG-CRM-01','RG-VAR-13','JOB-14','JOB-24','EM-28'],
+  notes:['Les 6 critères de la fiche de qualification sont paramétrables ; les libellés affichés sont une proposition à valider.','Brief et mise à jour après RDV : écrans prioritaires sur mobile (commercial, BU).'],
+  annotations:{
+    list:{t:'RDV importés de Google Agenda',d:'Tout événement avec au moins un invité externe est proposé ; la société est reconnue par le domaine de l’email ; les événements privés ne sont jamais importés. Prise horodatée.',refs:['RG-CRM-01','JOB-14']},
+    delay:{t:'Délais 48 h / 5 jours',d:'Fiche saisie dans les 48 h de la prise ; validation « qualifié » par le DD ou un Responsable de BU dans les 5 jours ouvrés suivant la tenue (rappel EM-28 à J+3). Conditions d’éligibilité à la prime SDR.',refs:['RG-VAR-13','JOB-24','EM-28']},
+    form:{t:'Fiche de qualification',d:'6 critères paramétrables, saisis par le SDR. Le compte rendu Read AI est rattaché après le RDV.',refs:['F-122']},
+    val:{t:'Validation directeur',d:'Qualifié / non qualifié avec motif. Seul un RDV qualifié ouvre droit à la prime SDR si l’affaire est signée dans les 12 mois.',refs:['RG-VAR-13']},
+    brief:{t:'Brief de RDV',d:'Historique de la société, contacts, affaires, dernières factures et points d’attention, sur une page lisible sur téléphone.',refs:['F-122']},
+    after:{t:'Mise à jour après RDV',d:'En 3 champs : issue, prochaine étape, créer l’affaire (origine figée sur le RDV).',refs:['F-122','RG-VAR-13']}
+  },
+  doc:{but:'Les RDV commerciaux détectés dans les agendas, à qualifier puis à valider, pour suivre leur devenir jusqu’à la signature.'}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+const CRIT = ['Besoin exprimé par le prospect','Budget ou ordre de grandeur évoqué','Décideur ou prescripteur présent','Échéance de démarrage connue','Périmètre régie ou forfait identifié','Prochaine étape convenue'];
+P.renderers.push(function(etat){
+  const dir = P.hasStrict('DD','BU','AD','SA');
+  const rows = P.RDV.map(r=>({...r}));
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['CRM'],['RDV à qualifier']]) +
+    K.ph({eyebrow:'CRM · prospection',title:'RDV à qualifier',sub:'Les RDV détectés dans Google Agenda. Qualifiez sous 48 h, faites valider sous 5 jours ouvrés : c’est ce qui rend le RDV éligible à la prime.',actions:K.btn('Brief du prochain RDV',{ic:'book',on:"PULSAR.setEtat('brief')"})}) +
+    K.kpis([['RDV pris ce mois-ci','9','','objectif 12','flat'],['À qualifier sous 48 h','1','','Assurances Méridien : 17 h restantes','down',null,null,null,'amber'],['À valider (DD / BU)','1','','J+3 · rappel envoyé','flat'],['Qualifiés ce mois-ci','6','','dont 2 transformés en affaire','up']]) +
+    K.table({spec:'list',title:'RDV',sub:'Import Google Agenda toutes les 15 minutes',cols:[{l:'RDV',f:r=>`<b>${r.acc}</b><div class="muted" style="font-size:12px">${r.ct} · <span class="mono">${r.id}</span></div>`},{l:'Date',f:r=>r.date},{l:'Pris par',f:r=>`${r.par}<div class="muted" style="font-size:12px">le ${r.pris}</div>`},{l:'Fiche (48 h)',f:r=>r.fiche?'<span class="pill t-green c-green">Saisie</span>':`<span data-spec="delay">${K.due('o','17 h restantes')}</span>`},{l:'Validation (5 j)',f:r=>r.val.startsWith('Qualifié')?`<span class="pill t-green c-green">${r.val}</span>`:r.val.startsWith('À valider')?K.due('y',r.val):`<span class="tag">${r.val}</span>`},{l:'',f:r=>!r.fiche?K.btn('Qualifier',{cls:'sm soft',on:"PULSAR.setEtat('fiche')"}):r.val.startsWith('À valider')&&dir?K.btn('Valider',{cls:'sm soft',on:"PULSAR.setEtat('valider')"}):''}],rows});
+  K.clear('fq','vq','br');
+  if (etat==='fiche') K.drawer('fq','Qualifier · Assurances Méridien',`<p class="muted" style="font-size:13px;margin-bottom:12px">RDV du 9 nov. avec Sandrine MOREAU-LEROY, pris le 5 nov. à 16 h 20. Fiche attendue avant le 11 nov. 14 h.</p>${CRIT.map((c,i)=>`<div class="q" style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><span style="flex:1;font-size:13.5px">${i+1}. ${c}</span><div class="yn" style="display:flex;gap:6px"><button class="chip ${i<5?'on':''}">Oui</button><button class="chip ${i===5?'on':''}">Non</button></div></div>`).join('')}${K.field('nt','Notes','Programme de modernisation sur 18 mois ; budget en cours d’arbitrage ; décision au T1.',{area:3})}`,K.btn('Annuler',{on:"PULSAR.setEtat('liste')"})+K.btn('Enregistrer la fiche',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('Fiche de qualification enregistrée')"}),{spec:'form'});
+  if (etat==='valider') K.modal('vq','Valider le RDV · Groupe Pharmavie',`${K.dl([['Pris par','Manon PETIT (SDR) le 30 oct.'],['Tenu le','6 nov. avec Philippe ROUX'],['Fiche','5 critères sur 6'],['Compte rendu','Read AI · 41 min']],110)}<div style="display:flex;gap:8px;margin:14px 0"><button class="chip on">Qualifié</button><button class="chip">Non qualifié</button></div>${K.field('mv','Motif (si non qualifié)','',{sel:['—','Pas de besoin','Pas de budget','Mauvais interlocuteur','Autre']})}<p class="help">Votre validation est datée : elle conditionne la prime SDR si une affaire issue de ce RDV est signée dans les 12 mois.</p>`,K.btn('Annuler',{on:"PULSAR.setEtat('liste')"})+K.btn('Valider « qualifié »',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('RDV validé qualifié')"}),{spec:'val',w:520});
+  if (etat==='brief'||etat==='apres') K.drawer('br',etat==='brief'?'Brief · Assurances Méridien · 15 h 30':'Après le RDV · Assurances Méridien',etat==='brief'?`${K.dl([['Contact','Sandrine MOREAU-LEROY, directrice de projets'],['Origine','RDV SDR de Lucas BERTRAND (9 nov.)'],['Antériorité','Libre : aucun CA ni affaire sur 24 mois'],['Points clés','Programme de modernisation sur 18 mois ; décision au T1'],['Fiche SDR','5 critères sur 6 (prochaine étape non convenue)']],110)}<div class="lbl" style="margin:14px 0 6px">À aborder</div><ul style="padding-left:18px;font-size:13.5px;margin:0"><li>Calendrier et décideurs</li><li>Profils recherchés et volumes</li><li>Référencement fournisseur</li></ul>`:`${K.field('is','Issue du RDV','Besoin confirmé',{sel:['Besoin confirmé','À relancer','Pas de besoin']})}${K.field('ne','Prochaine étape','Envoyer 2 profils d’architectes d’ici le 20 nov.',{})}<label class="check" style="margin-bottom:10px"><input type="checkbox" checked> Créer l’affaire (origine figée : RDV-0418)</label>`,etat==='brief'?K.btn('Mettre à jour après le RDV',{cls:'pri',on:"PULSAR.setEtat('apres')"}):K.btn('Enregistrer',{cls:'pri',on:"PULSAR.setEtat('liste');PULSAR.toast('Affaire AF-2026-036 créée depuis le RDV')"}),{spec:etat==='brief'?'brief':'after',close:"PULSAR.setEtat('liste')"});
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

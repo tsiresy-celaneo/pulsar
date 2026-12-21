@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sociétés · Pulsar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="icon" href="assets/logo-64.png">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script>
+window.PAGE = {
+  id:'E-10', titre:'Sociétés', url:'/crm/comptes', lot:2, lotDev:1,
+  roles:['SA','AD','DD','BU','CO','SDR','DL','AV'],
+  etats:[['nominal','Toutes mes sociétés'],['clients','Filtre : clients'],['prospects','Filtre : prospects'],['aconfirmer','Filtre : à confirmer (créées depuis les listes d’appels)'],['vide','Aucune société']],
+  refs:['F-120','RG-SEC-02','RG-FAC-06','RG-CRM-04'],
+  notes:['Le périmètre change selon le rôle : un Commercial ne voit que ses comptes, un Responsable de BU ceux de sa BU, la direction tout (RG-SEC-02).','Avant-vente : aucun montant affiché (RG-SEC-05).'],
+  annotations:{
+    'col-missions':{t:'Colonne Missions',d:'Nombre de missions actives, centré et en gras ; la flèche ouvre Commercial ESN (pipeline en liste) filtré sur ce client, avec accès direct à ses besoins.',refs:['D240']},
+    table:{t:'Tableau des sociétés',d:'Colonnes : nom, type, propriétaire, BU, CA 12 mois, missions actives, encours, note de risque. Tri, filtres, recherche, export Excel, ligne cliquable vers la fiche.',refs:['F-120']},
+    risk:{t:'Note de risque client',d:'0 à 100 : combinaison paramétrable du retard moyen, de l’encours échu, de la concentration dans le CA et des incidents.',refs:['RG-FAC-06']},
+    ca:{t:'CA 12 mois',d:'Somme des factures des 12 derniers mois lues dans Pennylane, hors frais refacturés.',refs:['RG-COUT-05'],src:'Pennylane'},
+    create:{t:'Création d’une société',d:'Contrôle de doublon sur le nom et le domaine email ; le domaine sert à rattacher automatiquement les RDV et emails.',refs:['RG-CRM-01','RG-CRM-04']}
+  },
+  doc:{but:'Tous les clients et prospects de votre périmètre, avec leur poids dans le CA et leur niveau de risque.',gloss:[['Encours','Factures émises non encore payées (TTC)'],['Note de risque','Indicateur de 0 (faible) à 100 (élevé)']]}
+};
+</script>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Navigation"></aside>
+<div class="main">
+<header class="top" id="top"></header>
+<div class="content"><div class="layout-doc" id="layout"><div id="page">
+<div id="root"></div>
+</div><aside class="docp" id="docp" hidden aria-label="Documentation de la page"></aside></div></div>
+</div>
+</div>
+<nav class="bottom-nav" id="bnav" aria-label="Navigation mobile"></nav>
+<script src="assets/roles.js"></script>
+<script src="assets/v2-pre.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/data-moi.js"></script>
+<script src="assets/data-bo.js"></script>
+<script src="assets/specs.js"></script>
+<script src="assets/specs-full.js"></script>
+<script src="assets/maquette-bar.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/ux.js"></script>
+<script src="assets/dash.js"></script>
+<script src="assets/recette-data.js"></script>
+<script src="assets/recette.js"></script>
+<script>
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  const money = K.money();
+  const known = new Set(P.COMPTES.map(c => c.n)), AC = []; (P.ctFromLists ? P.ctFromLists() : []).forEach(r => { if (!known.has(r[2]) && !(P.socInCrm && P.socInCrm(r[2])) && !AC.some(x => x.n === r[2])) AC.push({n:r[2], sect:'Créée depuis une liste d’appels', ville:(P.LISTES.find(l => l.id === (r[9]||{}).lst)||{}).id || '', ty:'À confirmer', own:r[5], bu:r[4]==='SOL' ? 'Solution' : 'BU ESN', ca:0, mis:0, enc:0, echu:0, risk:null}); });
+  Object.keys(P.SOC_FR||{}).forEach(n => { if (!AC.some(x => x.n === n)) AC.push({n, sect:'Assurance', ville:P.SOC_FR[n][2], ty:'Prospect', own:'Selim BOUAILA', bu:'BU ESN', ca:0, mis:0, enc:0, echu:0, risk:null}); });
+  const all = K.scope(P.COMPTES).concat(AC);
+  let rows = etat==='vide' ? [] : all.slice();
+  if (etat==='clients') rows = rows.filter(r=>r.ty==='Client'); if (etat==='prospects') rows = rows.filter(r=>r.ty==='Prospect'); if (etat==='aconfirmer') rows = rows.filter(r=>r.ty==='À confirmer');
+  const risk = r => r==null ? '<span class="muted">—</span>' : `<span class="pill t-${r>=45?'coral':r>=30?'amber':'green'} c-${r>=45?'coral':r>=30?'amber':'green'}">${r} · ${r>=45?'élevé':r>=30?'moyen':'faible'}</span>`;
+  const cols = [{l:'Société',f:r=>`<b>${r.n}</b><div class="muted" style="font-size:12px">${r.sect}${r.ville ? ' · ' + r.ville : ''}</div>`},{l:'Type',f:r=>r.ty==='À confirmer' ? `<span class="pill t-amber c-amber" data-tip-t="Société à confirmer" data-tip="Créée automatiquement quand un prospect d’une liste d’appels a été joint. Tout profil commercial peut la confirmer en la liant à la base INSEE.">à confirmer</span>` : `<span class="tag">${r.ty}</span>`},{l:'Propriétaire',f:r=>r.own},{l:'BU',f:r=>r.bu}];
+  if (money) cols.push({l:'CA 12 mois',r:1,f:r=>r.ca?K.eur(r.ca):'—'});
+  cols.push({l:'Missions',k:'mis',f:r=>P.misCell(r)});
+  if (money) cols.push({l:'Encours TTC',r:1,f:r=>r.enc?K.eur(r.enc)+(r.echu?`<div style="font-size:11.5px;color:var(--coral-ink)">dont ${K.eur(r.echu)} échu</div>`:''):'—'},{l:'Risque',f:r=>risk(r.risk)});
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['CRM'],['Sociétés']]) +
+    K.ph({eyebrow:'CRM',title:'Sociétés',sub:'Clients et prospects de votre périmètre. Ouvrez une société pour voir ses contacts, affaires, missions et factures.',actions:K.btn('Créer une société',{cls:'pri',ic:'plus',e:'E-10C',spec:'create'})}) +
+    (money ? K.kpis([['Sociétés clientes',String(all.filter(r=>r.ty==='Client').length),'','dont 1 nouveau ce mois-ci','up'],['CA 12 mois',K.keur(all.reduce((a,r)=>a+r.ca,0)).replace(' k€',''),'k€','+9 % vs N-1','up','Somme des factures des 12 derniers mois, hors frais refacturés.','Pennylane'],['Encours échu',K.eur(all.reduce((a,r)=>a+r.echu,0)).replace(' €',''),'€','1 client en relance','down',null,null,null,'coral'],['Prospects',String(all.filter(r=>r.ty==='Prospect').length),'','2 RDV ce mois-ci','flat']]) : K.banner('info','Montants masqués','Le rôle Avant-vente n’affiche aucun montant financier (RG-SEC-05).')) +
+    K.table({spec:'table',cols,rows,rowE:'E-11',select:true,filters:K.chips([['nominal','Tous',all.length],['clients','Clients',all.filter(r=>r.ty==='Client').length],['prospects','Prospects',all.filter(r=>r.ty==='Prospect').length],['aconfirmer','À confirmer',AC.length]],etat,'PULSAR.setEtat'),empty:['Aucune société dans votre périmètre','Créez le premier en 1 minute.',K.btn('Créer une société',{cls:'pri sm',e:'E-10C'})]});
+  document.querySelectorAll('#root th').forEach(th => { if (/^Missions/.test(th.textContent.trim())) { th.classList.add('th-c'); th.setAttribute('data-spec','col-missions'); } });
+  K.clear('cr');
+});
+})();
+</script>
+<script src="assets/v2-data.js"></script>
+<script src="assets/v2.js"></script>
+<script src="assets/v2-screens.js"></script>
+<script src="assets/v2-overlays.js"></script>
+<script src="assets/v2-aircall.js"></script>
+<script src="assets/v2-stats.js"></script>
+<script src="assets/v2-readai.js"></script>
+<script src="assets/v2-tags.js"></script>
+<script src="assets/v2-certs.js"></script>
+<script src="assets/v2-etr.js"></script>
+<script src="assets/v2-maj.js"></script>
+<script src="assets/v2-prep.js"></script>
+<script src="assets/v2-postes.js"></script>
+<script src="assets/v2-esn.js"></script>
+<script src="assets/v2-heb.js"></script>
+<script src="assets/v2-besoins.js"></script>
+<script src="assets/v2-societes.js"></script>
+<script src="assets/v2-stages.js"></script>
+<script src="assets/v2-rdv.js"></script>
+<script src="assets/v2-statsesn.js"></script>
+<script src="assets/v2-agenda.js"></script>
+<script src="assets/v2-statsplan.js"></script>
+<script src="assets/v2-geo.js"></script>
+<script src="assets/v2-gmail.js"></script>
+<script src="assets/v2-ux.js"></script>
+<script src="assets/v2-finish.js"></script>
+<script src="assets/devspec-data.js"></script>
+<script src="assets/devspec.js"></script>
+</body>
+</html>

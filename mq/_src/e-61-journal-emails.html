@@ -1,0 +1,23 @@
+<!--@PAGE-->
+window.PAGE = {
+  id:'E-61', titre:'Journal des emails', url:'/parametres/emails', lot:9, lotDev:1,
+  roles:['SA','AD'],
+  etats:[['journal','Journal'],['erreur','Envois en erreur'],['detail','Détail d’un email']],
+  refs:['F-147','RG-MAIL-01','RG-MAIL-02','RG-CONF-12','JOB-35'],
+  annotations:{log:{t:'Journal',d:'Tout email est enregistré avant envoi ; enregistrement non modifiable ; conservation 6 ans minimum. Un onglet « Emails » existe aussi sur les fiches société et ressource.',refs:['RG-MAIL-01','RG-CONF-12','F-147']},from:{t:'Expéditeur',d:'contact-pulsar@celaneo.com ; l’initiateur d’un envoi manuel est en copie et en adresse de réponse.',refs:['RG-MAIL-02']},file:{t:'File d’envoi',d:'Envoi en continu, nouvelles tentatives, erreurs visibles ici.',refs:['JOB-35']}}
+};
+<!--@BODY-->
+<div id="root"></div>
+<!--@SCRIPT-->
+(function(){
+const P = PULSAR, K = P.K;
+P.renderers.push(function(etat){
+  let L = [['10 nov. 9 h 30','EM-15','comptabilite@groupe-helios.fr','Facture F-2026-0398 — relance niveau 2','Envoyé','g'],['10 nov. 9 h 00','EM-03','paul.girard@celaneo.com','Votre CRA d’octobre : dernier rappel','Envoyé','g'],['10 nov. 8 h 30','EM-41','contact@duval-conseil.fr','Attestation de vigilance à renouveler avant le 6 nov.','Envoyé','g'],['10 nov. 7 h 05','EM-17','sylvie.marchal@celaneo.com','Pré-factures du jour : 2 prêtes','Envoyé','g'],['9 nov. 18 h 12','Manuel','achats@banque-arcadia.fr','Documents réglementaires CELANEO TECH','Envoyé','g'],['9 nov. 9 h 00','EM-03','vincent.caron@celaneo.com','Votre CRA d’octobre : J+2','Rejeté (boîte pleine)','r']];
+  if (etat==='erreur') L = L.filter(r=>r[5]==='r');
+  (document.getElementById('root')||{}).innerHTML = K.crumbs([['Accueil','e-02-ma-journee.html'],['Paramètres'],['Journal des emails']]) + K.ph({eyebrow:'Paramètres',title:'Journal des emails',sub:'Chaque email envoyé par Pulsar, conservé 6 ans, non modifiable.'}) +
+    `<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${K.chips([['journal','Tous'],['erreur','En erreur',1]],etat==='detail'?'journal':etat,'PULSAR.setEtat')}</div>` +
+    K.table({spec:'log',title:'Emails',cols:[{l:'Date',f:r=>r[0]},{l:'Modèle',f:r=>`<span class="tag">${r[1]}</span>`},{l:'Destinataire',f:r=>r[2]},{l:'Objet',f:r=>`<b>${r[3]}</b>`},{l:'Statut',f:r=>`<span class="dot-st ${r[5]}">${r[4]}</span>`}],rows:L,rowE:()=>"PULSAR.setEtat('detail')"});
+  K.clear('ml');
+  if (etat==='detail') K.drawer('ml','Facture F-2026-0398 — relance niveau 2',K.dl([['De','contact-pulsar@celaneo.com','from'],['Répondre à','sylvie.marchal@celaneo.com'],['À','comptabilite@groupe-helios.fr'],['Copie','—'],['Modèle','EM-15 · déclenché par JOB-09'],['Enregistré','10 nov. 9 h 29 (avant envoi)'],['Envoyé','10 nov. 9 h 30'],['Pièce jointe','F-2026-0398.pdf']])+`<div class="card" style="margin-top:12px;font-size:13.5px;white-space:pre-line">Bonjour,\n\nSauf erreur de notre part, la facture F-2026-0398 de 17 952 € TTC, échue le 16 octobre, reste impayée…</div>`,K.btn('Fermer',{on:"PULSAR.setEtat('journal')"})+K.btn('Renvoyer',{cls:'pri',ic:'send',on:"PULSAR.toast('Email renvoyé : nouvel enregistrement au journal')"}),{spec:'file',close:"PULSAR.setEtat('journal')"});
+});
+})();

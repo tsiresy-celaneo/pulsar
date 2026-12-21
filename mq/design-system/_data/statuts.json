@@ -1,0 +1,314 @@
+{
+ "Affaire": [
+  [
+   "Nouvelle",
+   "slate"
+  ],
+  [
+   "Qualifiée",
+   "sky"
+  ],
+  [
+   "Profil proposé",
+   "sky"
+  ],
+  [
+   "Entretien client",
+   "violet"
+  ],
+  [
+   "Accord oral",
+   "teal"
+  ],
+  [
+   "Signée",
+   "green"
+  ],
+  [
+   "Perdue",
+   "coral"
+  ],
+  [
+   "Réouverte",
+   "amber"
+  ]
+ ],
+ "Positionnement": [
+  [
+   "Proposé",
+   "slate"
+  ],
+  [
+   "Candidat présenté",
+   "sky"
+  ],
+  [
+   "Entretien client",
+   "violet"
+  ],
+  [
+   "Retenu",
+   "teal"
+  ],
+  [
+   "Contrat signé",
+   "green"
+  ],
+  [
+   "Perdu",
+   "coral"
+  ]
+ ],
+ "Contrat": [
+  [
+   "Brouillon",
+   "slate"
+  ],
+  [
+   "Envoyé",
+   "sky"
+  ],
+  [
+   "Signé",
+   "teal"
+  ],
+  [
+   "Actif",
+   "green"
+  ],
+  [
+   "Suspendu",
+   "amber"
+  ],
+  [
+   "Terminé",
+   "slate"
+  ],
+  [
+   "Résilié",
+   "coral"
+  ]
+ ],
+ "Avenant": [
+  [
+   "Prévu",
+   "slate"
+  ],
+  [
+   "Envoyé",
+   "sky"
+  ],
+  [
+   "Signé",
+   "green"
+  ],
+  [
+   "Abandonné",
+   "coral"
+  ]
+ ],
+ "CRA": [
+  [
+   "Non commencé",
+   "slate"
+  ],
+  [
+   "Brouillon",
+   "slate"
+  ],
+  [
+   "Soumis",
+   "sky"
+  ],
+  [
+   "Contrôlé ADV",
+   "teal"
+  ],
+  [
+   "Verrouillé",
+   "green"
+  ],
+  [
+   "Correction demandée",
+   "amber"
+  ]
+ ],
+ "Note de frais": [
+  [
+   "Brouillon",
+   "slate"
+  ],
+  [
+   "Soumise",
+   "sky"
+  ],
+  [
+   "Validée",
+   "teal"
+  ],
+  [
+   "Remboursée",
+   "green"
+  ],
+  [
+   "Refusée",
+   "coral"
+  ]
+ ],
+ "Pièce": [
+  [
+   "Reçue",
+   "sky"
+  ],
+  [
+   "Validée",
+   "green"
+  ],
+  [
+   "Expirée",
+   "coral"
+  ],
+  [
+   "Refusée",
+   "coral"
+  ]
+ ],
+ "Onboarding": [
+  [
+   "Invité",
+   "slate"
+  ],
+  [
+   "En cours",
+   "sky"
+  ],
+  [
+   "Pièces à valider",
+   "amber"
+  ],
+  [
+   "Signé",
+   "teal"
+  ],
+  [
+   "Terminé",
+   "green"
+  ]
+ ],
+ "Prime commerciale": [
+  [
+   "Potentielle",
+   "slate"
+  ],
+  [
+   "Théorique",
+   "sky"
+  ],
+  [
+   "Acquise",
+   "teal"
+  ],
+  [
+   "Validée",
+   "green"
+  ],
+  [
+   "Saisie PayFit",
+   "violet"
+  ],
+  [
+   "Versée",
+   "green"
+  ],
+  [
+   "Perdue",
+   "coral"
+  ],
+  [
+   "Régularisée",
+   "amber"
+  ]
+ ],
+ "Pré-facture": [
+  [
+   "Prête",
+   "sky"
+  ],
+  [
+   "Bloquée",
+   "coral"
+  ],
+  [
+   "Facture créée dans Pennylane",
+   "green"
+  ],
+  [
+   "Écart",
+   "amber"
+  ]
+ ],
+ "Alerte": [
+  [
+   "Ouverte",
+   "sky"
+  ],
+  [
+   "Escaladée",
+   "red"
+  ],
+  [
+   "Prise en charge",
+   "violet"
+  ],
+  [
+   "Résolue",
+   "green"
+  ]
+ ],
+ "Rectificatif": [
+  [
+   "À faire",
+   "coral"
+  ],
+  [
+   "Fait",
+   "green"
+  ]
+ ],
+ "Échéance RH": [
+  [
+   "À venir",
+   "slate"
+  ],
+  [
+   "À traiter",
+   "amber"
+  ],
+  [
+   "Traitée",
+   "green"
+  ]
+ ],
+ "Renouvellement": [
+  [
+   "À décider",
+   "amber"
+  ],
+  [
+   "Renouvelé",
+   "green"
+  ],
+  [
+   "Non renouvelé",
+   "coral"
+  ],
+  [
+   "Remplacé",
+   "teal"
+  ],
+  [
+   "En discussion",
+   "sky"
+  ]
+ ]
+}
