@@ -23,5 +23,5 @@ const TONES = {
 export type Tone = keyof typeof TONES;
 
 export const Pill = ({ tone = "slate", children }: { tone?: Tone; children: React.ReactNode }) => (
-  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${TONES[tone]}`}>{children}</span>
+  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${TONES[tone]}`}><span className="size-1.5 rounded-full bg-current" aria-hidden />{children}</span>
 );

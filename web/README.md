@@ -17,7 +17,8 @@ pnpm dev                     # http://localhost:3100
 
 Comptes de démonstration (mot de passe `Pulsar-Demo-2026!`) :
 `nicolas.rolland@celaneo.test` (super administrateur), `selim.bouaila@` (commercial),
-`camille.marois@` (delivery), `isabelle.marchal@` (ADV), `lea.moreau@` (salariée).
+`camille.marois@` (delivery), `isabelle.marchal@` (ADV), `lea.moreau@` (salariée), `sophie.giraud@` (responsable de BU), `jessica.vasseur@` (manager),
+`karim.bensalem@` (second commercial).
 La première connexion demande d’activer la double authentification avec une application TOTP.
 
 ## Tests
@@ -38,12 +39,13 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 ## Organisation
 
 - `src/domain/` : règles métier, testées sans interface.
-- `src/app/` : écrans et actions serveur. Chaque page et chaque action vérifie les droits (`requireAccess`).
+- `src/app/` : écrans et actions serveur. Chaque page et chaque action vérifie les droits (`requireAccess`)
+  puis le périmètre du dossier (`src/domain/scope.ts`).
 - `drizzle/` : migrations (`pnpm db:generate` après un changement de schéma).
 
 ## Pas encore fait
 
-- Périmètre par organigramme (RG-SEC-02) : un rôle autorisé voit toutes les données de l’écran.
+- Périmètre de l’avant-vente : il voit tous les dossiers (sans montants) au lieu de ses seules contributions (RG-SEC-05).
 - Invitation par email, mot de passe oublié, limite de débit partagée entre plusieurs instances.
 - Dossier salarié complet à l’activation (RG-DOC-04), contrats freelances, rectificatifs de paie.
-- Ma journée, activité Solution, et les autres modules de la maquette.
+- Activité Solution et les autres modules de la maquette.

@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 export function Block({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <Card>
+    <Card className="shadow-card">
       {title && <CardHeader><CardTitle className="text-[15px] font-extrabold">{title}</CardTitle></CardHeader>}
       <CardContent>{children}</CardContent>
     </Card>
