@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pulsar
 
-## Getting Started
+Outil de pilotage de CELANEO TECH. Référence métier : `../LOGIQUE_METIER.md`. Référence design : `../mq/`.
 
-First, run the development server:
+## Démarrer
+
+Prérequis : Node 22+, pnpm, PostgreSQL 16+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+createdb pulsar_dev && createdb pulsar_test && createdb pulsar_e2e   # ou via psql
+cp .env.example .env.local   # ajuster DATABASE_URL et BETTER_AUTH_SECRET
+pnpm db:migrate
+pnpm db:demo                 # comptes et scénario fictifs
+pnpm dev                     # http://localhost:3100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Comptes de démonstration (mot de passe `Pulsar-Demo-2026!`) :
+`nicolas.rolland@celaneo.test` (super administrateur), `selim.bouaila@` (commercial),
+`camille.marois@` (delivery), `isabelle.marchal@` (ADV), `lea.moreau@` (salariée).
+La première connexion demande d’activer la double authentification avec une application TOTP.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm check       # types, lint, règles métier et base (pulsar_test, remise à zéro)
+pnpm test:e2e    # parcours dans Chrome sur un build de production (pulsar_e2e)
+```
 
-## Learn More
+Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 
-To learn more about Next.js, take a look at the following resources:
+## Simulation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `PULSAR_NOW` fige la date (laisser vide en production).
+- `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
+  la facture Pennylane se saisit à la main sur l’écran Facturation.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Organisation
 
-## Deploy on Vercel
+- `src/domain/` : règles métier, testées sans interface.
+- `src/app/` : écrans et actions serveur. Chaque page et chaque action vérifie les droits (`requireAccess`).
+- `drizzle/` : migrations (`pnpm db:generate` après un changement de schéma).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Pas encore fait
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Périmètre par organigramme (RG-SEC-02) : un rôle autorisé voit toutes les données de l’écran.
+- Invitation par email, mot de passe oublié, limite de débit partagée entre plusieurs instances.
+- Dossier salarié complet à l’activation (RG-DOC-04), contrats freelances, rectificatifs de paie.
+- Ma journée, activité Solution, et les autres modules de la maquette.
