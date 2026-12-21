@@ -1,13 +1,13 @@
 "use client";
 
-import { Banknote, HandCoins, Coins, Receipt, ReceiptText, CalendarDays, Palmtree, FolderCheck, FolderOpen, Briefcase, Building2, CalendarCheck, FileSignature, House, IdCard, LogOut, Table2, UsersRound, type LucideIcon } from "lucide-react";
+import { Banknote, Truck, ScrollText, ClipboardList, HandCoins, Coins, Receipt, ReceiptText, CalendarDays, Palmtree, FolderCheck, FolderOpen, Briefcase, Building2, CalendarCheck, FileSignature, House, IdCard, LogOut, Table2, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const ICONS: Record<string, LucideIcon> = {
   "/": House, "/societes": Building2, "/besoins": Briefcase, "/candidats": IdCard, "/contrats": FileSignature,
-  "/mon-cra": CalendarCheck, "/mes-conges": Palmtree, "/conges": CalendarDays, "/mes-frais": Receipt, "/frais": ReceiptText, "/mon-dossier": FolderOpen, "/dossiers": FolderCheck, "/cra": Table2, "/paie": Coins, "/facturation": Banknote, "/factures": HandCoins, "/utilisateurs": UsersRound,
+  "/mon-cra": CalendarCheck, "/mes-conges": Palmtree, "/conges": CalendarDays, "/mes-frais": Receipt, "/frais": ReceiptText, "/mon-dossier": FolderOpen, "/dossiers": FolderCheck, "/cra": Table2, "/paie": Coins, "/facturation": Banknote, "/factures": HandCoins, "/fournisseurs": Truck, "/mon-releve": ClipboardList, "/mes-bons": ScrollText, "/utilisateurs": UsersRound,
 };
 
 export function SideNav({ items, user }: { items: { href: string; label: string }[]; user: { name: string; role: string } }) {

@@ -288,3 +288,46 @@ export const reminder = pgTable(
   },
   (t) => [uniqueIndex("reminder_level_uq").on(t.preInvoiceId, t.level)],
 );
+
+export const supplier = pgTable("supplier", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  siret: text("siret").notNull().unique(),
+  iban: text("iban").notNull(),
+  /** Compte du freelance sur le portail. */
+  userId: text("user_id").notNull().unique(),
+});
+
+export const supplierContract = pgTable("supplier_contract", {
+  id: serial("id").primaryKey(),
+  contractId: integer("contract_id").notNull().unique().references(() => contract.id),
+  supplierId: integer("supplier_id").notNull().references(() => supplier.id),
+  buyRate: integer("buy_rate").notNull(),
+  payWhenPaid: boolean("pay_when_paid").default(false).notNull(),
+});
+
+/** Attestations de vigilance (RG-CONF-02, RG-DOC-06). */
+export const vigilance = pgTable("vigilance", {
+  id: serial("id").primaryKey(),
+  supplierId: integer("supplier_id").notNull().references(() => supplier.id),
+  type: text("type").notNull(),
+  issuedOn: date("issued_on").notNull(),
+  verificationCode: text("verification_code"),
+  verified: boolean("verified").default(false).notNull(),
+});
+
+/** RG-REL-02 : bon à facturer, jamais une facture. Montants HT en centimes. */
+export const purchaseOrder = pgTable(
+  "purchase_order",
+  {
+    id: serial("id").primaryKey(),
+    contractId: integer("contract_id").notNull().references(() => contract.id),
+    month: text("month").notNull(),
+    days: real("days").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    invoiceNumber: text("invoice_number"),
+    invoiceCents: integer("invoice_cents"),
+    paidOn: date("paid_on"),
+  },
+  (t) => [uniqueIndex("purchase_order_uq").on(t.contractId, t.month)],
+);

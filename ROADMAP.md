@@ -9,12 +9,12 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Périmètre par organigramme, Ma journée, invitation et mot de passe oublié
 
 ## En cours et à venir, par priorité
-- [ ] Dossier salarié : pièces, titres de séjour, dérogation, blocages
-- [ ] Congés et absences
-- [ ] Notes de frais et refacturation
-- [ ] Éléments variables de paie et titres-restaurant
-- [ ] Encaissements et relances
-- [ ] Freelances : contrats fournisseurs, relevés, vigilance, bons à facturer
+- [x] Dossier salarié : pièces, titres de séjour, dérogation, blocages
+- [x] Congés et absences
+- [x] Notes de frais et refacturation
+- [x] Éléments variables de paie et titres-restaurant
+- [x] Encaissements et relances
+- [x] Freelances : contrats fournisseurs, relevés, vigilance, bons à facturer
 - [ ] Coûts, marges et forecast
 - [ ] Journal d'audit, journal des emails, alertes
 - [ ] Activité Solution

@@ -1,11 +1,12 @@
 import { and, eq, max, like, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { amendment, contract, need, positioning, user } from "@/db/schema";
+import { amendment, contract, need, positioning, supplier, supplierContract, user } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { dossierOf, permitError } from "./dossiers";
 import { amendmentNumber } from "./contract-terms";
 import { DomainError } from "./errors";
+import { isFreelance } from "./employees";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export const today = () => now().toISOString().slice(0, 10);
@@ -71,6 +72,13 @@ export async function activationBlockers(id: number): Promise<string[]> {
   if (!row.consultantId) blockers.push("Aucune ressource affectée.");
   else {
     const [person] = await db.select().from(user).where(eq(user.id, row.consultantId));
+    if (person && isFreelance(person)) {
+      const [terms] = await db.select({ userId: supplier.userId }).from(supplierContract)
+        .innerJoin(supplier, eq(supplierContract.supplierId, supplier.id)).where(eq(supplierContract.contractId, id));
+      if (terms?.userId !== person.id) blockers.push("Contrat fournisseur manquant pour ce freelance.");
+      if (!row.questionnaireOk) blockers.push("Questionnaire de mission non complété (RG-CONF-17).");
+      return blockers;
+    }
     if (!person?.active || !person.roles.some((r) => r === "SAL" || r === "CSE")) blockers.push("La ressource doit être un salarié actif.");
     // RG-CTR-03 : autorisation de travail à la date de début et dossier complet.
     const permit = await permitError(row.consultantId, row.startDate);

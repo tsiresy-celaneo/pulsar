@@ -12,6 +12,7 @@ export const ROLES = {
   AV: "Avant-vente",
   SAL: "Salarié",
   CSE: "Élu CSE",
+  FRL: "Freelance",
 } as const;
 export type Role = keyof typeof ROLES;
 
@@ -35,6 +36,8 @@ const RULES = {
   conges: { read: ["AD", "ADV", "CO", "MGR", "BU"], write: ["AD", "ADV", "CO", "MGR", "BU"] },
   frais: { read: ["AD", "DD", "ADV", "CO", "MGR", "BU"], write: ["AD", "DD", "ADV", "CO", "MGR", "BU"] },
   paie: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
+  portail: { read: ["FRL"], write: ["FRL"] },
+  fournisseurs: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -46,7 +49,7 @@ type WithRoles = { roles: readonly string[] };
 
 export function can(user: WithRoles, feature: Feature, level: Level = "read") {
   const allowed: readonly string[] = RULES[feature][level];
-  return user.roles.includes("SA") || user.roles.some((r) => allowed.includes(r));
+  return (user.roles.includes("SA") && feature !== "portail") || user.roles.some((r) => allowed.includes(r));
 }
 
 const NAV: { href: string; label: string; feature?: Feature }[] = [
@@ -56,6 +59,8 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/candidats", label: "CVthèque", feature: "candidats" },
   { href: "/contrats", label: "Contrats", feature: "contrats" },
   { href: "/mon-cra", label: "Mon CRA", feature: "mon-cra" },
+  { href: "/mon-releve", label: "Mon relevé d’activité", feature: "portail" },
+  { href: "/mes-bons", label: "Mes bons à facturer", feature: "portail" },
   { href: "/mes-conges", label: "Mes congés", feature: "mon-cra" },
   { href: "/conges", label: "Congés de l’équipe", feature: "conges" },
   { href: "/mes-frais", label: "Mes frais", feature: "mon-cra" },
@@ -66,6 +71,7 @@ const NAV: { href: string; label: string; feature?: Feature }[] = [
   { href: "/paie", label: "Éléments de paie", feature: "paie" },
   { href: "/facturation", label: "Facturation", feature: "facturation" },
   { href: "/factures", label: "Encaissements", feature: "facturation" },
+  { href: "/fournisseurs", label: "Fournisseurs", feature: "fournisseurs" },
   { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
 ];
 
