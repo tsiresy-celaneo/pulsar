@@ -1,4 +1,4 @@
-import { boolean, date, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, integer, jsonb, pgTable, real, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
@@ -130,3 +130,32 @@ export const timesheet = pgTable(
   },
   (t) => [uniqueIndex("timesheet_version_uq").on(t.contractId, t.month, t.version)],
 );
+
+export type InvoiceLine = { label: string; days: number; rate: number; amount: number };
+
+export const preInvoice = pgTable(
+  "pre_invoice",
+  {
+    id: serial("id").primaryKey(),
+    contractId: integer("contract_id").notNull().references(() => contract.id),
+    month: text("month").notNull(),
+    lines: jsonb("lines").$type<InvoiceLine[]>().notNull(),
+    /** Montant HT en euros. */
+    total: integer("total").notNull(),
+    lostDays: real("lost_days").default(0).notNull(),
+    status: text("status").default("prete").notNull(),
+    pennylaneNumber: text("pennylane_number"),
+    pennylaneAmount: integer("pennylane_amount"),
+  },
+  (t) => [uniqueIndex("pre_invoice_month_uq").on(t.contractId, t.month)],
+);
+
+/** RG-RECT-01 : écart né d'une correction après pré-facturation, reporté sur la suivante. */
+export const adjustment = pgTable("adjustment", {
+  id: serial("id").primaryKey(),
+  contractId: integer("contract_id").notNull().references(() => contract.id),
+  sourceMonth: text("source_month").notNull(),
+  days: real("days").notNull(),
+  amount: integer("amount").notNull(),
+  appliedTo: integer("applied_to").references(() => preInvoice.id),
+});

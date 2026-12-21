@@ -1,10 +1,10 @@
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { timesheet, user } from "@/db/schema";
 import { absences, payfitIsStale } from "@/sim/payfit";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
-import { consolidated } from "./contract-terms";
+import { billableLines, createPreInvoice, recordAdjustment } from "./billing";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { DomainError } from "./errors";
@@ -15,7 +15,7 @@ export const latestSheet = async (contractId: number, month: string) =>
 
 /** Jours déjà consommés avant ce mois (dernière version de chaque CRA). */
 export async function consumedBefore(contractId: number, month: string) {
-  const rows = await db.select().from(timesheet).where(and(eq(timesheet.contractId, contractId), lt(timesheet.month, month))).orderBy(timesheet.version);
+  const rows = await db.select().from(timesheet).where(and(eq(timesheet.contractId, contractId), lt(timesheet.month, month), ne(timesheet.status, "brouillon"))).orderBy(timesheet.version);
   const latest = new Map(rows.map((r) => [r.month, r.days]));
   return [...latest.values()].reduce((sum, days) => sum + totalDays(days), 0);
 }
@@ -91,7 +91,11 @@ export async function controlTimesheet(actorId: string, id: number) {
 export async function lockTimesheet(actorId: string, id: number) {
   const row = await findSheet(id);
   if (row.status !== "controle") throw new DomainError("Seul un CRA contrôlé se verrouille.");
-  await db.update(timesheet).set({ status: "verrouille" }).where(eq(timesheet.id, id));
+  const { lines, excess } = await billableLines(row.contractId, row.days, await consumedBefore(row.contractId, row.month));
+  await db.transaction(async (tx) => {
+    await tx.update(timesheet).set({ status: "verrouille" }).where(eq(timesheet.id, id));
+    await createPreInvoice(tx, row.contractId, row.month, lines, excess);
+  });
   await audit(actorId, "lock", `timesheet:${id}`);
 }
 
@@ -104,15 +108,16 @@ export async function correctTimesheet(actorId: string, id: number, days: Days, 
   if (sheet.id !== id) throw new DomainError("Une version plus récente existe.");
   const error = daysError(days, expected, off);
   if (error) throw new DomainError(error);
-  const [created] = await db.insert(timesheet).values({
-    contractId: row.contractId, month: row.month, version: row.version + 1, status: "verrouille",
-    days, note: note.trim(), submittedAt: now(),
-    anomalies: await capAnomalies(row.contractId, row.month, days, c.current.capDays),
-  }).returning();
+  const anomalies = await capAnomalies(row.contractId, row.month, days, c.current.capDays);
+  const { lines } = await billableLines(row.contractId, days, await consumedBefore(row.contractId, row.month));
+  const created = await db.transaction(async (tx) => {
+    const [version] = await tx.insert(timesheet).values({
+      contractId: row.contractId, month: row.month, version: row.version + 1, status: "verrouille",
+      days, note: note.trim(), submittedAt: now(), anomalies,
+    }).returning();
+    await recordAdjustment(tx, row.contractId, row.month, lines);
+    return version;
+  });
   await audit(actorId, "correct", `timesheet:${created.id}`, { previous: id, note });
   return created;
 }
-
-export const rateOn = (c: { rate: number; endDate: string; capDays: number | null; amendments: Parameters<typeof consolidated>[1] }, day: string) =>
-  consolidated(c, c.amendments, day).rate;
-
