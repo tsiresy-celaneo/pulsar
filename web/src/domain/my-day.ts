@@ -10,6 +10,8 @@ import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { teamLeaves } from "./leaves";
 import { expensesToReview } from "./expenses";
+import { listDeadlines, listEquipment, listIncidents } from "./follow-up";
+import { daysBetween } from "./dunning-rules";
 import { listNeeds } from "./need-list";
 import { pendingRectifications } from "./payroll";
 import { listInvoices } from "./receivables";
@@ -80,6 +82,21 @@ export async function myDay(user: Viewer) {
   if (can(user, "paie", "write")) {
     const pending = await pendingRectifications();
     if (pending.length) tasks.push({ key: "rectifications", title: `${pending.length} rectificatif(s) à faire`, detail: [...new Set(pending.map((p) => p.name))].join(", "), href: "/paie", action: "Ouvrir", tone: "coral" });
+  }
+
+  if (can(user, "incidents")) {
+    const late = (await listIncidents(user)).filter((i) => i.late);
+    if (late.length) tasks.push({ key: "incidents", title: `${late.length} incident(s) ouvert(s) depuis plus de 30 jours`, detail: late.map((i) => i.title).join(", "), href: "/incidents", action: "Traiter", tone: "coral" });
+  }
+  if (can(user, "materiel", "write")) {
+    // RG-MAT-01 : matériel encore prêté à une personne dont le compte est fermé.
+    const kept = (await listEquipment()).filter((e) => e.item.holderId && e.active === false);
+    if (kept.length) tasks.push({ key: "equipment", title: `${kept.length} matériel(s) à récupérer`, detail: kept.map((e) => `${e.item.label} · ${e.holder}`).join(", "), href: "/materiel", action: "Restituer", tone: "coral" });
+  }
+  if (can(user, "echeances")) {
+    for (const d of (await listDeadlines(user)).filter((d) => !d.doneOn && daysBetween(today(), d.dueOn) <= 30)) {
+      tasks.push({ key: `deadline-${d.id}`, title: d.overdue ? "Échéance RH dépassée" : "Échéance RH à venir", detail: `${d.name} · ${formatDate(d.dueOn)}`, href: "/echeances", action: "Voir", tone: d.overdue ? "coral" : "amber" });
+    }
   }
 
   if (can(user, "contrats", "write")) {

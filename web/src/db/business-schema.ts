@@ -422,3 +422,30 @@ export const commission = pgTable("commission", {
   /** Saisie dans PayFit avec ce récapitulatif. */
   payrollEntryId: integer("payroll_entry_id"),
 });
+
+export const incident = pgTable("incident", {
+  id: serial("id").primaryKey(),
+  contractId: integer("contract_id").notNull().references(() => contract.id),
+  title: text("title").notNull(),
+  plan: text("plan"),
+  status: text("status").default("ouvert").notNull(),
+  openedOn: date("opened_on").notNull(),
+});
+
+export const equipment = pgTable("equipment", {
+  id: serial("id").primaryKey(),
+  label: text("label").notNull(),
+  serialNumber: text("serial_number").notNull().unique(),
+  holderId: text("holder_id"),
+  lentOn: date("lent_on"),
+  warrantyUntil: date("warranty_until"),
+});
+
+export const deadline = pgTable("deadline", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  type: text("type").notNull(),
+  dueOn: date("due_on").notNull(),
+  doneBy: text("done_by"),
+  doneOn: date("done_on"),
+});

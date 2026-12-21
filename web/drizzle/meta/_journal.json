@@ -134,6 +134,13 @@
       "when": 1797871722439,
       "tag": "0018_curly_nekra",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797871830733,
+      "tag": "0019_tricky_darkstar",
+      "breakpoints": true
     }
   ]
 }
