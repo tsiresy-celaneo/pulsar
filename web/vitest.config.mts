@@ -11,6 +11,7 @@ export default defineConfig({
     // All suites share one database.
     fileParallelism: false,
     env: {
+      TZ: "Europe/Paris",
       DATABASE_URL: TEST_DATABASE_URL,
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret",
       BETTER_AUTH_URL: "http://localhost:3100",
