@@ -50,6 +50,8 @@ const RULES = {
   incidents: { read: ["AD", "DD", "BU", "CO", "DL", "ADV"], write: ["AD", "BU", "CO", "DL", "ADV"] },
   materiel: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   echeances: { read: ["AD", "ADV", "DL", "MGR"], write: ["AD", "ADV", "DL"] },
+  planning: { read: ["AD", "DD", "BU", "CO", "DL", "ADV", "MGR"], write: [] },
+  tresorerie: { read: ["AD"], write: [] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -79,6 +81,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: "Missions", items: [
     { href: "/contrats", label: "Contrats", feature: "contrats" },
+    { href: "/planning", label: "Planning des ressources", feature: "planning" },
     { href: "/incidents", label: "Incidents qualité", feature: "incidents" },
   ] },
   { group: "RH", items: [
@@ -97,6 +100,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: "Pilotage", items: [
     { href: "/marges", label: "Marges", feature: "marges" },
+    { href: "/tresorerie", label: "Trésorerie", feature: "tresorerie" },
     { href: "/plans-variable", label: "Plans et primes", feature: "plans-variable" },
   ] },
   { group: "Mon espace", items: [
