@@ -84,6 +84,16 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Repli** : sans ligne en base, les valeurs par défaut du code s'appliquent (`getSettings()`, `listItems()`). Les lignes d'un référentiel sont créées à sa première modification.
 - Les règles pures (`mileage`, `overCap`, `levelAt`) prennent la valeur en paramètre, avec le défaut du code en repli.
 
+## Statistiques
+
+Écran `/statistiques` (fonctionnalité `statistiques` : AD, DD, BU, MGR, CO, SDR, DL, ADV, COS ; SA a tout), en lecture seule. Filtre par formulaire GET : `?periode=mois|trimestre|annee&ref=AAAA-MM` (valeur invalide ou future : mois courant). Export `GET /api/statistiques` (mêmes paramètres, `src/lib/http/routers/stats.ts`).
+
+- **Dix indicateurs**, chacun avec valeur, évolution vs période précédente (en % pour un montant ou un volume, en points pour un taux), mini-courbe SVG des 6 dernières périodes et règle/source (icône i) : CA facturé, marge, occupation (et intercontrat), conversion des besoins, CA Solution signé, encaissements, retard moyen d'encaissement, absentéisme, appels, leads convertis. Sous les cartes, entonnoirs « conversion par étape » des besoins reçus et des affaires Solution créées pendant la période.
+- **Droits** : chaque indicateur suit le droit de son domaine (`marges`, `planning`, `besoins`, `solution`, `facturation`, `conges`, `prospection`) et le périmètre d'organigramme (`scopeOf`) ; un indicateur hors droit n'est ni affiché, ni calculé, ni exporté. Les leads entrants n'ont pas de propriétaire : tous, comme l'écran Leads.
+- **Code** : `src/domain/stats-rules.ts` (périodes, évolutions, entonnoirs, calcul pur sur des données déjà filtrées), `src/domain/stats.ts` (chargement filtré par droits et périmètre).
+- **Définitions retenues** : CA et marge = préfactures des CRA verrouillés (comme `/marges`) ; occupation = mois-personnes de salariés en mission / mois-personnes (contrats non brouillon) ; absentéisme = maladie, sans solde et autre (congés payés, RTT et repos exclus) / salariés × jours ouvrés ; retard moyen = moyenne par encaissement des jours après l'échéance (0 si à temps) ; appels = journal d'audit (le modèle ne garde que le dernier appel d'un prospect) ; lead converti = statut « Traité ».
+- **Limites** : la période en cours est partielle face à la précédente complète ; les besoins récents n'ont pas encore converti ; encaissements ESN seulement (factures Solution exclues) ; appels comptés depuis la mise en place du journal d'audit ; pas d'objectifs ni de comparaison entre équipes.
+
 ## Limites connues
 
 - Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.

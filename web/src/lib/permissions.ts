@@ -60,6 +60,8 @@ const RULES = {
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   utilisateurs: { read: ["AD"], write: ["AD"] },
+  /** Écran de statistiques ; chaque indicateur reste soumis au droit de son domaine (marges, planning, besoins...). */
+  statistiques: { read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "COS"], write: [] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -105,6 +107,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/fournisseurs", label: "Fournisseurs", feature: "fournisseurs" },
   ] },
   { group: "Pilotage", items: [
+    { href: "/statistiques", label: "Statistiques", feature: "statistiques" },
     { href: "/marges", label: "Marges", feature: "marges" },
     { href: "/tresorerie", label: "Trésorerie", feature: "tresorerie" },
     { href: "/plans-variable", label: "Plans et primes", feature: "plans-variable" },
