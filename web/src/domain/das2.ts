@@ -5,6 +5,7 @@ import { audit } from "./audit";
 import { today } from "./contracts";
 import { aggregate, das2Date, das2Year, digits, ttcOf, type Payment } from "./das2-rules";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { assertActive, labelsOf } from "./referentials";
 import { getSettings } from "./settings";
 
@@ -18,6 +19,7 @@ export async function recordThirdPartyPayment(actorId: string, input: { benefici
   if (siret && !/^\d{14}$/.test(siret)) throw new DomainError("SIRET : 14 chiffres, ou laissez vide.");
   await assertActive("das2_nature", input.nature, "Nature de versement inconnue.");
   if (!DATE.test(input.paidOn) || input.paidOn > today()) throw new DomainError("La date de versement ne peut pas être dans le futur.");
+  await assertOpen(input.paidOn);
   const amountCents = Math.round(Number(input.amountEuros.trim().replace(",", ".")) * 100);
   if (!Number.isFinite(amountCents) || amountCents <= 0) throw new DomainError("Le montant TTC doit être positif.");
   const [created] = await db.insert(thirdPartyPayment).values({ beneficiary, siret: siret || null, nature: input.nature, paidOn: input.paidOn, amountCents, reference: input.reference.trim().slice(0, 120) || null, createdBy: actorId }).returning();

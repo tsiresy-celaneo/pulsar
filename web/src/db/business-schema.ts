@@ -761,3 +761,27 @@ export const thirdPartyPayment = pgTable("third_party_payment", {
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/** Clôture d'une période (mois ou année) : tant qu'elle est close, les écritures datées dedans sont refusées. Une réouverture garde la trace (qui, quand, pourquoi). */
+export const periodClose = pgTable("period_close", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  /** "AAAA-MM" pour un mois, "AAAA" pour une année. */
+  period: text("period").notNull(),
+  closed: boolean("closed").default(true).notNull(),
+  closedBy: text("closed_by").notNull(),
+  closedAt: timestamp("closed_at").defaultNow().notNull(),
+  reopenedBy: text("reopened_by"),
+  reopenedAt: timestamp("reopened_at"),
+  reopenReason: text("reopen_reason"),
+}, (t) => [uniqueIndex("period_close_uq").on(t.kind, t.period)]);
+
+/** Point de la checklist de clôture confirmé à la main. */
+export const closeCheck = pgTable("close_check", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  period: text("period").notNull(),
+  key: text("key").notNull(),
+  doneBy: text("done_by").notNull(),
+  doneAt: timestamp("done_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("close_check_uq").on(t.kind, t.period, t.key)]);

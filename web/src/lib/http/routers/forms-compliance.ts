@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { recordThirdPartyPayment } from "@/domain/das2";
+import { closePeriod, confirmCheck, reopenPeriod } from "@/domain/closing";
 import { createMeeting, depositMinutes, updateAgenda } from "@/domain/cse";
 import { addCandidate, completeStep, createElection, recordOutcome, setSecondRound } from "@/domain/elections";
 import { answerNotice, recordAccident, recordNotice } from "@/domain/registers";
@@ -44,4 +45,8 @@ export const complianceForms = new Hono<AppEnv>()
   // DAS2 : versements à des tiers non salariés
   .post("/das2/payment", access("conformite", "write"), form(async (user, f) => {
     await recordThirdPartyPayment(user.id, { beneficiary: text(f, "beneficiary"), siret: text(f, "siret"), nature: text(f, "nature"), paidOn: text(f, "paidOn"), amountEuros: text(f, "amount"), reference: text(f, "reference") });
-  }));
+  }))
+  // Clôtures de période : la RH confirme et clôt, seul l'administrateur rouvre.
+  .post("/cloture/confirm", access("conformite", "write"), form(async (user, f) => { await confirmCheck(user.id, text(f, "kind"), text(f, "period"), text(f, "key"), text(f, "done") === "true"); }))
+  .post("/cloture/close", access("conformite", "write"), form(async (user, f) => { await closePeriod(user.id, text(f, "kind"), text(f, "period")); }))
+  .post("/cloture/reopen", access("conformite-reouverture", "write"), form(async (user, f) => { await reopenPeriod(user.id, text(f, "kind"), text(f, "period"), text(f, "reason")); }));

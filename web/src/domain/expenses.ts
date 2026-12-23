@@ -6,6 +6,7 @@ import { storeFile } from "@/lib/storage";
 import { audit } from "./audit";
 import { today } from "./contracts";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { AUTO_APPROVED, CATEGORIES, mileage } from "./expense-rules";
 import { getSettings, kmRates } from "./settings";
 import { supervises, type Viewer } from "./scope";
@@ -15,6 +16,7 @@ export type ExpenseInput = { spentOn: string; category: string; ttcCents: number
 export async function addExpense(author: Viewer, input: ExpenseInput) {
   if (!(input.category in CATEGORIES)) throw new DomainError("Catégorie inconnue.");
   if (!input.spentOn || input.spentOn > today()) throw new DomainError("La date de la dépense ne peut pas être dans le futur.");
+  await assertOpen(input.spentOn);
   let { ttcCents, vatCents } = input;
   const mileageLine = input.category === "km";
   if (mileageLine) {
@@ -54,6 +56,7 @@ export const canDecideExpense = async (viewer: Viewer, ownerId: string) =>
 export async function decideExpense(viewer: Viewer, id: number, accept: boolean, reason = "") {
   const [row] = await db.select().from(expense).where(eq(expense.id, id));
   if (!row || row.status !== "soumise") throw new DomainError("Cette dépense n’est plus à décider.");
+  await assertOpen(row.spentOn);
   if (!(await canDecideExpense(viewer, row.userId))) throw new DomainError("Vous ne pouvez pas décider de cette dépense.");
   if (!accept && !reason.trim()) throw new DomainError("Le motif du refus est obligatoire.");
   await db.update(expense).set({ status: accept ? "validee" : "refusee", refusalReason: accept ? null : reason.trim(), decidedBy: viewer.id }).where(eq(expense.id, id));
