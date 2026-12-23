@@ -6,6 +6,7 @@ test("l’ADV complète le brouillon, lève les blocages et active le contrat", 
   await page.goto("/contrats");
   // Ouvert par le parcours « candidats » (contrat signé).
   await page.getByRole("link", { name: "CM-2026-0001" }).click();
+  await page.getByRole("tab", { name: /Activation/ }).click();
   const blockers = page.getByRole("list", { name: "Conditions non remplies" });
   await expect(blockers.getByRole("listitem")).toHaveCount(3);
   await page.getByRole("button", { name: "Activer le contrat" }).click();

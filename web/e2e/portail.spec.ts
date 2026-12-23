@@ -16,7 +16,8 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
   await page.getByLabel("Société et contact").selectOption({ label: "Banque Arcadia · Claire MORVAN" });
   await page.getByLabel("TJM visé (€ HT)").fill("600");
   await page.getByRole("button", { name: "Créer le besoin" }).click();
-  await page.getByLabel("Candidat").selectOption({ label: "Romain DUVAL · Consultant data" });
+  await page.getByRole("tab", { name: /Candidats positionnés/ }).click();
+  await page.getByLabel("Candidat", { exact: true }).selectOption({ label: "Romain DUVAL · Consultant data" });
   await page.getByRole("button", { name: "Positionner" }).click();
   const positioned = page.getByRole("row", { name: /Romain DUVAL/ });
   for (const status of ["Retenu", "Contrat signé"]) {
@@ -49,6 +50,7 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
 
   await page.goto("/contrats");
   await page.getByRole("link", { name: "CM-2026-0002" }).click();
+  await page.getByRole("tab", { name: /Activation/ }).click();
   await page.getByLabel("Ressource (salarié ou freelance)").selectOption({ label: "Romain DUVAL" });
   await page.getByLabel("Début").fill("2026-10-01");
   await page.getByLabel("Fin").fill("2027-03-31");
@@ -86,9 +88,9 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
   // L'administrateur génère les virements.
   await signIn(page, "nicolas.rolland@celaneo.test");
   await page.goto("/fournisseurs");
-  page.once("dialog", (d) => d.accept());
-  const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Générer les virements SEPA" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmer" }).click();
   expect((await download).suggestedFilename()).toBe("virements-sepa.xml");
   await page.reload();
   await expect(page.getByRole("row", { name: /DC-2026-010/ })).toContainText("Payée");

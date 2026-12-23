@@ -3,6 +3,9 @@ import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs } from "@/components/ui/tabs";
 import { SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
@@ -41,8 +44,6 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
     ? (await db.select().from(candidate).orderBy(asc(candidate.lastName))).filter((c) => !taken.has(c.id))
     : [];
 
-  const { required, results } = await matchCandidates(id);
-
   const facts: [string, React.ReactNode][] = [
     ["Étape", <StagePill key="s" stage={need.stage} />],
     ["Client", `${need.company} · ${need.contact}`],
@@ -63,7 +64,10 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
           </ActionForm>
         )}
       </PageHeader>
-      <div className="grid gap-4">
+      <Tabs
+        tabs={[
+          { key: "besoin", label: "Besoin", content: (
+            <>
         <Block title="Besoin">
           <dl className="grid grid-cols-[10rem_1fr] gap-y-2">
             {facts.map(([label, value]) => (
@@ -72,6 +76,10 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
           </dl>
           {need.description && <p className="mt-3">{need.description}</p>}
         </Block>
+            </>
+          ) },
+          { key: "candidats", label: "Candidats positionnés", count: positioned.length, content: (
+            <>
         <Block title="Candidats positionnés">
           <DataTable
             head={["Candidat", "Titre", "Statut", ...(writePositioning ? ["Faire avancer"] : [])]}
@@ -105,6 +113,37 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
             )
           )}
         </Block>
+            </>
+          ) },
+          { key: "matching", label: "Tags et matching", content: (
+            <Suspense fallback={<div role="status" className="grid gap-3"><span className="sr-only">Calcul du matching…</span><Skeleton className="h-24 w-full" /><Skeleton className="h-40 w-full" /></div>}>
+              <MatchingTab needId={need.id} write={write} closed={closed} />
+            </Suspense>
+          ) },
+          ...(write && !closed ? [{ key: "cloture", label: "Clôture", content: (
+            <>
+        {write && !closed && (
+          <Block title="Marquer perdu">
+            <ActionForm action="besoins/lose" submit="Marquer perdu" confirm="Marquer ce besoin comme perdu ? Cette action clôt le besoin." className="grid gap-3 md:max-w-sm">
+              <input type="hidden" name="id" value={need.id} />
+              <SelectField label="Motif" name="reason" required empty="Choisir…" options={LOSS_REASONS.map((r) => [r, r])} />
+            </ActionForm>
+          </Block>
+        )}
+            </>
+          ) }] : []),
+        ]}
+      />
+    </>
+  );
+}
+
+/** Tags requis et candidats correspondants : calculé à part, avec un gabarit de chargement. */
+async function MatchingTab({ needId, write, closed }: { needId: number; write: boolean; closed: boolean }) {
+  const { required, results } = await matchCandidates(needId);
+  const need = { id: needId };
+  return (
+    <>
         <Block title="Tags requis">
           <ul className="mb-3 flex flex-wrap gap-2">
             {required.length === 0 && <li className="text-muted-foreground">Aucun tag requis : le matching a besoin d’au moins un tag.</li>}
@@ -148,15 +187,6 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
             />
           )}
         </Block>
-        {write && !closed && (
-          <Block title="Marquer perdu">
-            <ActionForm action="besoins/lose" submit="Marquer perdu" confirm="Marquer ce besoin comme perdu ? Cette action clôt le besoin." className="grid gap-3 md:max-w-sm">
-              <input type="hidden" name="id" value={need.id} />
-              <SelectField label="Motif" name="reason" required empty="Choisir…" options={LOSS_REASONS.map((r) => [r, r])} />
-            </ActionForm>
-          </Block>
-        )}
-      </div>
     </>
   );
 }

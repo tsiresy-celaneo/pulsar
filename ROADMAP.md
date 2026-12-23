@@ -34,4 +34,4 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Documents réglementaires de la société, messagerie, onboarding en 15 étapes (reste : envoi des documents par email, fenêtre bloquante à la connexion, formulaire d’accueil du salarié et signature, pièces jointes de la messagerie)
 - [x] Paramètres et référentiels administrables (reste : modèles de documents, connecteurs, tags et certifications, statuts)
 - [x] Statistiques (reste : comparaison d'équipes, statistiques par liste d'appels, objectifs)
-- [ ] Design complet de la maquette (onglets, calques, tableaux triables et paginés)
+- [x] Design complet de la maquette : onglets, calques, tableaux triables et paginés (reste : toasts, bandeau de recherche globale, visite guidée, fiches hors besoin/contrat/société/candidat/dossier encore en blocs empilés, sélecteur de thème clair/sombre manuel)

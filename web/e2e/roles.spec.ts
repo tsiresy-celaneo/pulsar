@@ -33,7 +33,7 @@ test("un administrateur invite une personne, qui choisit son mot de passe, puis 
   await expect(guest.getByRole("heading", { name: "Bonjour Paul" })).toBeVisible();
   await page.reload();
   await expect(row).toContainText("Actif");
-  page.once("dialog", (d) => d.accept());
   await row.getByRole("button", { name: "Désactiver" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmer" }).click();
   await expect(row).toContainText("Désactivé");
 });

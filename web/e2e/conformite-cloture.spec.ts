@@ -36,7 +36,7 @@ test("la RH clôture un mois, les écritures datées dedans sont refusées, un a
   await signIn(page, "nicolas.rolland@celaneo.test");
   await page.goto("/conformite/cloture?mois=2026-01");
   await page.getByLabel("Motif de réouverture").fill("Versement oublié");
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Rouvrir janvier 2026" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Confirmer" }).click();
   await expect(page.getByText(/Rouverte le .*Versement oublié/)).toBeVisible();
 });

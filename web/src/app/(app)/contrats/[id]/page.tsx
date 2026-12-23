@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
+import { Tabs } from "@/components/ui/tabs";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
@@ -35,7 +36,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
       <PageHeader eyebrow={`Contrat de mission · ${c.number}`} title={`${c.person} · ${c.company}`} sub={`${formatDate(c.startDate)} → ${formatDate(c.current.endDate)}`}>
         <Pill tone={draft ? "slate" : "green"}>{draft ? "Brouillon" : "Actif"}</Pill>
       </PageHeader>
-      <div className="grid gap-4">
+      <Tabs
+        tabs={[
+          { key: "conditions", label: "Conditions", content: (
+            <>
         <Block title="Conditions à date">
           <dl className="grid grid-cols-[10rem_1fr] gap-y-2">
             {money && <><dt className="text-muted-foreground">TJM</dt><dd>{formatEuros(c.current.rate)} HT</dd></>}
@@ -44,6 +48,11 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           </dl>
         </Block>
 
+            </>
+          ) },
+          draft
+            ? { key: "activation", label: "Activation", count: blockers.length, content: (
+            <>
         {draft && (
           <Block title="Activation">
             {blockers.length > 0 && (
@@ -78,6 +87,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
           </Block>
         )}
 
+            </>
+          ) }
+            : { key: "avenants", label: "Avenants", count: c.amendments.length, content: (
+            <>
         {!draft && (
           <Block title="Avenants">
             <DataTable
@@ -110,7 +123,10 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
             )}
           </Block>
         )}
-      </div>
+            </>
+          ) },
+        ]}
+      />
     </>
   );
 }

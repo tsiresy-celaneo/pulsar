@@ -10,6 +10,7 @@ test("un commercial crée une société depuis l’INSEE puis un contact", async
   await page.getByRole("button", { name: "Créer la société" }).click();
   await expect(page.getByRole("heading", { name: "Groupe Hélios" })).toBeVisible();
 
+  await page.getByRole("button", { name: "Nouveau contact" }).click();
   await page.getByLabel("Prénom").fill("marc");
   await page.getByLabel("Nom", { exact: true }).fill("laurent");
   await page.getByLabel("Email").fill("marc.laurent@helios.test");

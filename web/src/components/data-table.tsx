@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { isValidElement, useMemo, useState } from "react";
+import { Empty } from "@/components/empty";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,7 @@ export function DataTable({ head, rows, empty, plain }: { head: string[]; rows: 
   const [page, setPage] = useState(0);
   const prepared = useMemo(() => rows.map((r) => ({ ...r, texts: r.cells.map(textOf) })), [rows]);
 
-  if (rows.length === 0) return <p className="py-4 text-center text-muted-foreground">{empty}</p>;
+  if (rows.length === 0) return empty ? <Empty>{empty}</Empty> : null;
 
   const needle = query.trim().toLowerCase();
   let shown = needle ? prepared.filter((r) => r.texts.some((t) => t.toLowerCase().includes(needle))) : prepared;

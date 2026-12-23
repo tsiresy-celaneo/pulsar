@@ -14,7 +14,8 @@ test("ajout d’un candidat, positionnement et avancement jusqu’au contrat", a
   // Le besoin vient du parcours « besoins ».
   await page.goto("/besoins");
   await page.getByRole("link", { name: "Développeuse Java senior" }).click();
-  await page.getByLabel("Candidat").selectOption({ label: "Manon PICARD · Développeuse Java" });
+  await page.getByRole("tab", { name: /Candidats positionnés/ }).click();
+  await page.getByLabel("Candidat", { exact: true }).selectOption({ label: "Manon PICARD · Développeuse Java" });
   await page.getByRole("button", { name: "Positionner" }).click();
   const row = page.getByRole("row", { name: /Manon PICARD/ });
   await expect(row).toContainText("Proposé");

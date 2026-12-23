@@ -22,6 +22,7 @@ test("sourcing avancé : tags à niveaux, lien candidat, CV CELANEO et matching"
   // Lien à usage unique : le candidat complète son profil sans session.
   await page.goto("/candidats?tag=java");
   await page.getByRole("link", { name: /Lina/i }).click();
+  await page.getByRole("tab", { name: "Lien candidat" }).click();
   await page.getByRole("button", { name: "Générer un lien candidat" }).click();
   const link = (await page.getByTestId("candidate-link").getAttribute("href"))!;
   const candidateUrl = page.url().split("?")[0];
@@ -53,6 +54,7 @@ test("sourcing avancé : tags à niveaux, lien candidat, CV CELANEO et matching"
   await page.getByLabel("TJM visé (€ HT)").fill("650");
   await page.getByRole("button", { name: "Créer le besoin" }).click();
   await expect(page.getByRole("heading", { name: "Architecte Kafka" })).toBeVisible();
+  await page.getByRole("tab", { name: /Tags et matching/ }).click();
   await page.getByLabel("Tag requis").fill("Java");
   await page.getByLabel("Niveau minimum").selectOption({ label: "Confirmé" });
   await page.getByRole("button", { name: "Ajouter le tag" }).click();
