@@ -6,6 +6,7 @@ import { audit } from "./audit";
 import { normalizePhone, OUTCOMES, parseProspects, type Outcome } from "./call-rules";
 import { personName } from "./companies";
 import { DomainError } from "./errors";
+import { SOURCE_EXTENSION } from "./extension-rules";
 import { assertActive } from "./referentials";
 import type { Viewer } from "./scope";
 
@@ -78,14 +79,15 @@ async function enterCrm(actorId: string, p: typeof prospect.$inferSelect) {
   await audit(actorId, "create", `contact_from_prospect:${p.id}`);
 }
 
-export async function addLead(actorId: string, input: { firstName: string; lastName: string; companyName: string; phone: string; email: string; source: string; message: string }) {
+export async function addLead(actorId: string, input: { firstName: string; lastName: string; companyName: string; phone: string; email: string; source: string; message: string; profileUrl?: string }) {
   const phone = normalizePhone(input.phone);
   if (!input.firstName.trim() || !input.lastName.trim() || !input.companyName.trim()) throw new DomainError("Prénom, nom et société sont obligatoires.");
-  if (!phone && !input.email.trim()) throw new DomainError("Un téléphone ou un email est obligatoire.");
-  await assertActive("lead_source", input.source, "Source inconnue.");
+  if (!phone && !input.email.trim() && !input.profileUrl) throw new DomainError("Un téléphone ou un email est obligatoire.");
+  // La source « extension » est posée par l'extension Chrome, hors référentiel administrable.
+  if (input.source !== SOURCE_EXTENSION) await assertActive("lead_source", input.source, "Source inconnue.");
   const [created] = await db.insert(lead).values({
     ...personName(input.firstName, input.lastName), companyName: input.companyName.trim(), source: input.source,
-    phone: phone || null, email: input.email.trim().toLowerCase() || null, message: input.message.trim() || null, receivedAt: now(),
+    phone: phone || null, email: input.email.trim().toLowerCase() || null, message: input.message.trim() || null, profileUrl: input.profileUrl || null, receivedAt: now(),
   }).returning();
   await audit(actorId, "create", `lead:${created.id}`);
   return created;

@@ -11,6 +11,7 @@ const env = {
   PULSAR_NOW: "2026-11-10T09:00:00",
   AUTH_RATE_LIMIT: "off",
   EMAIL_MODE: "simulation",
+  EXTENSION_ORIGINS: "chrome-extension://dgojefjheahmlpgjdahjkakgbpkmdjma",
 };
 
 export default defineConfig({

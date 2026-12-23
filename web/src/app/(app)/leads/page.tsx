@@ -3,6 +3,7 @@ import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listStatus } from "@/domain/call-rules";
+import { SOURCE_EXTENSION } from "@/domain/extension-rules";
 import { listLeads, listsFor } from "@/domain/prospecting";
 import { labelsOf, options } from "@/domain/referentials";
 import { formatDate } from "@/lib/format";
@@ -29,7 +30,7 @@ export default async function LeadsPage() {
               return {
                 key: l.id,
                 cells: [
-                  <b key="n">{l.firstName} {l.lastName}</b>, l.companyName, l.phone ?? l.email, sourceLabel(l.source), formatDate(l.receivedAt),
+                  <b key="n">{l.firstName} {l.lastName}</b>, l.companyName, l.phone ?? l.email ?? l.profileUrl, l.source === SOURCE_EXTENSION ? "Extension Chrome" : sourceLabel(l.source), formatDate(l.receivedAt),
                   <Pill key="s" tone={tone}>{label}</Pill>,
                   l.status === "a_traiter" ? <LeadActions key="a" id={l.id} lists={lists} /> : "—",
                 ],

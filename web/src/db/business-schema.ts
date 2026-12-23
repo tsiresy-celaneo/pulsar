@@ -37,6 +37,8 @@ export const contact = pgTable("contact", {
   jobTitle: text("job_title"),
   email: text("email").unique(),
   phone: text("phone").unique(),
+  /** URL de profil normalisée (extension Chrome), pour repérer un doublon. */
+  profileUrl: text("profile_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -66,6 +68,8 @@ export const candidate = pgTable("candidate", {
   email: text("email").unique(),
   phone: text("phone").unique(),
   city: text("city"),
+  /** URL de profil normalisée (extension Chrome), pour repérer un doublon. */
+  profileUrl: text("profile_url"),
   /** Noms des tags, recopiés de `candidate_skill` pour la recherche libre. */
   skills: text("skills").array().default([]).notNull(),
   summary: text("summary"),
@@ -474,6 +478,8 @@ export const lead = pgTable("lead", {
   source: text("source").notNull(),
   message: text("message"),
   status: text("status").default("a_traiter").notNull(),
+  /** URL de profil normalisée (extension Chrome), pour repérer un doublon. */
+  profileUrl: text("profile_url"),
   receivedAt: timestamp("received_at").defaultNow().notNull(),
 });
 
@@ -826,4 +832,18 @@ export const aiMessage = pgTable("ai_message", {
   sources: jsonb("sources").$type<{ label: string; href: string }[]>().default([]).notNull(),
   usageId: integer("usage_id"),
   createdAt: timestamp("created_at").notNull(),
+});
+
+/** Jeton personnel de l'extension Chrome : seul l'empreinte SHA-256 est conservée, le jeton n'est montré qu'une fois. */
+export const extensionToken = pgTable("extension_token", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  label: text("label").notNull(),
+  /** Début du jeton, affiché pour le reconnaître (jamais suffisant pour l'utiliser). */
+  prefix: text("prefix").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  revokedAt: timestamp("revoked_at"),
+  lastUsedAt: timestamp("last_used_at"),
 });
