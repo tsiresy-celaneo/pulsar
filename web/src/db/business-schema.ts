@@ -584,3 +584,29 @@ export const companyDocument = pgTable("company_document", {
   uploadedBy: text("uploaded_by").notNull(),
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
+
+/** Messagerie interne : un fil n'est visible que de ses participants (lignes de `thread_participant`). */
+export const thread = pgTable("thread", {
+  id: serial("id").primaryKey(),
+  subject: text("subject").notNull(),
+  createdBy: text("created_by").notNull(),
+  /** Lien facultatif vers une entité : besoin, contrat ou candidat. */
+  entityType: text("entity_type"),
+  entityId: integer("entity_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** `lastReadId` : dernier message lu par ce participant (0 = rien lu). */
+export const threadParticipant = pgTable("thread_participant", {
+  threadId: integer("thread_id").notNull().references(() => thread.id),
+  userId: text("user_id").notNull(),
+  lastReadId: integer("last_read_id").default(0).notNull(),
+}, (t) => [uniqueIndex("thread_participant_uq").on(t.threadId, t.userId)]);
+
+export const threadMessage = pgTable("thread_message", {
+  id: serial("id").primaryKey(),
+  threadId: integer("thread_id").notNull().references(() => thread.id),
+  authorId: text("author_id").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

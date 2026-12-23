@@ -66,6 +66,11 @@ const RULES = {
   statistiques: { read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "COS"], write: [] },
   /** Documents réglementaires de la société (E-56) : tous consultent, l'ADV et l'administrateur déposent. */
   "documents-societe": { read: ["AD", "ADV", "CO", "BU", "DL", "DD"], write: ["AD", "ADV"] },
+  /** Messagerie interne : tout compte interne (pas le freelance) ; la visibilité d'un fil est celle de ses participants, jamais un rôle. */
+  messagerie: {
+    read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+    write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+  },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -80,7 +85,7 @@ export function can(user: WithRoles, feature: Feature, level: Level = "read") {
 
 type NavItem = { href: string; label: string; feature?: Feature };
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "", items: [{ href: "/", label: "Ma journée" }] },
+  { group: "", items: [{ href: "/", label: "Ma journée" }, { href: "/messages", label: "Messagerie", feature: "messagerie" }] },
   { group: "Commercial", items: [
     { href: "/societes", label: "Sociétés", feature: "societes" },
     { href: "/prospection", label: "Listes d’appels", feature: "prospection" },

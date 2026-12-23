@@ -116,6 +116,17 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Code** : `src/domain/company-document-rules.ts` (calculs purs), `src/domain/company-documents.ts`.
 - **Limites** : pas de fenêtre bloquante à la connexion, pas d'envoi par email à un client (RG-MAIL-02), pas de validation d'un dépôt par une seconde personne, pas d'alerte « jamais déposé ».
 
+## Messagerie interne
+
+Écran `/messages` (fonctionnalité `messagerie` : tous les comptes internes, jamais le freelance, RG-CONF-01), fil `/messages/<id>`. Formulaires `messages/create` et `messages/reply`.
+
+- **Fils** : sujet (150 caractères), message (5 000), destinataires choisis parmi les comptes actifs hors freelances (au moins un autre que soi), message initial puis réponses. Tables `thread`, `thread_participant`, `thread_message`.
+- **Visibilité** : strictement limitée aux participants, aucun rôle n'y déroge, pas même SA ou AD. Un fil étranger ou inexistant répond de la même façon (« Fil introuvable », 404 en page). L'auteur d'un message est toujours l'utilisateur connecté. La création est auditée (sans le contenu).
+- **Non-lu** : `thread_participant.last_read_id` ; ouvrir un fil le marque lu, répondre aussi. Ma journée affiche « N message(s) non lu(s) » avec les sujets.
+- **Lien facultatif** vers un besoin, un contrat ou un candidat (identifiant de la fiche) : accepté seulement si l'auteur voit lui-même l'élément (droit + périmètre). Le fil n'affiche qu'une référence (`BES-0001`, numéro de contrat, `Candidat n° 12`), jamais un titre ni un nom ; le destinataire sans droit est refusé à l'ouverture du lien.
+- **Code** : `src/domain/messages.ts`.
+- **Limites** : pas de pièces jointes, pas de recherche, pas d'envoi d'email de notification, pas de modification ni de suppression d'un message, pas de départ d'un fil ; le lien se saisit par numéro de fiche, sans sélecteur.
+
 ## Limites connues
 
 - Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.

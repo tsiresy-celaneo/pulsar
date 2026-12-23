@@ -7,6 +7,7 @@ import { resetSecondFactor } from "@/domain/accounts";
 import { depositCompanyDocument } from "@/domain/company-documents";
 import { depositPiece, grantWaiver, reviewPiece, setNationality } from "@/domain/dossiers";
 import { addExpense, decideExpense } from "@/domain/expenses";
+import { createThread, reply } from "@/domain/messages";
 import { decideLeave, markReported, requestLeave } from "@/domain/leaves";
 import { setManager } from "@/domain/scope";
 import { controlTimesheet, correctTimesheet, lockTimesheet, refuseTimesheet, saveTimesheet } from "@/domain/timesheets";
@@ -67,6 +68,15 @@ export const hrForms = new Hono<AppEnv>()
       fileName: file instanceof File ? file.name : "", bytes: (await bytesOf(f, "file")) ?? new Uint8Array(),
     });
   }))
+  // Messagerie interne : l'auteur est toujours l'utilisateur connecté.
+  .post("/messages/create", access("messagerie", "write"), form(async (user, f) => {
+    const created = await createThread(user, {
+      subject: text(f, "subject"), body: text(f, "body"), recipientIds: f.getAll("recipients").map(String),
+      entityType: text(f, "entityType") || undefined, entityId: Number(f.get("entityId")) || undefined,
+    });
+    return { redirect: `/messages/${created.id}` };
+  }))
+  .post("/messages/reply", access("messagerie", "write"), form(async (user, f) => { await reply(user, num(f, "threadId"), text(f, "body")); }))
   // Notes de frais
   .post("/frais/decide", access("frais", "write"), form(async (user, f) => { await decideExpense(user, num(f, "id"), accepted(f), text(f, "reason")); }))
   .post("/mes-frais/declare", access("mon-cra", "write"), form(async (user, f) => {

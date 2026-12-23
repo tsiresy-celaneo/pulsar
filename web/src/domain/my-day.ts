@@ -13,6 +13,7 @@ import { teamLeaves } from "./leaves";
 import { expensesToReview } from "./expenses";
 import { listDeadlines, listEquipment, listIncidents } from "./follow-up";
 import { daysBetween } from "./dunning-rules";
+import { unreadThreads } from "./messages";
 import { listNeeds } from "./need-list";
 import { pendingRectifications } from "./payroll";
 import { listInvoices } from "./receivables";
@@ -41,6 +42,14 @@ export async function myDay(user: Viewer) {
   if (can(user, "besoins", "write")) {
     for (const n of needs.filter((n) => n.late && n.stage !== "perdu" && (n.stage === "recu" || n.stage === "qualifie"))) {
       tasks.push({ key: `need-${n.id}`, title: `Besoin sans CV depuis ${n.delayHours} h ouvrées`, detail: `${n.title} · ${n.company} · ${needRef(n.id)}`, href: `/besoins/${n.id}`, action: "Positionner", tone: "coral" });
+    }
+  }
+
+  if (can(user, "messagerie")) {
+    const unread = await unreadThreads(user);
+    if (unread.length) {
+      const messages = unread.reduce((n, t) => n + t.unread, 0);
+      tasks.push({ key: "messages", title: `${messages} message(s) non lu(s)`, detail: unread.map((t) => t.subject).join(", "), href: "/messages", action: "Lire", tone: "sky" });
     }
   }
 
