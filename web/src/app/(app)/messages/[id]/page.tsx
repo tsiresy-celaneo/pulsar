@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AiAction } from "@/components/ai-action";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
 import { PageHeader, Pill } from "@/components/page-header";
@@ -32,6 +33,12 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
               </li>
             ))}
           </ol>
+        </Block>
+        <Block title="Assistant IA">
+          <div className="grid gap-4 md:grid-cols-2">
+            <AiAction request={{ task: "summarize_thread", threadId: id }} label="Résumer ce fil" />
+            <AiAction request={{ task: "suggest_reply", threadId: id }} label="Suggérer une réponse" />
+          </div>
         </Block>
         <Block title="Répondre">
           <ActionForm action="messages/reply" submit="Répondre" className="grid gap-3">

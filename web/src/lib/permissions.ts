@@ -79,6 +79,11 @@ const RULES = {
   "conformite-reouverture": { read: ["AD"], write: ["AD"] },
   /** Espace CSE : les élus (rôle CSE) lisent, la RH organise et dépose. */
   cse: { read: ["AD", "ADV", "CSE"], write: ["AD", "ADV"] },
+  /** Assistant IA (E-05) : tout compte interne, jamais le freelance ni le candidat ; les réponses restent limitées aux droits et au périmètre de l'utilisateur. */
+  assistant: {
+    read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+    write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+  },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;

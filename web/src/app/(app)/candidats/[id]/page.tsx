@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AiAction } from "@/components/ai-action";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
 import { Tabs } from "@/components/ui/tabs";
@@ -47,6 +48,12 @@ export default async function CandidatePage({ params, searchParams }: { params: 
             </ActionForm>
           )}
         </Block>
+        {write && can(user, "assistant") && (
+          <Block title="Extraire des tags d’un CV">
+            <AiAction request={{ task: "extract_tags" }} label="Proposer des tags" textLabel="Texte du CV collé" />
+            <p className="mt-2 text-xs text-muted-foreground">Les tags proposés se recopient à la main dans « Compétences et niveaux » ci-dessus.</p>
+          </Block>
+        )}
             </>
           ) },
           { key: "profil", label: "Profil", content: (

@@ -800,3 +800,30 @@ export const controlExport = pgTable("control_export", {
   storedName: text("stored_name").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/** Appel à l'assistant IA (journal d'usage) : jamais le contenu, seulement la tâche, l'issue et les volumes. `day` sert au plafond quotidien. */
+export const aiUsage = pgTable("ai_usage", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  day: date("day").notNull(),
+  at: timestamp("at").notNull(),
+  task: text("task").notNull(),
+  /** ok, refuse (garde-fou ou droits : ne compte pas dans le plafond). */
+  status: text("status").notNull(),
+  provider: text("provider").notNull(),
+  inputChars: integer("input_chars").default(0).notNull(),
+  outputChars: integer("output_chars").default(0).notNull(),
+  /** utile ou pas_utile, posé par l'utilisateur. */
+  feedback: text("feedback"),
+});
+
+/** Historique de la conversation avec l'assistant : propre à chaque utilisateur. */
+export const aiMessage = pgTable("ai_message", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  sources: jsonb("sources").$type<{ label: string; href: string }[]>().default([]).notNull(),
+  usageId: integer("usage_id"),
+  createdAt: timestamp("created_at").notNull(),
+});

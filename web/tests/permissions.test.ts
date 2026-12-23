@@ -66,3 +66,11 @@ describe("navigation groups", () => {
     expect(navGroups(as("FRL")).flatMap((g) => g.items.map((i) => i.href))).toEqual(["/", "/mon-releve", "/mes-bons"]);
   });
 });
+
+describe("assistant right", () => {
+  it("opens the assistant to internal accounts and never to freelances", () => {
+    expect(can(as("SAL"), "assistant", "write")).toBe(true);
+    expect(can(as("CO"), "assistant")).toBe(true);
+    expect(can(as("FRL"), "assistant")).toBe(false);
+  });
+});

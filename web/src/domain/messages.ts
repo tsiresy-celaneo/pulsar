@@ -63,7 +63,7 @@ export async function createThread(author: Viewer, input: { subject: string; rec
   return created;
 }
 
-async function assertParticipant(viewerId: string, threadId: number) {
+export async function assertParticipant(viewerId: string, threadId: number) {
   const [row] = await db.select().from(threadParticipant).where(and(eq(threadParticipant.threadId, threadId), eq(threadParticipant.userId, viewerId)));
   // Même message pour un fil inexistant et un fil étranger : rien ne se devine.
   if (!row) throw new DomainError("Fil introuvable.");
