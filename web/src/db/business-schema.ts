@@ -552,3 +552,23 @@ export const refItem = pgTable("ref_item", {
   active: boolean("active").default(true).notNull(),
   position: integer("position").notNull(),
 }, (t) => [uniqueIndex("ref_item_list_code").on(t.list, t.code)]);
+
+/** Budget annuel : un montant en centimes par poste et par mois (1 à 12). */
+export const budgetLine = pgTable("budget_line", {
+  id: serial("id").primaryKey(),
+  year: integer("year").notNull(),
+  post: text("post").notNull(),
+  month: integer("month").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  updatedBy: text("updated_by").notNull(),
+}, (t) => [uniqueIndex("budget_line_uq").on(t.year, t.post, t.month)]);
+
+/** Charge fixe récurrente (loyer, assurances...) : montant mensuel HT en centimes, de `fromMonth` à `toMonth` inclus (sans fin si vide). */
+export const fixedCharge = pgTable("fixed_charge", {
+  id: serial("id").primaryKey(),
+  label: text("label").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  fromMonth: text("from_month").notNull(),
+  toMonth: text("to_month"),
+  createdBy: text("created_by").notNull(),
+});

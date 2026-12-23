@@ -30,7 +30,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [ ] Assistant IA et fonctions IA
 - [ ] Extension Chrome
 - [ ] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle
-- [x] Trésorerie prévisionnelle 3 mois (reste : compte de résultat, budget)
+- [x] Trésorerie prévisionnelle 3 mois, compte de résultat prévisionnel mensuel et budget annuel (reste : découpage par BU, versions de budget figées)
 - [ ] Documents réglementaires de la société, messagerie, onboarding en 15 étapes
 - [x] Paramètres et référentiels administrables (reste : modèles de documents, connecteurs, tags et certifications, statuts)
 - [x] Statistiques (reste : comparaison d'équipes, statistiques par liste d'appels, objectifs)
