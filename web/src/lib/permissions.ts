@@ -71,6 +71,8 @@ const RULES = {
     read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
     write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
   },
+  /** Onboarding des nouveaux salariés : RH (AD, ADV) pilote ; un manager suit ses nouveaux arrivants ; le salarié voit le sien par « Mon onboarding ». */
+  onboarding: { read: ["AD", "ADV", "MGR"], write: ["AD", "ADV"] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -107,6 +109,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/frais", label: "Validation des frais", feature: "frais" },
     { href: "/paie", label: "Éléments de paie", feature: "paie" },
     { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
+    { href: "/onboarding", label: "Onboarding", feature: "onboarding" },
     { href: "/echeances", label: "Échéances RH", feature: "echeances" },
     { href: "/materiel", label: "Matériel", feature: "materiel" },
     { href: "/documents-societe", label: "Documents de la société", feature: "documents-societe" },
@@ -130,6 +133,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/mes-conges", label: "Mes congés", feature: "mon-cra" },
     { href: "/mes-frais", label: "Mes frais", feature: "mon-cra" },
     { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
+    { href: "/mon-onboarding", label: "Mon onboarding", feature: "mon-cra" },
     { href: "/ma-variable", label: "Ma variable", feature: "ma-variable" },
   ] },
   { group: "Administration", items: [

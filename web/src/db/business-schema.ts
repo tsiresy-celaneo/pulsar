@@ -610,3 +610,40 @@ export const threadMessage = pgTable("thread_message", {
   body: text("body").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/** Modèle de la checklist d'onboarding : une ligne par étape modifiée (1 à 15) ; sans ligne, la valeur par défaut du code. */
+export const onboardingTemplateStep = pgTable("onboarding_template_step", {
+  position: integer("position").primaryKey(),
+  label: text("label").notNull(),
+  owner: text("owner").notNull(),
+  /** Échéance en jours par rapport à la date d'arrivée (négatif = avant). */
+  dueOffsetDays: integer("due_offset_days").notNull(),
+  blocking: boolean("blocking").notNull(),
+  /** Pièce du dossier salarié, ou « dossier » (complet), que l'étape exige. */
+  link: text("link"),
+});
+
+export const onboarding = pgTable("onboarding", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().unique(),
+  arrivalOn: date("arrival_on").notNull(),
+  managerId: text("manager_id"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedOn: date("completed_on"),
+});
+
+/** Copie figée du modèle à la création : modifier le modèle ne touche pas un onboarding en cours. */
+export const onboardingStep = pgTable("onboarding_step", {
+  id: serial("id").primaryKey(),
+  onboardingId: integer("onboarding_id").notNull().references(() => onboarding.id),
+  position: integer("position").notNull(),
+  label: text("label").notNull(),
+  owner: text("owner").notNull(),
+  dueOn: date("due_on").notNull(),
+  blocking: boolean("blocking").notNull(),
+  link: text("link"),
+  status: text("status").default("a_faire").notNull(),
+  doneOn: date("done_on"),
+  doneBy: text("done_by"),
+}, (t) => [uniqueIndex("onboarding_step_uq").on(t.onboardingId, t.position)]);

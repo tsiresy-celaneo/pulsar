@@ -4,7 +4,7 @@ import { signIn } from "./helpers";
 test("chaque rôle ne voit que ses écrans", async ({ page }) => {
   await signIn(page, "lea.moreau@celaneo.test");
   const nav = page.getByRole("navigation", { name: "Navigation" });
-  await expect(nav.getByRole("link")).toHaveText(["Ma journée", "Mon CRA", "Mes congés", "Mes frais", "Mon dossier"]);
+  await expect(nav.getByRole("link")).toHaveText(["Ma journée", "Messagerie", "Mon CRA", "Mes congés", "Mes frais", "Mon dossier", "Mon onboarding"]);
   await page.goto("/utilisateurs");
   await expect(page.getByRole("heading", { name: "Cette page n’est pas dans votre périmètre" })).toBeVisible();
 });

@@ -127,6 +127,19 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Code** : `src/domain/messages.ts`.
 - **Limites** : pas de pièces jointes, pas de recherche, pas d'envoi d'email de notification, pas de modification ni de suppression d'un message, pas de départ d'un fil ; le lien se saisit par numéro de fiche, sans sélecteur.
 
+## Onboarding en 15 étapes
+
+Écrans `/onboarding` (tableau de suivi RH, démarrage), `/onboarding/<id>` (étapes), `/onboarding/modele` (checklist, écriture AD et ADV) et `/mon-onboarding` (le salarié). Fonctionnalité `onboarding` : lecture AD, ADV, MGR ; écriture AD, ADV ; SA a tout. Formulaires `onboarding/start`, `onboarding/configure`, `onboarding/step`.
+
+- **Checklist configurable** (`onboarding_template_step`) : exactement 15 étapes, chacune avec intitulé, responsable (RH, manager, IT, salarié), échéance en jours par rapport à la date d'arrivée (de -90 à 90), caractère bloquant et lien avec le dossier. Sans ligne en base, valeurs par défaut du code (`DEFAULT_STEPS`). Démarrer un onboarding copie le modèle (`onboarding_step`) : modifier le modèle ne touche que les suivants.
+- **Responsable** : RH = AD et ADV ; manager = le manager désigné au démarrage (sinon le responsable hiérarchique en vigueur de l'organigramme) ; salarié = la personne ; IT = AD et ADV (Pulsar n'a pas de rôle IT). L'équipe RH peut clôturer n'importe quelle étape pour débloquer. Un tiers reçoit « Étape introuvable ».
+- **Étapes bloquantes liées au dossier salarié** : une étape peut exiger une pièce validée et non expirée du dossier (identité, titre de séjour, RIB, sécurité sociale, sans objet si la nationalité ne l'impose pas) ou le dossier complet. Sans cela, elle ne peut pas être clôturée ; une étape bloquante ne peut pas être ignorée (les autres le peuvent, par l'équipe RH seulement).
+- **Statut** : `Terminé` (toutes les étapes faites ou ignorées, date de fin posée), `Bloqué` (une étape bloquante en retard), `En retard`, `En cours`. Progression = étapes traitées / 15.
+- **Ma journée** : une tâche par onboarding en cours et par personne, pour les étapes dont elle est responsable, en retard ou échues sous 7 jours (rouge si retard).
+- **Visibilité** : le tableau et le détail sont ouverts à l'équipe RH, au manager désigné (ses arrivants seulement) et au salarié (le sien).
+- **Code** : `src/domain/onboarding-rules.ts` (calculs purs), `src/domain/onboarding.ts`.
+- **Limites** : pas de formulaire d'accueil en 15 écrans pour le salarié ni de signature électronique (E-71 de la maquette), pas d'email de rappel, pas de rôle IT, une seule checklist (pas de variantes par catégorie de salarié), pas de réouverture d'une étape clôturée, un seul onboarding par salarié.
+
 ## Limites connues
 
 - Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.

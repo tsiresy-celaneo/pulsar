@@ -28,8 +28,8 @@ function textOf(node: React.ReactNode): string {
 const PAGE_SIZES = [10, 25, 50];
 const collator = new Intl.Collator("fr", { numeric: true, sensitivity: "base" });
 
-/** Tri par en-tête, recherche et pagination dès que la liste dépasse 10 lignes. */
-export function DataTable({ head, rows, empty }: { head: string[]; rows: { key: React.Key; cells: React.ReactNode[] }[]; empty: string }) {
+/** Tri par en-tête, recherche et pagination dès que la liste dépasse 10 lignes (sauf `plain`). */
+export function DataTable({ head, rows, empty, plain }: { head: string[]; rows: { key: React.Key; cells: React.ReactNode[] }[]; empty: string; plain?: boolean }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
   const [size, setSize] = useState(10);
@@ -41,7 +41,8 @@ export function DataTable({ head, rows, empty }: { head: string[]; rows: { key: 
   const needle = query.trim().toLowerCase();
   let shown = needle ? prepared.filter((r) => r.texts.some((t) => t.toLowerCase().includes(needle))) : prepared;
   if (sort) shown = [...shown].sort((a, b) => sort.dir * collator.compare(a.texts[sort.col], b.texts[sort.col]));
-  const long = rows.length > PAGE_SIZES[0];
+  // `plain` : liste de longueur fixe (checklist), toujours affichée en entier.
+  const long = !plain && rows.length > PAGE_SIZES[0];
   const pages = Math.max(1, Math.ceil(shown.length / size));
   const current = Math.min(page, pages - 1);
   const visible = long ? shown.slice(current * size, (current + 1) * size) : shown;

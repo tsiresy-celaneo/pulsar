@@ -13,6 +13,7 @@ import { teamLeaves } from "./leaves";
 import { expensesToReview } from "./expenses";
 import { listDeadlines, listEquipment, listIncidents } from "./follow-up";
 import { daysBetween } from "./dunning-rules";
+import { onboardingTasks } from "./onboarding";
 import { unreadThreads } from "./messages";
 import { listNeeds } from "./need-list";
 import { pendingRectifications } from "./payroll";
@@ -51,6 +52,10 @@ export async function myDay(user: Viewer) {
       const messages = unread.reduce((n, t) => n + t.unread, 0);
       tasks.push({ key: "messages", title: `${messages} message(s) non lu(s)`, detail: unread.map((t) => t.subject).join(", "), href: "/messages", action: "Lire", tone: "sky" });
     }
+  }
+
+  for (const t of await onboardingTasks(user)) {
+    tasks.push({ key: t.key, title: t.title, detail: t.detail, href: t.href, action: "Ouvrir", tone: t.late ? "coral" : "amber" });
   }
 
   // Mon propre CRA : mois précédent puis mois en cours.
