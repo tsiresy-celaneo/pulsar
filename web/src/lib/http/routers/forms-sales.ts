@@ -3,6 +3,8 @@ import { createCandidate, positionCandidate, setPositioningStatus } from "@/doma
 import { createCompany, createContact } from "@/domain/companies";
 import { advanceDeal, approveDiscount, createDeal, createOffer, loseDeal, updateDeal } from "@/domain/deals";
 import { addMilestone, issueInvoice, openSolutionIncident, payInvoice, reachMilestone, removeMilestone, saveContractSheet, updateSolutionIncident } from "@/domain/solution-billing";
+import { createCandidateLink } from "@/domain/candidate-links";
+import { addNeedSkill, removeNeedSkill, setCandidateSkills } from "@/domain/skills";
 import { createNeed, loseNeed, qualifyNeed } from "@/domain/needs";
 import { addLead, archiveLead, assignLead, importList, recordCall, setUrgent } from "@/domain/prospecting";
 import { assertNeed, assertPositioning } from "@/domain/scope";
@@ -75,6 +77,24 @@ export const salesForms = new Hono<AppEnv>()
       email: text(f, "email"), phone: text(f, "phone"), city: text(f, "city"),
       skills: text(f, "skills"), targetRate: Number(f.get("targetRate")) || undefined,
     });
+  }))
+  .post("/candidats/skills", access("candidats", "write"), form(async (user, f) => {
+    await setCandidateSkills(user.id, num(f, "id"), text(f, "skills"));
+  }))
+  .post("/candidats/link", access("candidats", "write"), form(async (user, f) => {
+    const id = num(f, "id");
+    const { token } = await createCandidateLink(user.id, id);
+    return { redirect: `/candidats/${id}?lien=${token}` };
+  }))
+  .post("/besoins/addSkill", access("besoins", "write"), form(async (user, f) => {
+    const id = num(f, "needId");
+    await assertNeed(user, id);
+    await addNeedSkill(user.id, id, text(f, "tag"), text(f, "level"));
+  }))
+  .post("/besoins/removeSkill", access("besoins", "write"), form(async (user, f) => {
+    const needId = num(f, "needId");
+    await assertNeed(user, needId);
+    await removeNeedSkill(user.id, needId, num(f, "id"));
   }))
   // Prospection et leads
   .post("/prospection/createList", access("prospection", "write"), form(async (user, f) => {

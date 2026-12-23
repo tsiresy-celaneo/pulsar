@@ -9,6 +9,9 @@ import { db } from "@/db";
 import { scopeOf, seesNeed } from "@/domain/scope";
 import { candidate, positioning } from "@/db/schema";
 import { listNeeds } from "@/domain/need-list";
+import { levelLabel, LEVELS } from "@/domain/skill-rules";
+import { matchCandidates } from "@/domain/skills";
+import { Field } from "@/components/field";
 import { needRef } from "@/domain/needs";
 import { LOSS_REASONS, POSITIONING_STATUS, type PositioningStatus } from "@/domain/pipeline";
 import { formatDate, formatEuros } from "@/lib/format";
@@ -36,6 +39,8 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
   const available = writePositioning
     ? (await db.select().from(candidate).orderBy(asc(candidate.lastName))).filter((c) => !taken.has(c.id))
     : [];
+
+  const { required, results } = await matchCandidates(id);
 
   const facts: [string, React.ReactNode][] = [
     ["Étape", <StagePill key="s" stage={need.stage} />],
@@ -97,6 +102,49 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
                 <SelectField label="Candidat" name="candidateId" required empty="Choisir…" options={available.map((c) => [c.id, `${c.firstName} ${c.lastName} · ${c.title}`])} />
               </ActionForm>
             )
+          )}
+        </Block>
+        <Block title="Tags requis">
+          <ul className="mb-3 flex flex-wrap gap-2">
+            {required.length === 0 && <li className="text-muted-foreground">Aucun tag requis : le matching a besoin d’au moins un tag.</li>}
+            {required.map((r) => (
+              <li key={r.tag} className="flex items-center gap-1">
+                <Pill tone="violet">{r.tag} · {levelLabel(r.minLevel)} minimum</Pill>
+                {write && !closed && (
+                  <ActionForm action="besoins/removeSkill" submit="Retirer" size="sm" variant="outline" className="flex">
+                    <input type="hidden" name="needId" value={need.id} />
+                    <input type="hidden" name="id" value={r.id} />
+                  </ActionForm>
+                )}
+              </li>
+            ))}
+          </ul>
+          {write && !closed && (
+            <ActionForm action="besoins/addSkill" submit="Ajouter le tag" className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="needId" value={need.id} />
+              <Field label="Tag requis" name="tag" required />
+              <SelectField label="Niveau minimum" name="level" defaultValue="3" options={LEVELS.map((l) => [l.key, l.label])} />
+            </ActionForm>
+          )}
+        </Block>
+        <Block title="Candidats correspondants">
+          {results.length === 0 ? (
+            <p className="text-muted-foreground">{required.length === 0 ? "Ajoutez des tags requis pour lancer le matching." : "Aucun candidat de la CVthèque ne porte ces tags."}</p>
+          ) : (
+            <DataTable
+              head={["Candidat", "Score /10", "Détail du score"]}
+              empty=""
+              rows={results.map((r) => ({
+                key: r.candidate.id,
+                cells: [
+                  <span key="n"><Link className="font-bold underline" href={`/candidats/${r.candidate.id}`}>{r.candidate.firstName} {r.candidate.lastName}</Link>{r.positioned && <> <Pill tone="green">Positionné</Pill></>}</span>,
+                  <b key="s">{r.match.score.toFixed(1)}</b>,
+                  <ul key="d" className="grid gap-0.5 text-xs">
+                    {r.match.lines.map((l) => <li key={l.tag}><Pill tone={l.status === "ok" ? "green" : l.status === "partiel" ? "amber" : "coral"}>{l.text}</Pill></li>)}
+                  </ul>,
+                ],
+              }))}
+            />
           )}
         </Block>
         {write && !closed && (

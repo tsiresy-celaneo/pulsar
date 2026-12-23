@@ -68,6 +68,13 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
 - Remplacer les valeurs d’exemple : barème kilométrique, plafond hôtel, coûts employeur.
 
+## Sourcing avancé
+
+- Compétences en tags à niveaux (`Java:expert`, 4 niveaux, défaut intermédiaire) ; filtre CVthèque par tag et niveau minimum.
+- Dossier de compétences CELANEO : page imprimable `/cv/<id>` (Imprimer › Enregistrer en PDF), identité réduite aux initiales.
+- Lien candidat à usage unique, 7 jours, page publique `/candidat/<jeton>` (seul le hash est stocké ; email simulé si le candidat a une adresse).
+- Matching sur la fiche besoin : tags requis + niveau minimum, score /10 explicable (niveau atteint = 1 point, trop faible = proportion, absent = 0).
+
 ## Limites connues
 
 - Avant-vente : voit tous les dossiers ESN (sans montants) au lieu de ses seules contributions (RG-SEC-05).

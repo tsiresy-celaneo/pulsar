@@ -10,6 +10,7 @@ import { expensesRouter } from "./routers/expenses";
 import { financeForms } from "./routers/forms-finance";
 import { hrForms } from "./routers/forms-hr";
 import { opsForms } from "./routers/forms-ops";
+import { publicForms } from "./routers/forms-public";
 import { salesForms } from "./routers/forms-sales";
 import { payrollRouter } from "./routers/payroll";
 import { sepaRouter } from "./routers/sepa";
@@ -22,6 +23,8 @@ export const app = new Hono<AppEnv>()
   .basePath("/api")
   // better-auth gère ses propres cookies, sa limite de débit et son contrôle d'origine.
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+  // Formulaires publics (lien candidat) : sans session, mais toujours avec contrôle d'origine.
+  .route("/forms/public", publicForms)
   .use("*", sameOrigin(), session())
   .route("/documents", documentsRouter)
   .route("/frais", expensesRouter)
