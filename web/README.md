@@ -160,3 +160,14 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - Un congé validé après verrouillage du CRA ne crée pas de rectificatif.
 - Deux encaissements saisis au même instant sur une facture ne sont pas sérialisés.
 - La boîte `/boite-simulee` est ouverte à tous quand la simulation est active.
+
+## Design : onglets, calques, états
+
+Jetons, couleurs (mode sombre compris), rayons et typographie viennent de `mq/assets/tokens.css` (`src/app/globals.css`). Composants partagés, alignés sur les fiches du Design System :
+
+- `ui/tabs.tsx` (`<Tabs tabs={[{ key, label, count?, content }]} />`, DS-TABS) : l'onglet actif est dans l'adresse (`?onglet=`, premier onglet = pas de paramètre, valeur inconnue = premier onglet), flèches, Début et Fin naviguent, un seul onglet dans l'ordre de tabulation. Tous les panneaux restent dans la page (formulaires conservés), les inactifs sont `hidden`. Logique pure dans `lib/tabs.ts`. Un redirect qui doit atterrir sur un onglet ajoute `?onglet=`.
+- `ui/dialog.tsx` et `ui/drawer.tsx` (Radix, DS-MODAL et DS-DRAWER) : calques modaux, focus piégé puis rendu au déclencheur, Échap et clic sur le fond ferment. `form-drawer.tsx` ouvre un `<ActionForm>` dans un panneau et le referme au succès.
+- `confirm-dialog.tsx` remplace `window.confirm` (`ActionForm confirm="…"`, `ConfirmButton`) : `role="alertdialog"`, boutons Annuler et Confirmer.
+- `empty.tsx` (DS-EMPTY, utilisé par `DataTable`) et `ui/skeleton.tsx` (DS-SKELETON, `Suspense` du matching d'un besoin).
+- Adoptés dans : besoin (Besoin, Candidats positionnés, Tags et matching, Clôture), contrat (Conditions, Activation ou Avenants), société (Contacts, Identité, panneau « Nouveau contact »), candidat (Compétences, Profil, Lien candidat), dossier salarié (Pièces, Nationalité et dérogation).
+- Pas de `loading.tsx` global : un `Suspense` de route enverrait `200` avant un `notFound()` ou une redirection de droits. Les gabarits de chargement se placent dans la page, autour des blocs lents.

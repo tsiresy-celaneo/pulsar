@@ -10,6 +10,7 @@ test("un commercial crée puis qualifie un besoin ESN", async ({ page }) => {
   await page.getByRole("button", { name: "Rechercher" }).click();
   await expect(page.getByLabel("Résultat INSEE")).toBeVisible();
   await page.getByRole("button", { name: "Créer la société" }).click();
+  await page.getByRole("button", { name: "Nouveau contact" }).click();
   await page.getByLabel("Prénom").fill("Claire");
   await page.getByLabel("Nom", { exact: true }).fill("Morvan");
   await page.getByRole("button", { name: "Ajouter le contact" }).click();

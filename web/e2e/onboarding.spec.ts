@@ -14,6 +14,7 @@ test("onboarding en 15 étapes : démarrage RH, étape bloquée par le dossier, 
   const permit = page.getByRole("row", { name: /Vérifier le droit de travailler/ });
   await page.goto("/dossiers");
   await page.getByRole("link", { name: "Léa MOREAU" }).click();
+  await page.getByRole("tab", { name: /Nationalité/ }).click();
   await page.getByLabel("Nationalité (pays)").fill("Maroc");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.goBack();
@@ -25,6 +26,7 @@ test("onboarding en 15 étapes : démarrage RH, étape bloquée par le dossier, 
   // Retour en France (le reste du parcours dépend d'un dossier complet) : l'étape peut être clôturée.
   await page.goto("/dossiers");
   await page.getByRole("link", { name: "Léa MOREAU" }).click();
+  await page.getByRole("tab", { name: /Nationalité/ }).click();
   await page.getByLabel("Nationalité (pays)").fill("France");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.goto("/onboarding");

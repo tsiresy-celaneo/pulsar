@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
+import { Tabs } from "@/components/ui/tabs";
 import { Field } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
@@ -10,6 +11,8 @@ import { candidate } from "@/db/schema";
 import { candidateLinkUrl } from "@/domain/candidate-links";
 import { formatSkills, levelLabel, LEVELS } from "@/domain/skill-rules";
 import { skillsByCandidate } from "@/domain/skills";
+import { formatEuros } from "@/lib/format";
+import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
 
@@ -27,7 +30,10 @@ export default async function CandidatePage({ params, searchParams }: { params: 
       <PageHeader eyebrow="Sourcing" title={`${person.firstName} ${person.lastName}`} sub={[person.title, person.city].filter(Boolean).join(" · ")}>
         <Link className="rounded-lg border border-input px-3 py-1.5 font-bold" href={`/cv/${id}`} target="_blank">Dossier de compétences CELANEO</Link>
       </PageHeader>
-      <div className="grid gap-4">
+      <Tabs
+        tabs={[
+          { key: "competences", label: "Compétences", count: skills.length, content: (
+            <>
         <Block title="Compétences">
           <p className="mb-3 flex flex-wrap gap-1">
             {skills.length === 0 ? "Aucune compétence." : skills.map((s) => <Pill key={s.tag} tone="sky">{s.tag} · {levelLabel(s.level)}</Pill>)}
@@ -41,6 +47,21 @@ export default async function CandidatePage({ params, searchParams }: { params: 
             </ActionForm>
           )}
         </Block>
+            </>
+          ) },
+          { key: "profil", label: "Profil", content: (
+            <Block title="Profil">
+              <dl className="grid grid-cols-[10rem_1fr] gap-y-2">
+                <dt className="text-muted-foreground">Titre</dt><dd>{person.title}</dd>
+                <dt className="text-muted-foreground">Ville</dt><dd>{person.city ?? "—"}</dd>
+                <dt className="text-muted-foreground">Email</dt><dd>{person.email ?? "—"}</dd>
+                <dt className="text-muted-foreground">Téléphone</dt><dd>{person.phone ?? "—"}</dd>
+                {seesAmounts(user) && <><dt className="text-muted-foreground">TJM visé</dt><dd>{person.targetRate ? `${formatEuros(person.targetRate)} HT` : "—"}</dd></>}
+              </dl>
+            </Block>
+          ) },
+          ...(write ? [{ key: "lien", label: "Lien candidat", content: (
+            <>
         {write && (
           <Block title="Lien candidat">
             <p className="mb-3 text-muted-foreground">Lien à usage unique, valable 7 jours, pour que le candidat complète lui-même son profil.</p>
@@ -54,7 +75,10 @@ export default async function CandidatePage({ params, searchParams }: { params: 
             </ActionForm>
           </Block>
         )}
-      </div>
+            </>
+          ) }] : []),
+        ]}
+      />
     </>
   );
 }

@@ -84,7 +84,7 @@ export const salesForms = new Hono<AppEnv>()
   .post("/candidats/link", access("candidats", "write"), form(async (user, f) => {
     const id = num(f, "id");
     const { token } = await createCandidateLink(user.id, id);
-    return { redirect: `/candidats/${id}?lien=${token}` };
+    return { redirect: `/candidats/${id}?onglet=lien&lien=${token}` };
   }))
   .post("/besoins/addSkill", access("besoins", "write"), form(async (user, f) => {
     const id = num(f, "needId");

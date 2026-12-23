@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
+import { Tabs } from "@/components/ui/tabs";
 import { Field } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
 import { DossierState, PieceTable } from "@/components/piece-table";
@@ -24,9 +25,17 @@ export default async function DossierPage({ params }: { params: Promise<{ userId
       <PageHeader eyebrow="Dossier salarié" title={person.name} sub={`Nationalité : ${d.nationality}`} />
       <div className="grid gap-4">
         <DossierState missing={d.missing} waiverUntil={d.waiverUntil} />
+      <Tabs
+        tabs={[
+          { key: "pieces", label: "Pièces", count: d.versions.length, content: (
+            <>
         <Block title="Pièces">
           <PieceTable rows={d.versions} action={write ? (row) => (row.status === "recue" ? <PieceDecision id={row.id} userId={person.id} /> : "—") : undefined} />
         </Block>
+            </>
+          ) },
+          ...(write ? [{ key: "situation", label: "Nationalité et dérogation", content: (
+            <>
         {write && (
           <Block title="Nationalité">
             <ActionForm action="dossiers/nationality" submit="Enregistrer" className="grid gap-3 md:max-w-sm">
@@ -44,6 +53,10 @@ export default async function DossierPage({ params }: { params: Promise<{ userId
             </ActionForm>
           </Block>
         )}
+            </>
+          ) }] : []),
+        ]}
+      />
       </div>
     </>
   );
