@@ -19,7 +19,7 @@ Comptes de démonstration (mot de passe `Pulsar-Demo-2026!`) :
 `nicolas.rolland@celaneo.test` (super administrateur), `selim.bouaila@` (commercial),
 `camille.marois@` (delivery), `isabelle.marchal@` (ADV), `lea.moreau@` (salariée), `sophie.giraud@` (responsable de BU), `jessica.vasseur@` (manager),
 `karim.bensalem@` (second commercial),
-`julie.leroy@` (commerciale Solution), `romain.duval@` (freelance).
+`julie.leroy@` (commerciale Solution), `romain.duval@` (freelance), `hugo.perrin@` (élu CSE).
 La première connexion demande d’activer la double authentification avec une application TOTP.
 
 ## Tests

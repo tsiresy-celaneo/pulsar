@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { monthLabel, shiftMonth } from "@/lib/timesheet-status";
 import { expectedCents } from "./billing";
+import { complianceTasks } from "./compliance-tasks";
 import { companyDocumentAlerts } from "./company-documents";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
@@ -57,6 +58,8 @@ export async function myDay(user: Viewer) {
   for (const t of await onboardingTasks(user)) {
     tasks.push({ key: t.key, title: t.title, detail: t.detail, href: t.href, action: "Ouvrir", tone: t.late ? "coral" : "amber" });
   }
+
+  for (const t of await complianceTasks(user)) tasks.push({ key: t.key, title: t.title, detail: t.detail, href: t.href, action: "Ouvrir", tone: t.late ? "coral" : "amber" });
 
   // Mon propre CRA : mois précédent puis mois en cours.
   for (const c of all.filter((c) => c.status === "actif" && c.consultantId === user.id)) {

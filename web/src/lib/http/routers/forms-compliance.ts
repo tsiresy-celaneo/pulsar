@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { createMeeting, depositMinutes, updateAgenda } from "@/domain/cse";
 import { addCandidate, completeStep, createElection, recordOutcome, setSecondRound } from "@/domain/elections";
 import { saveStaffRecord } from "@/domain/staff";
 import { text } from "@/lib/action";
@@ -22,4 +23,11 @@ export const complianceForms = new Hono<AppEnv>()
     await completeStep(user.id, num(f, "stepId"), { file: bytes && file instanceof File ? { name: file.name, bytes } : undefined, proclaimedOn: text(f, "proclaimedOn") });
   }))
   .post("/elections/candidate", access("conformite", "write"), form(async (user, f) => { await addCandidate(user.id, { electionId: num(f, "electionId"), userId: text(f, "userId"), listName: text(f, "listName") }); }))
-  .post("/elections/outcome", access("conformite", "write"), form(async (user, f) => { await recordOutcome(user.id, num(f, "candidateId"), text(f, "outcome")); }));
+  .post("/elections/outcome", access("conformite", "write"), form(async (user, f) => { await recordOutcome(user.id, num(f, "candidateId"), text(f, "outcome")); }))
+  // Espace CSE : la RH organise et dépose, les élus lisent.
+  .post("/cse/create", access("cse", "write"), form(async (user, f) => { await createMeeting(user.id, { heldOn: text(f, "heldOn"), kind: text(f, "kind"), place: text(f, "place"), agenda: text(f, "agenda") }); }))
+  .post("/cse/agenda", access("cse", "write"), form(async (user, f) => { await updateAgenda(user.id, num(f, "id"), text(f, "agenda")); }))
+  .post("/cse/minutes", access("cse", "write"), form(async (user, f) => {
+    const file = f.get("file");
+    await depositMinutes(user.id, num(f, "id"), { name: file instanceof File ? file.name : "", bytes: (await bytesOf(f, "file")) ?? new Uint8Array() });
+  }));

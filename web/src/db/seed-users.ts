@@ -18,6 +18,7 @@ export const DEMO_USERS = [
   { email: "karim.bensalem@celaneo.test", name: "Karim BENSALEM", roles: ["CO"] },
   { email: "julie.leroy@celaneo.test", name: "Julie LEROY", roles: ["COS"] },
   { email: "romain.duval@celaneo.test", name: "Romain DUVAL", roles: ["FRL"] },
+  { email: "hugo.perrin@celaneo.test", name: "Hugo PERRIN", roles: ["CSE"] },
 ];
 
 export async function seedUsers() {

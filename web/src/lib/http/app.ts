@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import type { AppEnv } from "./context";
 import { sameOrigin, session } from "./middleware";
 import { budgetRouter } from "./routers/budget";
+import { cseRouter } from "./routers/cse";
 import { complianceRouter } from "./routers/compliance";
 import { companiesRouter } from "./routers/companies";
 import { companyDocumentsRouter } from "./routers/company-documents";
@@ -40,6 +41,7 @@ export const app = new Hono<AppEnv>()
   .route("/statistiques", statsRouter)
   .route("/budget", budgetRouter)
   .route("/conformite", complianceRouter)
+  .route("/cse", cseRouter)
   .route("/societes", companiesRouter)
   .route("/forms", salesForms)
   .route("/forms", opsForms)

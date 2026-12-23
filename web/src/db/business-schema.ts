@@ -699,3 +699,24 @@ export const electionCandidate = pgTable("election_candidate", {
   outcome: text("outcome"),
   createdBy: text("created_by").notNull(),
 }, (t) => [uniqueIndex("election_candidate_uq").on(t.electionId, t.userId)]);
+
+/** Réunion du CSE : ordre du jour avant, compte rendu déposé après. */
+export const cseMeeting = pgTable("cse_meeting", {
+  id: serial("id").primaryKey(),
+  heldOn: date("held_on").notNull(),
+  kind: text("kind").default("ordinaire").notNull(),
+  place: text("place").notNull(),
+  agenda: text("agenda").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Chaque dépôt est une version du compte rendu, la dernière fait foi ; rien n'est supprimé. */
+export const cseMinutes = pgTable("cse_minutes", {
+  id: serial("id").primaryKey(),
+  meetingId: integer("meeting_id").notNull().references(() => cseMeeting.id),
+  fileName: text("file_name").notNull(),
+  storedName: text("stored_name").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});

@@ -211,6 +211,13 @@
       "when": 1798060687645,
       "tag": "0029_overconfident_jasper_sitwell",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798060976451,
+      "tag": "0030_redundant_exiles",
+      "breakpoints": true
     }
   ]
 }
