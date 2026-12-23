@@ -6,6 +6,8 @@ import { audit } from "./audit";
 import { createDraftContract } from "./contracts";
 import { personName } from "./companies";
 import { DomainError } from "./errors";
+import { parseSkills } from "./skill-rules";
+import { replaceCandidateSkills } from "./skills";
 import { POSITIONING_STATUS, type PositioningStatus } from "./pipeline";
 
 export type CandidateInput = { firstName: string; lastName: string; title: string; email?: string; phone?: string; city?: string; skills?: string; targetRate?: number };
@@ -23,11 +25,15 @@ export async function createCandidate(actorId: string, input: CandidateInput) {
     const [p] = await db.select({ id: contact.id }).from(contact).where(eq(contact[column], value));
     if (c || p) throw new DomainError(`${column === "email" ? "Cet email" : "Ce téléphone"} existe déjà dans Pulsar.`);
   }
-  const skills = [...new Set((input.skills ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
-  const [created] = await db
-    .insert(candidate)
-    .values({ ...name, title, email, phone, city: input.city?.trim() || null, skills, targetRate: input.targetRate || null })
-    .returning();
+  const skills = parseSkills(input.skills);
+  const created = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(candidate)
+      .values({ ...name, title, email, phone, city: input.city?.trim() || null, targetRate: input.targetRate || null })
+      .returning();
+    await replaceCandidateSkills(row.id, skills, tx);
+    return { ...row, skills: skills.map((s) => s.tag) };
+  });
   await audit(actorId, "create", `candidate:${created.id}`);
   return created;
 }

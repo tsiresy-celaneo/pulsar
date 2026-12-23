@@ -66,9 +66,46 @@ export const candidate = pgTable("candidate", {
   email: text("email").unique(),
   phone: text("phone").unique(),
   city: text("city"),
+  /** Noms des tags, recopiés de `candidate_skill` pour la recherche libre. */
   skills: text("skills").array().default([]).notNull(),
+  summary: text("summary"),
   targetRate: integer("target_rate"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Compétence d'un candidat, avec son niveau (1 débutant à 4 expert). */
+export const candidateSkill = pgTable(
+  "candidate_skill",
+  {
+    id: serial("id").primaryKey(),
+    candidateId: integer("candidate_id").notNull().references(() => candidate.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    level: integer("level").notNull(),
+  },
+  (t) => [uniqueIndex("candidate_skill_unique").on(t.candidateId, t.tag)],
+);
+
+/** Tag exigé par un besoin, avec le niveau minimum attendu. */
+export const needSkill = pgTable(
+  "need_skill",
+  {
+    id: serial("id").primaryKey(),
+    needId: integer("need_id").notNull().references(() => need.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    minLevel: integer("min_level").notNull(),
+  },
+  (t) => [uniqueIndex("need_skill_unique").on(t.needId, t.tag)],
+);
+
+/** Lien à usage unique : seul le hash du jeton est conservé. */
+export const candidateLink = pgTable("candidate_link", {
+  id: serial("id").primaryKey(),
+  candidateId: integer("candidate_id").notNull().references(() => candidate.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
 });
 
 export const positioning = pgTable(
