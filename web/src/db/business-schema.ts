@@ -720,3 +720,31 @@ export const cseMinutes = pgTable("cse_minutes", {
   uploadedBy: text("uploaded_by").notNull(),
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
+
+/** Registre des accidents du travail : on ajoute, on ne modifie ni ne supprime. */
+export const workAccident = pgTable("work_accident", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  occurredOn: date("occurred_on").notNull(),
+  place: text("place").notNull(),
+  description: text("description").notNull(),
+  /** Jours d'arrêt de travail ; 0 = accident bénin. */
+  daysOff: integer("days_off").default(0).notNull(),
+  /** Déclaration à la CPAM. */
+  declaredOn: date("declared_on"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Registre des mises en demeure reçues (inspection du travail, URSSAF...) : la réponse la clôt. */
+export const formalNotice = pgTable("formal_notice", {
+  id: serial("id").primaryKey(),
+  authority: text("authority").notNull(),
+  receivedOn: date("received_on").notNull(),
+  subject: text("subject").notNull(),
+  deadlineOn: date("deadline_on").notNull(),
+  respondedOn: date("responded_on"),
+  response: text("response"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

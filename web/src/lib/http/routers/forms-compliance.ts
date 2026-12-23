@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { createMeeting, depositMinutes, updateAgenda } from "@/domain/cse";
 import { addCandidate, completeStep, createElection, recordOutcome, setSecondRound } from "@/domain/elections";
+import { answerNotice, recordAccident, recordNotice } from "@/domain/registers";
 import { saveStaffRecord } from "@/domain/staff";
 import { text } from "@/lib/action";
 import type { AppEnv } from "../context";
@@ -30,4 +31,12 @@ export const complianceForms = new Hono<AppEnv>()
   .post("/cse/minutes", access("cse", "write"), form(async (user, f) => {
     const file = f.get("file");
     await depositMinutes(user.id, num(f, "id"), { name: file instanceof File ? file.name : "", bytes: (await bytesOf(f, "file")) ?? new Uint8Array() });
-  }));
+  }))
+  // Registres obligatoires
+  .post("/registres/accident", access("conformite", "write"), form(async (user, f) => {
+    await recordAccident(user.id, { userId: text(f, "userId"), occurredOn: text(f, "occurredOn"), place: text(f, "place"), description: text(f, "description"), daysOff: num(f, "daysOff"), declaredOn: text(f, "declaredOn") || null });
+  }))
+  .post("/registres/notice", access("conformite", "write"), form(async (user, f) => {
+    await recordNotice(user.id, { authority: text(f, "authority"), receivedOn: text(f, "receivedOn"), subject: text(f, "subject"), deadlineOn: text(f, "deadlineOn") });
+  }))
+  .post("/registres/answer", access("conformite", "write"), form(async (user, f) => { await answerNotice(user.id, num(f, "id"), { respondedOn: text(f, "respondedOn"), response: text(f, "response") }); }));

@@ -218,6 +218,13 @@
       "when": 1798060976451,
       "tag": "0030_redundant_exiles",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798061162238,
+      "tag": "0031_dazzling_living_lightning",
+      "breakpoints": true
     }
   ]
 }
