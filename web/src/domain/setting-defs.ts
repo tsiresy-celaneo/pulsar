@@ -1,0 +1,22 @@
+/** Paramètres chiffrés administrables. Module pur : la valeur par défaut est la constante qui était codée en dur. */
+import { LEVELS } from "./dunning-rules";
+import { HOTEL_CAP_CENTS, KM_RATE_CENTS } from "./expense-rules";
+
+export type SettingDef = { key: string; group: string; label: string; unit: string; default: number; min: number; max: number; integer: boolean };
+
+const after = (key: (typeof LEVELS)[number]["key"]) => LEVELS.find((l) => l.key === key)!.after;
+
+const km = (power: number): SettingDef => ({ key: `expense.km_rate_${power}`, group: "Notes de frais", label: `Barème kilométrique, ${power} CV${power === 3 ? " et moins" : power === 7 ? " et plus" : ""}`, unit: "c€/km", default: KM_RATE_CENTS[power], min: 10, max: 150, integer: false });
+
+export const SETTINGS: SettingDef[] = [
+  { key: "expense.hotel_cap", group: "Notes de frais", label: "Plafond hôtel par nuit", unit: "€ TTC", default: HOTEL_CAP_CENTS / 100, min: 1, max: 1000, integer: false },
+  ...[3, 4, 5, 6, 7].map(km),
+  { key: "dunning.rappel", group: "Relances de factures", label: "Rappel avant l’échéance", unit: "jours avant", default: -after("rappel"), min: 0, max: 15, integer: true },
+  { key: "dunning.niveau_1", group: "Relances de factures", label: "Relance niveau 1", unit: "jours après", default: after("niveau_1"), min: 1, max: 60, integer: true },
+  { key: "dunning.niveau_2", group: "Relances de factures", label: "Relance niveau 2", unit: "jours après", default: after("niveau_2"), min: 1, max: 90, integer: true },
+  { key: "dunning.niveau_3", group: "Relances de factures", label: "Relance niveau 3", unit: "jours après", default: after("niveau_3"), min: 1, max: 120, integer: true },
+  { key: "dunning.mise_en_demeure", group: "Relances de factures", label: "Mise en demeure", unit: "jours après", default: after("mise_en_demeure"), min: 1, max: 180, integer: true },
+];
+
+export const SETTING_BY_KEY = new Map(SETTINGS.map((d) => [d.key, d]));
+export const defaults = () => Object.fromEntries(SETTINGS.map((d) => [d.key, d.default]));

@@ -60,6 +60,8 @@ const RULES = {
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   utilisateurs: { read: ["AD"], write: ["AD"] },
+  /** Référentiels et paramètres chiffrés : administrateurs seulement. */
+  parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
 
 export type Feature = keyof typeof RULES;
@@ -118,6 +120,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: "Administration", items: [
     { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
+    { href: "/parametres", label: "Paramètres", feature: "parametres" },
     { href: "/audit", label: "Journal d’audit", feature: "journaux" },
     { href: "/emails", label: "Journal des emails", feature: "journaux" },
   ] },

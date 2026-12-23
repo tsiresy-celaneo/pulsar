@@ -27,7 +27,8 @@ export const LEVELS = [
   { key: "rappel", after: -3, label: "Rappel avant échéance" },
 ] as const;
 
-export const levelAt = (dueOn: string, on: string) => LEVELS.find((l) => daysBetween(dueOn, on) >= l.after);
+export const levelAt = (dueOn: string, on: string, levels: readonly { key: string; after: number; label: string }[] = LEVELS) =>
+  [...levels].sort((a, b) => b.after - a.after).find((l) => daysBetween(dueOn, on) >= l.after);
 
 export function paymentStatus(totalCents: number, paidCents: number): "soldee" | "partielle" | "non_payee" {
   if (paidCents >= totalCents) return "soldee";

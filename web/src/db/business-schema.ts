@@ -524,3 +524,31 @@ export const deadline = pgTable("deadline", {
   doneBy: text("done_by"),
   doneOn: date("done_on"),
 });
+
+/** Paramètre chiffré modifié ; sans ligne, la valeur par défaut du code s'applique. */
+export const setting = pgTable("setting", {
+  key: text("key").primaryKey(),
+  value: doublePrecision("value").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Historique daté : jamais modifié ni supprimé. */
+export const settingHistory = pgTable("setting_history", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull(),
+  oldValue: doublePrecision("old_value").notNull(),
+  newValue: doublePrecision("new_value").notNull(),
+  changedBy: text("changed_by").notNull(),
+  changedAt: timestamp("changed_at").defaultNow().notNull(),
+});
+
+/** Valeur d'un référentiel. `code` est ce que stockent les dossiers ; `label` se renomme librement ; on désactive, on ne supprime pas. */
+export const refItem = pgTable("ref_item", {
+  id: serial("id").primaryKey(),
+  list: text("list").notNull(),
+  code: text("code").notNull(),
+  label: text("label").notNull(),
+  active: boolean("active").default(true).notNull(),
+  position: integer("position").notNull(),
+}, (t) => [uniqueIndex("ref_item_list_code").on(t.list, t.code)]);

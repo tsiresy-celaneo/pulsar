@@ -12,7 +12,6 @@ export type Stage = keyof typeof STAGES;
 
 export const LOSS_REASONS = ["Prix", "Profil", "Délai", "Besoin annulé", "Concurrent"] as const;
 
-export const CHANNELS = ["Appel SDR", "Référencement client", "Salon", "Réseautage", "Développement d’un client existant", "Autre"] as const;
 
 export const POSITIONING_STATUS = {
   propose: { label: "Proposé", tone: "slate" },

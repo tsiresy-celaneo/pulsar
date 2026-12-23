@@ -3,7 +3,8 @@ import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listStatus } from "@/domain/call-rules";
-import { LEAD_SOURCES, listLeads, listsFor } from "@/domain/prospecting";
+import { listLeads, listsFor } from "@/domain/prospecting";
+import { labelsOf, options } from "@/domain/referentials";
 import { formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { LeadActions } from "./lead-actions";
@@ -13,6 +14,7 @@ const STATUS = { a_traiter: ["coral", "À traiter"], traite: ["green", "Traité"
 export default async function LeadsPage() {
   const user = await requireAccess("prospection");
   const leads = await listLeads();
+  const sourceLabel = await labelsOf("lead_source");
   const lists = (await listsFor(user)).filter((l) => listStatus(l.prospects) !== "Terminée").map((l): [number, string] => [l.id, l.name]);
   return (
     <>
@@ -27,7 +29,7 @@ export default async function LeadsPage() {
               return {
                 key: l.id,
                 cells: [
-                  <b key="n">{l.firstName} {l.lastName}</b>, l.companyName, l.phone ?? l.email, l.source, formatDate(l.receivedAt),
+                  <b key="n">{l.firstName} {l.lastName}</b>, l.companyName, l.phone ?? l.email, sourceLabel(l.source), formatDate(l.receivedAt),
                   <Pill key="s" tone={tone}>{label}</Pill>,
                   l.status === "a_traiter" ? <LeadActions key="a" id={l.id} lists={lists} /> : "—",
                 ],
@@ -40,7 +42,7 @@ export default async function LeadsPage() {
             <Field label="Prénom" name="firstName" required />
             <Field label="Nom" name="lastName" required />
             <Field label="Société" name="companyName" required />
-            <SelectField label="Source" name="source" options={LEAD_SOURCES.map((s) => [s, s])} />
+            <SelectField label="Source" name="source" options={await options("lead_source")} />
             <Field label="Téléphone" name="phone" type="tel" />
             <Field label="Email" name="email" type="email" />
             <Field label="Message" name="message" />

@@ -8,13 +8,13 @@ import { storeFile } from "@/lib/storage";
 import { absences as payrollAbsences } from "@/sim/payfit";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
-import { LEAVE_TYPES, type LeaveType } from "./leave-types";
+import { assertActive, labelsOf } from "./referentials";
 import { supervises, type Viewer } from "./scope";
 
 export type LeaveInput = { type: string; startDate: string; endDate: string; proof?: Uint8Array };
 
 export async function requestLeave(userId: string, input: LeaveInput) {
-  if (!(input.type in LEAVE_TYPES)) throw new DomainError("Type d’absence inconnu.");
+  await assertActive("leave_type", input.type, "Type d’absence inconnu.");
   if (!input.startDate || !input.endDate || input.endDate < input.startDate) throw new DomainError("La fin doit suivre le début.");
   const [overlap] = await db.select().from(leave).where(and(
     eq(leave.userId, userId), ne(leave.status, "refusee"),
@@ -25,7 +25,7 @@ export async function requestLeave(userId: string, input: LeaveInput) {
   const sick = input.type === "maladie";
   if (sick && !input.proof?.length) throw new DomainError("L’arrêt de travail est obligatoire.");
   const [created] = await db.insert(leave).values({
-    userId, type: input.type as LeaveType, startDate: input.startDate, endDate: input.endDate,
+    userId, type: input.type, startDate: input.startDate, endDate: input.endDate,
     status: sick ? "validee" : "demande",
     storedName: sick ? await storeFile(input.proof!) : null,
   }).returning();
@@ -58,9 +58,10 @@ export async function teamLeaves(viewer: Viewer) {
   const rows = await db.select({ leave, name: user.name }).from(leave).innerJoin(user, eq(leave.userId, user.id)).orderBy(asc(leave.startDate));
   const seesSickness = viewer.roles.some((r) => ["SA", "AD", "ADV", "DD"].includes(r));
   const visible = [];
+  const labelOf = await labelsOf("leave_type");
   for (const row of rows) {
     if (!(await canDecideFor(viewer, row.leave.userId))) continue;
-    const typeLabel = row.leave.type === "maladie" && !seesSickness ? "Absent" : LEAVE_TYPES[row.leave.type as LeaveType];
+    const typeLabel = row.leave.type === "maladie" && !seesSickness ? "Absent" : labelOf(row.leave.type);
     visible.push({ ...row.leave, name: row.name, typeLabel });
   }
   return visible;

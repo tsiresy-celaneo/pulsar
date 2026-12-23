@@ -13,6 +13,7 @@ import { levelLabel, LEVELS } from "@/domain/skill-rules";
 import { matchCandidates } from "@/domain/skills";
 import { Field } from "@/components/field";
 import { needRef } from "@/domain/needs";
+import { labelsOf } from "@/domain/referentials";
 import { LOSS_REASONS, POSITIONING_STATUS, type PositioningStatus } from "@/domain/pipeline";
 import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
@@ -46,7 +47,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
     ["Étape", <StagePill key="s" stage={need.stage} />],
     ["Client", `${need.company} · ${need.contact}`],
     ["Reçu le", formatDate(need.receivedAt)],
-    ["Canal", need.channel],
+    ["Canal", (await labelsOf("need_channel"))(need.channel)],
     ["Délai 1er CV", <Delay key="d" hours={need.delayHours} late={need.late} />],
     ["Durée", `${need.months} mois · ${need.positions} poste(s)`],
     ...(seesAmounts(user) ? [["TJM visé", `${formatEuros(need.targetRate)} HT`], ["Montant", `${formatEuros(need.amount)} HT`]] as [string, React.ReactNode][] : []),

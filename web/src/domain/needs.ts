@@ -4,7 +4,8 @@ import { contact, need } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
-import { CHANNELS, LOSS_REASONS } from "./pipeline";
+import { LOSS_REASONS } from "./pipeline";
+import { assertActive } from "./referentials";
 
 export type NeedInput = {
   title: string; companyId: number; contactId: number; receivedAt: Date; channel: string;
@@ -18,7 +19,7 @@ export async function createNeed(actorId: string, input: NeedInput) {
   if (!title) throw new DomainError("L’intitulé est obligatoire.");
   if (!positive(input.targetRate)) throw new DomainError("Le TJM visé est obligatoire.");
   if (!positive(input.months) || !positive(input.positions)) throw new DomainError("Durée et nombre de postes doivent être positifs.");
-  if (!(CHANNELS as readonly string[]).includes(input.channel)) throw new DomainError("Canal inconnu.");
+  await assertActive("need_channel", input.channel, "Canal inconnu.");
   if (Number.isNaN(input.receivedAt.getTime()) || input.receivedAt > now()) throw new DomainError("La date de réception ne peut pas être dans le futur.");
   // D287 : société et contact viennent du CRM, le contact appartient à la société.
   const [person] = await db.select().from(contact).where(eq(contact.id, input.contactId));
