@@ -4,6 +4,7 @@ import { Block } from "@/components/data-table";
 import { DealFields } from "@/components/deal-fields";
 import { Field } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
+import { SolutionTabs } from "@/components/solution-tabs";
 import { listDeals } from "@/domain/deals";
 import { DEAL_STAGES, DISCOUNT_LIMIT, nextStage, type DealStage } from "@/domain/solution-pipeline";
 import { formatDate, formatEuros } from "@/lib/format";
@@ -26,6 +27,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
         {write && next && <ActionForm action="solution/advance" submit={`Passer à « ${DEAL_STAGES[next].label} »`} className="flex flex-col gap-1"><input type="hidden" name="id" value={d.id} /></ActionForm>}
         {pending && user.roles.some((r) => r === "DD" || r === "SA") && <ActionForm action="solution/approve" submit="Valider la remise" className="flex flex-col gap-1"><input type="hidden" name="id" value={d.id} /></ActionForm>}
       </PageHeader>
+      {d.stage === "signe" && <SolutionTabs id={d.id} current="" />}
       <div className="grid gap-4">
         {d.lossReason && <p className="rounded-lg bg-coral px-3 py-2 text-coral-ink">Perdue : {d.lossReason}</p>}
         {pending && <p className="rounded-lg bg-amber px-3 py-2 text-amber-ink">Remise de {d.discount} % en attente de validation.</p>}

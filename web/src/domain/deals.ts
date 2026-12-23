@@ -37,10 +37,10 @@ export async function createDeal(actorId: string, input: DealInput) {
   return created;
 }
 
-const SEES_ALL = ["SA", "AD", "DD", "DLS", "AVS"];
+const SEES_ALL = ["SA", "AD", "DD", "DLS", "AVS", "ADV"];
 export const seesDeal = (viewer: Viewer, d: { ownerId: string }) => d.ownerId === viewer.id || viewer.roles.some((r) => SEES_ALL.includes(r));
 
-async function own(viewer: Viewer, id: number) {
+export async function own(viewer: Viewer, id: number) {
   const [row] = await db.select().from(deal).where(eq(deal.id, id));
   if (!row || !seesDeal(viewer, row)) throw new DomainError("Cette affaire n’est pas dans votre périmètre.");
   return row;

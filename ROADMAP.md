@@ -24,7 +24,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 
 ## Reste à faire (maquette non couverte)
 - [x] Planning des ressources (12 mois : missions, intercontrat, absences)
-- [ ] Solution : jalons, factures Pennylane, incidents, contrats détaillés
+- [x] Solution : jalons, factures Pennylane (simulées), incidents, contrats détaillés
 - [ ] Sourcing avancé : tags à niveaux, CV et format CELANEO, lien candidat, matching
 - [ ] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend
 - [ ] Assistant IA et fonctions IA
