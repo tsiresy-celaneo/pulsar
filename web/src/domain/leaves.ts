@@ -8,6 +8,7 @@ import { storeFile } from "@/lib/storage";
 import { absences as payrollAbsences } from "@/sim/payfit";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { assertActive, labelsOf } from "./referentials";
 import { supervises, type Viewer } from "./scope";
 
@@ -16,6 +17,8 @@ export type LeaveInput = { type: string; startDate: string; endDate: string; pro
 export async function requestLeave(userId: string, input: LeaveInput) {
   await assertActive("leave_type", input.type, "Type d’absence inconnu.");
   if (!input.startDate || !input.endDate || input.endDate < input.startDate) throw new DomainError("La fin doit suivre le début.");
+  await assertOpen(input.startDate);
+  await assertOpen(input.endDate);
   const [overlap] = await db.select().from(leave).where(and(
     eq(leave.userId, userId), ne(leave.status, "refusee"),
     lte(leave.startDate, input.endDate), gte(leave.endDate, input.startDate),
@@ -38,6 +41,7 @@ const canDecideFor = async (viewer: Viewer, userId: string) => can(viewer, "cong
 export async function decideLeave(viewer: Viewer, id: number, accept: boolean, reason = "") {
   const [row] = await db.select().from(leave).where(eq(leave.id, id));
   if (!row || row.status !== "demande") throw new DomainError("Cette demande n’est plus à décider.");
+  await assertOpen(row.startDate);
   if (!(await canDecideFor(viewer, row.userId))) throw new DomainError("Vous ne pouvez pas décider de cette demande.");
   if (!accept && !reason.trim()) throw new DomainError("Le motif du refus est obligatoire.");
   await db.update(leave).set({ status: accept ? "validee" : "refusee", refusalReason: accept ? null : reason.trim(), decidedBy: viewer.id, decidedAt: now() }).where(eq(leave.id, id));

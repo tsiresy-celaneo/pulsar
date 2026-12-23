@@ -19,6 +19,10 @@ export const SETTINGS: SettingDef[] = [
   { key: "documents.alert_days", group: "Documents de la société", label: "Pré-alerte avant péremption d’un document", unit: "jours avant", default: 15, min: 0, max: 90, integer: true },
   { key: "documents.fiscal_months", group: "Documents de la société", label: "Validité de l’attestation fiscale", unit: "mois", default: 12, min: 1, max: 36, integer: true },
   { key: "budget.alert_threshold", group: "Budget", label: "Seuil d’alerte d’écart budget", unit: "% d’écart", default: 10, min: 0, max: 100, integer: false },
+  { key: "conformite.projection_months", group: "Conformité sociale", label: "Horizon de projection des seuils d’effectif", unit: "mois", default: 6, min: 1, max: 24, integer: true },
+  { key: "conformite.mandate_alert_days", group: "Conformité sociale", label: "Alerte avant la fin d’un mandat CSE", unit: "jours avant", default: 180, min: 0, max: 730, integer: true },
+  { key: "conformite.das2_threshold", group: "Conformité sociale", label: "Seuil de déclaration DAS2 par bénéficiaire et par an", unit: "€ TTC", default: 1200, min: 0, max: 100000, integer: false },
+  { key: "conformite.freelance_vat", group: "Conformité sociale", label: "TVA appliquée aux factures freelances (DAS2)", unit: "%", default: 20, min: 0, max: 30, integer: false },
 ];
 
 export const SETTING_BY_KEY = new Map(SETTINGS.map((d) => [d.key, d]));

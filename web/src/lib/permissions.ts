@@ -73,6 +73,12 @@ const RULES = {
   },
   /** Onboarding des nouveaux salariés : RH (AD, ADV) pilote ; un manager suit ses nouveaux arrivants ; le salarié voit le sien par « Mon onboarding ». */
   onboarding: { read: ["AD", "ADV", "MGR"], write: ["AD", "ADV"] },
+  /** Conformité sociale (effectif, élections, registres, DAS2, clôture, export contrôle) : RH seulement (AD, ADV), pas de rôle dédié. */
+  conformite: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
+  /** Réouverture d'une période clôturée : administrateur seulement. */
+  "conformite-reouverture": { read: ["AD"], write: ["AD"] },
+  /** Espace CSE : les élus (rôle CSE) lisent, la RH organise et dépose. */
+  cse: { read: ["AD", "ADV", "CSE"], write: ["AD", "ADV"] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -113,6 +119,15 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/echeances", label: "Échéances RH", feature: "echeances" },
     { href: "/materiel", label: "Matériel", feature: "materiel" },
     { href: "/documents-societe", label: "Documents de la société", feature: "documents-societe" },
+  ] },
+  { group: "Conformité", items: [
+    { href: "/conformite/effectif", label: "Effectif et seuils", feature: "conformite" },
+    { href: "/conformite/elections", label: "Élections CSE", feature: "conformite" },
+    { href: "/conformite/registres", label: "Registres", feature: "conformite" },
+    { href: "/conformite/das2", label: "DAS2", feature: "conformite" },
+    { href: "/conformite/cloture", label: "Clôtures", feature: "conformite" },
+    { href: "/conformite/controle", label: "Export contrôle", feature: "conformite" },
+    { href: "/cse", label: "Espace CSE", feature: "cse" },
   ] },
   { group: "Finance", items: [
     { href: "/facturation", label: "Facturation", feature: "facturation" },

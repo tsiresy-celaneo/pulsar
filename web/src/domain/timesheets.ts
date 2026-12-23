@@ -13,6 +13,7 @@ import { isFreelance } from "./employees";
 import { correctPurchaseOrder, issuePurchaseOrder } from "./suppliers";
 import { absencesOf } from "./leaves";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { daysError, expectedDays, splitAtCap, totalDays, type Days } from "./timesheet-rules";
 
 export const latestSheet = async (contractId: number, month: string) =>
@@ -50,6 +51,7 @@ async function capAnomalies(contractId: number, month: string, days: Days, capDa
 }
 
 export async function saveTimesheet(userId: string, contractId: number, month: string, days: Days, { submit = false, attested = false } = {}) {
+  await assertOpen(month);
   const { contract: c, expected, absences: off, sheet, freelance } = await ownContext(userId, contractId, month);
   // RG-CRA-02 : seul un brouillon est modifiable par le salarié.
   if (sheet && sheet.status !== "brouillon") throw new DomainError("Ce CRA est soumis : il n’est plus modifiable.");
@@ -87,6 +89,7 @@ async function findSheet(id: number) {
 
 export async function refuseTimesheet(actorId: string, id: number, note: string) {
   const row = await findSheet(id);
+  await assertOpen(row.month);
   if (!["soumis", "controle"].includes(row.status)) throw new DomainError("Ce CRA ne peut pas être refusé.");
   if (!note.trim()) throw new DomainError("Le motif est obligatoire.");
   await db.update(timesheet).set({ status: "brouillon", note: note.trim() }).where(eq(timesheet.id, id));
@@ -95,6 +98,7 @@ export async function refuseTimesheet(actorId: string, id: number, note: string)
 
 export async function controlTimesheet(actorId: string, id: number) {
   const row = await findSheet(id);
+  await assertOpen(row.month);
   if (row.status !== "soumis") throw new DomainError("Seul un CRA soumis se contrôle.");
   await db.update(timesheet).set({ status: "controle" }).where(eq(timesheet.id, id));
   await audit(actorId, "control", `timesheet:${id}`);
@@ -102,6 +106,7 @@ export async function controlTimesheet(actorId: string, id: number) {
 
 export async function lockTimesheet(actorId: string, id: number) {
   const row = await findSheet(id);
+  await assertOpen(row.month);
   if (row.status !== "controle") throw new DomainError("Seul un CRA contrôlé se verrouille.");
   const { lines, excess } = await billableLines(row.contractId, row.days, await consumedBefore(row.contractId, row.month));
   await db.transaction(async (tx) => {
@@ -115,6 +120,7 @@ export async function lockTimesheet(actorId: string, id: number) {
 /** RG-CRA-08 : un CRA verrouillé se corrige par une nouvelle version, l'ancienne reste consultable. */
 export async function correctTimesheet(actorId: string, id: number, days: Days, note: string) {
   const row = await findSheet(id);
+  await assertOpen(row.month);
   if (row.status !== "verrouille") throw new DomainError("Seul un CRA verrouillé se corrige.");
   if (!note.trim()) throw new DomainError("Le motif est obligatoire.");
   const { contract: c, expected, absences: off, sheet } = await sheetContext(row.contractId, row.month);

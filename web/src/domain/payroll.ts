@@ -5,6 +5,7 @@ import { monthDays } from "@/lib/calendar";
 import { audit } from "./audit";
 import { isEmployee } from "./employees";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { absencesOf } from "./leaves";
 import { totalDays, type Days } from "./timesheet-rules";
 import { latestSheet } from "./timesheets";
@@ -51,6 +52,7 @@ export async function payrollRecap(month: string) {
 
 /** RG-PAIE-02 : la ligne passe « Saisie PayFit » ; ses frais sont remboursés par la paie. */
 export async function markEntered(actorId: string, userId: string, month: string) {
+  await assertOpen(month);
   const line = (await payrollRecap(month)).find((l) => l.userId === userId);
   if (!line) throw new DomainError("Salarié introuvable.");
   if (line.entered) throw new DomainError("Déjà saisi dans PayFit.");

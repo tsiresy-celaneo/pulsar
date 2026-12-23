@@ -13,7 +13,7 @@ const TYPES = [
   { ext: "jpg", mime: "image/jpeg", magic: [0xff, 0xd8, 0xff] },
 ];
 const typeOf = (bytes: Uint8Array) => TYPES.find((t) => t.magic.every((b, i) => bytes[i] === b));
-export const mimeOf = (storedName: string) => TYPES.find((t) => storedName.endsWith(`.${t.ext}`))?.mime ?? "application/octet-stream";
+export const mimeOf = (storedName: string) => (storedName.endsWith(".zip") ? "application/zip" : TYPES.find((t) => storedName.endsWith(`.${t.ext}`))?.mime ?? "application/octet-stream");
 
 export async function storeFile(bytes: Uint8Array): Promise<string> {
   if (bytes.length === 0) throw new DomainError("Choisissez un fichier.");
@@ -21,6 +21,14 @@ export async function storeFile(bytes: Uint8Array): Promise<string> {
   const type = typeOf(bytes);
   if (!type) throw new DomainError("Formats acceptés : PDF, PNG, JPG.");
   const name = `${randomUUID()}.${type.ext}`;
+  await mkdir(directory(), { recursive: true });
+  await writeFile(path.join(directory(), name), bytes);
+  return name;
+}
+
+/** Archive générée par Pulsar (jamais déposée par un utilisateur) : pas de contrôle de contenu. */
+export async function storeArchive(bytes: Uint8Array): Promise<string> {
+  const name = `${randomUUID()}.zip`;
   await mkdir(directory(), { recursive: true });
   await writeFile(path.join(directory(), name), bytes);
   return name;

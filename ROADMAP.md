@@ -29,7 +29,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [ ] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend
 - [ ] Assistant IA et fonctions IA
 - [ ] Extension Chrome
-- [ ] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle
+- [x] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle (reste : DUERP, canal de signalement, A1, budgets du CSE, recalcul à date)
 - [x] Trésorerie prévisionnelle 3 mois, compte de résultat prévisionnel mensuel et budget annuel (reste : découpage par BU, versions de budget figées)
 - [x] Documents réglementaires de la société, messagerie, onboarding en 15 étapes (reste : envoi des documents par email, fenêtre bloquante à la connexion, formulaire d’accueil du salarié et signature, pièces jointes de la messagerie)
 - [x] Paramètres et référentiels administrables (reste : modèles de documents, connecteurs, tags et certifications, statuts)

@@ -647,3 +647,156 @@ export const onboardingStep = pgTable("onboarding_step", {
   doneOn: date("done_on"),
   doneBy: text("done_by"),
 }, (t) => [uniqueIndex("onboarding_step_uq").on(t.onboardingId, t.position)]);
+
+/** Fiche de personnel : emploi, contrat, quotité et dates d'entrée et de sortie. Source de l'effectif et du registre unique du personnel. */
+export const staffRecord = pgTable("staff_record", {
+  userId: text("user_id").primaryKey(),
+  jobTitle: text("job_title").notNull(),
+  contractType: text("contract_type").notNull(),
+  /** Quotité en pourcentage (80 = 80 % d'un temps plein). */
+  fte: integer("fte").default(100).notNull(),
+  college: text("college").default("etam").notNull(),
+  entryOn: date("entry_on").notNull(),
+  /** Dernier jour de présence, inclus. */
+  exitOn: date("exit_on"),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Élection du CSE : un cycle (protocole, candidatures, tours, PV) et la durée du mandat des élus. */
+export const election = pgTable("election", {
+  id: serial("id").primaryKey(),
+  label: text("label").notNull(),
+  firstRoundOn: date("first_round_on").notNull(),
+  secondRoundOn: date("second_round_on"),
+  mandateYears: integer("mandate_years").default(4).notNull(),
+  /** Proclamation des résultats : démarre le mandat. */
+  proclaimedOn: date("proclaimed_on"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Étape du calendrier électoral ; le protocole et le PV peuvent porter un fichier. */
+export const electionStep = pgTable("election_step", {
+  id: serial("id").primaryKey(),
+  electionId: integer("election_id").notNull().references(() => election.id),
+  kind: text("kind").notNull(),
+  label: text("label").notNull(),
+  dueOn: date("due_on").notNull(),
+  doneOn: date("done_on"),
+  doneBy: text("done_by"),
+  fileName: text("file_name"),
+  storedName: text("stored_name"),
+}, (t) => [uniqueIndex("election_step_uq").on(t.electionId, t.kind)]);
+
+export const electionCandidate = pgTable("election_candidate", {
+  id: serial("id").primaryKey(),
+  electionId: integer("election_id").notNull().references(() => election.id),
+  userId: text("user_id").notNull(),
+  college: text("college").notNull(),
+  listName: text("list_name").notNull(),
+  /** Vide avant le résultat ; sinon titulaire, suppleant ou non_elu. */
+  outcome: text("outcome"),
+  createdBy: text("created_by").notNull(),
+}, (t) => [uniqueIndex("election_candidate_uq").on(t.electionId, t.userId)]);
+
+/** Réunion du CSE : ordre du jour avant, compte rendu déposé après. */
+export const cseMeeting = pgTable("cse_meeting", {
+  id: serial("id").primaryKey(),
+  heldOn: date("held_on").notNull(),
+  kind: text("kind").default("ordinaire").notNull(),
+  place: text("place").notNull(),
+  agenda: text("agenda").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Chaque dépôt est une version du compte rendu, la dernière fait foi ; rien n'est supprimé. */
+export const cseMinutes = pgTable("cse_minutes", {
+  id: serial("id").primaryKey(),
+  meetingId: integer("meeting_id").notNull().references(() => cseMeeting.id),
+  fileName: text("file_name").notNull(),
+  storedName: text("stored_name").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});
+
+/** Registre des accidents du travail : on ajoute, on ne modifie ni ne supprime. */
+export const workAccident = pgTable("work_accident", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  occurredOn: date("occurred_on").notNull(),
+  place: text("place").notNull(),
+  description: text("description").notNull(),
+  /** Jours d'arrêt de travail ; 0 = accident bénin. */
+  daysOff: integer("days_off").default(0).notNull(),
+  /** Déclaration à la CPAM. */
+  declaredOn: date("declared_on"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Registre des mises en demeure reçues (inspection du travail, URSSAF...) : la réponse la clôt. */
+export const formalNotice = pgTable("formal_notice", {
+  id: serial("id").primaryKey(),
+  authority: text("authority").notNull(),
+  receivedOn: date("received_on").notNull(),
+  subject: text("subject").notNull(),
+  deadlineOn: date("deadline_on").notNull(),
+  respondedOn: date("responded_on"),
+  response: text("response"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Somme versée à un tiers non salarié (apporteur, honoraires, commission) : alimente le DAS2 avec les règlements des freelances. Montant TTC en centimes. */
+export const thirdPartyPayment = pgTable("third_party_payment", {
+  id: serial("id").primaryKey(),
+  beneficiary: text("beneficiary").notNull(),
+  siret: text("siret"),
+  nature: text("nature").notNull(),
+  paidOn: date("paid_on").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  reference: text("reference"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Clôture d'une période (mois ou année) : tant qu'elle est close, les écritures datées dedans sont refusées. Une réouverture garde la trace (qui, quand, pourquoi). */
+export const periodClose = pgTable("period_close", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  /** "AAAA-MM" pour un mois, "AAAA" pour une année. */
+  period: text("period").notNull(),
+  closed: boolean("closed").default(true).notNull(),
+  closedBy: text("closed_by").notNull(),
+  closedAt: timestamp("closed_at").defaultNow().notNull(),
+  reopenedBy: text("reopened_by"),
+  reopenedAt: timestamp("reopened_at"),
+  reopenReason: text("reopen_reason"),
+}, (t) => [uniqueIndex("period_close_uq").on(t.kind, t.period)]);
+
+/** Point de la checklist de clôture confirmé à la main. */
+export const closeCheck = pgTable("close_check", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  period: text("period").notNull(),
+  key: text("key").notNull(),
+  doneBy: text("done_by").notNull(),
+  doneAt: timestamp("done_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("close_check_uq").on(t.kind, t.period, t.key)]);
+
+/** Journal des exports de contrôle (URSSAF, inspection) : qui, pour quelle autorité et quel courrier, quoi, empreinte de l'archive conservée. */
+export const controlExport = pgTable("control_export", {
+  id: serial("id").primaryKey(),
+  requestedBy: text("requested_by").notNull(),
+  authority: text("authority").notNull(),
+  reference: text("reference").notNull(),
+  year: integer("year").notNull(),
+  items: jsonb("items").$type<string[]>().notNull(),
+  fileCount: integer("file_count").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: text("sha256").notNull(),
+  storedName: text("stored_name").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
