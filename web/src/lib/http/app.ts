@@ -1,0 +1,36 @@
+import { Hono } from "hono";
+import { ZodError } from "zod";
+import { DomainError } from "@/domain/errors";
+import { auth } from "@/lib/auth";
+import type { AppEnv } from "./context";
+import { sameOrigin, session } from "./middleware";
+import { companiesRouter } from "./routers/companies";
+import { documentsRouter } from "./routers/documents";
+import { expensesRouter } from "./routers/expenses";
+import { payrollRouter } from "./routers/payroll";
+import { sepaRouter } from "./routers/sepa";
+
+/**
+ * API HTTP de Pulsar, montée sur /api (comme onehunt). Les formulaires passent par des actions serveur ;
+ * cette API sert les fichiers, les exports, le SEPA et une interface JSON typée.
+ */
+export const app = new Hono<AppEnv>()
+  .basePath("/api")
+  // better-auth gère ses propres cookies, sa limite de débit et son contrôle d'origine.
+  .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+  .use("*", sameOrigin(), session())
+  .route("/documents", documentsRouter)
+  .route("/frais", expensesRouter)
+  .route("/paie", payrollRouter)
+  .route("/sepa", sepaRouter)
+  .route("/societes", companiesRouter)
+  .onError((error, c) => {
+    // Un refus métier est une réponse normale ; le reste est loggé sans fuiter de détail.
+    if (error instanceof DomainError) return c.json({ error: error.message }, 409);
+    if (error instanceof ZodError) return c.json({ error: "requête invalide" }, 400);
+    console.error(error);
+    return c.json({ error: "erreur interne" }, 500);
+  })
+  .notFound((c) => c.json({ error: "introuvable" }, 404));
+
+export type AppType = typeof app;
