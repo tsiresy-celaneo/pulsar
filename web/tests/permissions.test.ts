@@ -27,6 +27,15 @@ describe("permissions", () => {
     expect(can(as("ADV"), "parametres", "read")).toBe(false);
     expect(can(as("CO", "DL", "BU"), "parametres", "read")).toBe(false);
   });
+  it("keeps social compliance to HR (AD, ADV) and opens the CSE space to elected members", () => {
+    for (const role of ["AD", "ADV", "SA"]) expect(can(as(role), "conformite", "write")).toBe(true);
+    for (const role of ["DD", "BU", "MGR", "CO", "DL", "SAL", "CSE", "FRL"]) expect(can(as(role), "conformite", "read")).toBe(false);
+    expect(can(as("CSE"), "cse", "read")).toBe(true);
+    expect(can(as("CSE"), "cse", "write")).toBe(false);
+    expect(can(as("SAL"), "cse", "read")).toBe(false);
+    expect(can(as("ADV"), "conformite-reouverture", "write")).toBe(false);
+    expect(can(as("AD"), "conformite-reouverture", "write")).toBe(true);
+  });
   it("gives an unknown or missing role nothing", () => {
     expect(can(as(), "societes", "read")).toBe(false);
     expect(can(as("XX"), "societes", "read")).toBe(false);
@@ -53,7 +62,7 @@ describe("navigation groups", () => {
   it("groups the entries and drops the empty groups", () => {
     expect(navGroups(as("SAL")).map((g) => g.group)).toEqual(["", "Mon espace"]);
     const admin = navGroups(as("SA")).map((g) => g.group);
-    expect(admin).toEqual(["", "Commercial", "Missions", "RH", "Finance", "Pilotage", "Mon espace", "Administration"]);
+    expect(admin).toEqual(["", "Commercial", "Missions", "RH", "Conformité", "Finance", "Pilotage", "Mon espace", "Administration"]);
     expect(navGroups(as("FRL")).flatMap((g) => g.items.map((i) => i.href))).toEqual(["/", "/mon-releve", "/mes-bons"]);
   });
 });

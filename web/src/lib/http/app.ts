@@ -9,6 +9,7 @@ import { companiesRouter } from "./routers/companies";
 import { companyDocumentsRouter } from "./routers/company-documents";
 import { documentsRouter } from "./routers/documents";
 import { expensesRouter } from "./routers/expenses";
+import { complianceForms } from "./routers/forms-compliance";
 import { adminForms } from "./routers/forms-admin";
 import { financeForms } from "./routers/forms-finance";
 import { hrForms } from "./routers/forms-hr";
@@ -43,6 +44,7 @@ export const app = new Hono<AppEnv>()
   .route("/forms", financeForms)
   .route("/forms", hrForms)
   .route("/forms", adminForms)
+  .route("/forms", complianceForms)
   .onError((error, c) => {
     // Un refus métier est une réponse normale ; le reste est loggé sans fuiter de détail.
     if (error instanceof DomainError) return c.json({ error: error.message }, 409);

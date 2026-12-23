@@ -647,3 +647,18 @@ export const onboardingStep = pgTable("onboarding_step", {
   doneOn: date("done_on"),
   doneBy: text("done_by"),
 }, (t) => [uniqueIndex("onboarding_step_uq").on(t.onboardingId, t.position)]);
+
+/** Fiche de personnel : emploi, contrat, quotité et dates d'entrée et de sortie. Source de l'effectif et du registre unique du personnel. */
+export const staffRecord = pgTable("staff_record", {
+  userId: text("user_id").primaryKey(),
+  jobTitle: text("job_title").notNull(),
+  contractType: text("contract_type").notNull(),
+  /** Quotité en pourcentage (80 = 80 % d'un temps plein). */
+  fte: integer("fte").default(100).notNull(),
+  college: text("college").default("etam").notNull(),
+  entryOn: date("entry_on").notNull(),
+  /** Dernier jour de présence, inclus. */
+  exitOn: date("exit_on"),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
