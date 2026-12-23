@@ -1,7 +1,7 @@
 import { and, desc, eq, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { rectification, timesheet, user } from "@/db/schema";
-import { payfitIsStale } from "@/sim/payfit";
+import { payfitIsStale } from "@/integrations/payfit";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { billableLines, createPreInvoice, recordAdjustment } from "./billing";

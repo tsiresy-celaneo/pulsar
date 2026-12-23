@@ -2,14 +2,16 @@
 import { asc, desc, eq, and } from "drizzle-orm";
 import { db } from "@/db";
 import { deal, milestone, solutionIncident, solutionInvoice } from "@/db/schema";
-import { emitInvoice } from "@/sim/pennylane";
+import { IntegrationConfigError, IntegrationDisabledError } from "@/integrations/core";
+import { deferred } from "@/integrations/outbox";
+import { connector } from "@/integrations/runner";
 import { audit } from "./audit";
 import { today } from "./contracts";
 import { own } from "./deals";
 import { DomainError } from "./errors";
 import { INCIDENT_STATUS } from "./follow-up";
 import type { Viewer } from "./scope";
-import { billingSummary, remainingToPlan } from "./solution-rules";
+import { billingSummary, remainingToPlan, ttc } from "./solution-rules";
 import { netAmount } from "./solution-pipeline";
 
 async function signedDeal(viewer: Viewer, dealId: number) {
@@ -60,8 +62,10 @@ export async function issueInvoice(viewer: Viewer, id: number) {
   if (row.status !== "atteint") throw new DomainError("Seul un jalon atteint se facture.");
   let invoice;
   try {
-    invoice = await emitInvoice({ milestoneId: id, dealCode: d.code, on: today(), paymentDays: d.paymentDays });
-  } catch {
+    invoice = await connector("pennylane", `milestone:${id}`).emitInvoice({ milestoneId: id, dealCode: d.code, on: today(), paymentDays: d.paymentDays });
+  } catch (error) {
+    // Configuration manquante ou connecteur coupé : le motif est lisible. Une panne laisse le jalon « atteint », à refacturer plus tard.
+    if (error instanceof IntegrationConfigError || error instanceof IntegrationDisabledError) throw new DomainError(error.message);
     throw new DomainError("Pennylane est indisponible : réessayez plus tard.");
   }
   await db.transaction(async (tx) => {
@@ -83,6 +87,11 @@ export async function payInvoice(viewer: Viewer, id: number, paidOn: string) {
     await tx.update(solutionInvoice).set({ paidOn }).where(eq(solutionInvoice.id, invoice.id));
   });
   await audit(viewer.id, "payment", `milestone:${id}`, { paidOn });
+  // Encaissement et rapprochement chez Pennylane : une panne n'annule pas le règlement, l'envoi passe « à renvoyer ».
+  const payload = { number: invoice.number, paidOn, amountCents: ttc(row.amount) * 100 };
+  await deferred("pennylane", "registerPayment", { payload, ref: `milestone:${id}`, actorId: viewer.id }, async (key) => {
+    await connector("pennylane", `milestone:${id}`).registerPayment({ ...payload, idempotencyKey: key });
+  });
 }
 
 export type ContractSheet = { startOn: string; endOn: string; paymentDays: number; scopeNote: string };

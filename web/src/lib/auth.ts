@@ -5,7 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
 import { db } from "@/db";
 import { passwordError } from "@/lib/password";
-import { sendMail } from "@/sim/mail";
+import { sendMail } from "@/integrations/email";
 
 /** RG-SEC-01 : TOTP obligatoire, verrouillage 15 minutes après 5 codes faux. */
 export const auth = betterAuth({

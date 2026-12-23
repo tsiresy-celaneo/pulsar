@@ -847,3 +847,103 @@ export const extensionToken = pgTable("extension_token", {
   revokedAt: timestamp("revoked_at"),
   lastUsedAt: timestamp("last_used_at"),
 });
+
+/** Journal des appels aux connecteurs : service, opération, durée, issue. Jamais de donnée personnelle ni de secret (message d'erreur nettoyé et tronqué). */
+export const integrationCall = pgTable("integration_call", {
+  id: serial("id").primaryKey(),
+  at: timestamp("at").defaultNow().notNull(),
+  service: text("service").notNull(),
+  operation: text("operation").notNull(),
+  /** sim ou live. */
+  provider: text("provider").notNull(),
+  /** ok, erreur ou refuse (connecteur coupé, circuit ouvert). */
+  status: text("status").notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  error: text("error"),
+  /** Référence métier neutre, ex. « milestone:12 ». */
+  ref: text("ref"),
+});
+
+/** Envois à renvoyer : une panne d'un tiers ne bloque pas le flux métier, l'envoi attend ici (état a_renvoyer) jusqu'au renvoi manuel. */
+export const integrationOutbox = pgTable("integration_outbox", {
+  id: serial("id").primaryKey(),
+  service: text("service").notNull(),
+  operation: text("operation").notNull(),
+  /** Données nécessaires au renvoi ; vidées une fois l'envoi réussi. */
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  /** Même clé à chaque tentative : le tiers dédoublonne. */
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  /** a_renvoyer, envoye. */
+  status: text("status").default("a_renvoyer").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  lastError: text("last_error"),
+  ref: text("ref"),
+  createdBy: text("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Événements entrants des tiers (webhooks) : (service, eventId) unique, ce qui rend le rejeu idempotent. */
+export const webhookEvent = pgTable("webhook_event", {
+  id: serial("id").primaryKey(),
+  service: text("service").notNull(),
+  eventId: text("event_id").notNull(),
+  type: text("type").notNull(),
+  receivedAt: timestamp("received_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("webhook_event_uq").on(t.service, t.eventId)]);
+
+/** Envoi d'un contrat ou d'un avenant en signature (Zoho Sign) et dernier état connu. */
+export const signatureRequest = pgTable("signature_request", {
+  id: serial("id").primaryKey(),
+  contractId: integer("contract_id").notNull().references(() => contract.id),
+  amendmentId: integer("amendment_id").references(() => amendment.id),
+  documentName: text("document_name").notNull(),
+  signerName: text("signer_name").notNull(),
+  signerEmail: text("signer_email").notNull(),
+  /** Identifiant chez Zoho Sign, connu une fois la demande envoyée. */
+  requestId: text("request_id"),
+  /** a_envoyer (en attente de renvoi), envoye, signe, refuse, expire. */
+  status: text("status").default("a_envoyer").notNull(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/** Compte rendu de réunion (Read AI) rattaché à une société et, si connu, à un besoin. */
+export const meetingReport = pgTable("meeting_report", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => company.id),
+  needId: integer("need_id").references(() => need.id),
+  meetingRef: text("meeting_ref").notNull(),
+  title: text("title").notNull(),
+  heldAt: text("held_at").notNull(),
+  summary: text("summary").notNull(),
+  actionItems: jsonb("action_items").$type<string[]>().default([]).notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("meeting_report_uq").on(t.companyId, t.meetingRef)]);
+
+/** Appels importés d'Aircall dans le journal d'une liste de prospection ; l'identifiant Aircall évite tout doublon. */
+export const aircallCall = pgTable("aircall_call", {
+  id: serial("id").primaryKey(),
+  prospectId: integer("prospect_id").notNull().references(() => prospect.id),
+  externalId: text("external_id").notNull().unique(),
+  startedAt: text("started_at").notNull(),
+  durationSec: integer("duration_sec").notNull(),
+  direction: text("direction").notNull(),
+  answered: boolean("answered").notNull(),
+  importedAt: timestamp("imported_at").defaultNow().notNull(),
+});
+
+/** Ajout d'une liste de prospection à une séquence Lemlist. */
+export const lemlistPush = pgTable("lemlist_push", {
+  id: serial("id").primaryKey(),
+  listId: integer("list_id").notNull().references(() => callList.id),
+  sequenceId: text("sequence_id").notNull(),
+  sequenceName: text("sequence_name").notNull(),
+  added: integer("added").notNull(),
+  skipped: integer("skipped").notNull(),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

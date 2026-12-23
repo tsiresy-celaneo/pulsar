@@ -6,7 +6,7 @@ import { today } from "./contracts";
 import { addDays } from "./dunning-rules";
 import { monthsFrom } from "./planning-rules";
 import { listInvoices, receivablesSummary } from "./receivables";
-import { monthlyEmployerCost } from "@/sim/payfit";
+import { monthlyEmployerCost } from "@/integrations/payfit";
 
 /** Montants en centimes TTC. Trois mois, scénarios central (à l'échéance) et prudent (échéance + délai moyen de retard). */
 export async function treasury(opening: number) {

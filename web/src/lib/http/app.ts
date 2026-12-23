@@ -24,6 +24,7 @@ import { salesForms } from "./routers/forms-sales";
 import { payrollRouter } from "./routers/payroll";
 import { sepaRouter } from "./routers/sepa";
 import { statsRouter } from "./routers/stats";
+import { webhooksRouter } from "./routers/webhooks";
 
 /**
  * API HTTP de Pulsar, montée sur /api (comme onehunt). Les formulaires postent leur FormData sur /api/forms/<ressource>/<action> ;
@@ -37,6 +38,8 @@ export const app = new Hono<AppEnv>()
   .route("/forms/public", publicForms)
   // Extension Chrome : jeton personnel et CORS limité à l'extension, ni session ni origine du site.
   .route("/extension", extensionRouter)
+  // Webhooks des connecteurs : signature HMAC à la place de la session.
+  .route("/webhooks", webhooksRouter)
   .use("*", sameOrigin(), session())
   .route("/extension-tokens", extensionTokensRouter)
   .route("/documents", documentsRouter)

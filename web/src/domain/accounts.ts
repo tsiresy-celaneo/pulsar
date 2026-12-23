@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { session, twoFactor, user } from "@/db/schema";
-import { sendMail } from "@/sim/mail";
+import { sendMail } from "@/integrations/email";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
 

@@ -2,7 +2,9 @@ import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { company, contact, contract, payment, preInvoice, reminder } from "@/db/schema";
 import { formatCents, formatDate } from "@/lib/format";
-import { sendMail } from "@/sim/mail";
+import { sendMail } from "@/integrations/email";
+import { deferred } from "@/integrations/outbox";
+import { connector } from "@/integrations/runner";
 import { audit } from "./audit";
 import { today } from "./contracts";
 import { dunningLevels, getSettings } from "./settings";
@@ -45,6 +47,11 @@ export async function recordPayment(actorId: string, id: number, paidOn: string,
   }
   await db.insert(payment).values({ preInvoiceId: id, paidOn, amountCents });
   await audit(actorId, "payment", `pre_invoice:${id}`, { amountCents });
+  // Encaissement signalé à Pennylane (rapprochement) ; une panne passe l'envoi « à renvoyer » sans annuler l'encaissement.
+  const payload = { number: invoice.number, paidOn, amountCents };
+  await deferred("pennylane", "registerPayment", { payload, ref: `pre_invoice:${id}`, actorId }, async (key) => {
+    await connector("pennylane", `pre_invoice:${id}`).registerPayment({ ...payload, idempotencyKey: key });
+  });
 }
 
 export async function pauseDunning(actorId: string, companyId: number, until: string, reason: string) {

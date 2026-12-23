@@ -2,7 +2,7 @@ import { and, asc, desc, eq, isNull, lt, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { company, contract, preInvoice, purchaseOrder, supplier, supplierContract, user, vigilance } from "@/db/schema";
 import { formatCents } from "@/lib/format";
-import { sendMail } from "@/sim/mail";
+import { sendMail } from "@/integrations/email";
 import { audit } from "./audit";
 import { today } from "./contracts";
 import { DomainError } from "./errors";
