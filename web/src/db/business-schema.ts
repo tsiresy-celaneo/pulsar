@@ -359,7 +359,43 @@ export const deal = pgTable("deal", {
   /** Code affaire SOL-AAAA-NNNN, rappelé dans Pennylane. */
   code: text("code").unique(),
   signedOn: date("signed_on"),
+  /** Fiche contrat détaillée (affaire signée). */
+  startOn: date("start_on"),
+  endOn: date("end_on"),
+  paymentDays: integer("payment_days").default(30).notNull(),
+  scopeNote: text("scope_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Jalon de facturation d'une affaire signée ; montant en euros HT. */
+export const milestone = pgTable("milestone", {
+  id: serial("id").primaryKey(),
+  dealId: integer("deal_id").notNull().references(() => deal.id),
+  label: text("label").notNull(),
+  amount: integer("amount").notNull(),
+  dueOn: date("due_on").notNull(),
+  status: text("status").default("prevu").notNull(),
+  reachedOn: date("reached_on"),
+});
+
+/** Facture Pennylane (simulée) d'un jalon : une seule par jalon. */
+export const solutionInvoice = pgTable("solution_invoice", {
+  id: serial("id").primaryKey(),
+  milestoneId: integer("milestone_id").notNull().unique().references(() => milestone.id),
+  number: text("number").notNull().unique(),
+  issuedOn: date("issued_on").notNull(),
+  dueOn: date("due_on").notNull(),
+  amount: integer("amount").notNull(),
+  paidOn: date("paid_on"),
+});
+
+export const solutionIncident = pgTable("solution_incident", {
+  id: serial("id").primaryKey(),
+  dealId: integer("deal_id").notNull().references(() => deal.id),
+  title: text("title").notNull(),
+  plan: text("plan"),
+  status: text("status").default("ouvert").notNull(),
+  openedOn: date("opened_on").notNull(),
 });
 
 export const callList = pgTable("call_list", {

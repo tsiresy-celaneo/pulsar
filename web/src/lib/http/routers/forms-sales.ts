@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createCandidate, positionCandidate, setPositioningStatus } from "@/domain/candidates";
 import { createCompany, createContact } from "@/domain/companies";
 import { advanceDeal, approveDiscount, createDeal, createOffer, loseDeal, updateDeal } from "@/domain/deals";
+import { addMilestone, issueInvoice, openSolutionIncident, payInvoice, reachMilestone, removeMilestone, saveContractSheet, updateSolutionIncident } from "@/domain/solution-billing";
 import { createNeed, loseNeed, qualifyNeed } from "@/domain/needs";
 import { addLead, archiveLead, assignLead, importList, recordCall, setUrgent } from "@/domain/prospecting";
 import { assertNeed, assertPositioning } from "@/domain/scope";
@@ -108,6 +109,19 @@ export const salesForms = new Hono<AppEnv>()
   .post("/solution/advance", access("solution", "write"), form(async (user, f) => { await advanceDeal(user, num(f, "id")); }))
   .post("/solution/approve", access("solution", "write"), form(async (user, f) => { await approveDiscount(user, num(f, "id")); }))
   .post("/solution/lose", access("solution", "write"), form(async (user, f) => { await loseDeal(user, num(f, "id"), text(f, "reason")); }))
+  // Solution : jalons, factures Pennylane simulées, incidents, fiche contrat
+  .post("/solution/addMilestone", access("solution", "write"), form(async (user, f) => {
+    await addMilestone(user, num(f, "dealId"), { label: text(f, "label"), amount: num(f, "amount"), dueOn: text(f, "dueOn") });
+  }))
+  .post("/solution/removeMilestone", access("solution", "write"), form(async (user, f) => { await removeMilestone(user, num(f, "id")); }))
+  .post("/solution/reachMilestone", access("solution-suivi", "write"), form(async (user, f) => { await reachMilestone(user, num(f, "id")); }))
+  .post("/solution/issueInvoice", access("solution-facturation", "write"), form(async (user, f) => { await issueInvoice(user, num(f, "id")); }))
+  .post("/solution/payInvoice", access("solution-facturation", "write"), form(async (user, f) => { await payInvoice(user, num(f, "id"), text(f, "paidOn")); }))
+  .post("/solution/saveSheet", access("solution", "write"), form(async (user, f) => {
+    await saveContractSheet(user, num(f, "dealId"), { startOn: text(f, "startOn"), endOn: text(f, "endOn"), paymentDays: num(f, "paymentDays"), scopeNote: text(f, "scopeNote") });
+  }))
+  .post("/solution/declareIncident", access("solution-suivi", "write"), form(async (user, f) => { await openSolutionIncident(user, num(f, "dealId"), text(f, "title")); }))
+  .post("/solution/followIncident", access("solution-suivi", "write"), form(async (user, f) => { await updateSolutionIncident(user, num(f, "id"), text(f, "status"), text(f, "plan")); }))
   .post("/solution/addOffer", access("solution", "write"), form(async (user, f) => {
     if (!user.roles.some((r) => r === "DD" || r === "AD" || r === "SA")) return "Le catalogue est tenu par le Directeur du développement.";
     await createOffer(user.id, { name: text(f, "name"), floorPrice: num(f, "floorPrice"), targetPrice: num(f, "targetPrice") });

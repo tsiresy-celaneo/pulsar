@@ -148,6 +148,13 @@
       "when": 1797871926392,
       "tag": "0020_peaceful_toro",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798053413849,
+      "tag": "0021_magical_thanos",
+      "breakpoints": true
     }
   ]
 }

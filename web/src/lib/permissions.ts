@@ -43,7 +43,11 @@ const RULES = {
   fournisseurs: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   journaux: { read: ["AD"], write: [] },
   marges: { read: ["AD", "DD", "BU", "CO"], write: [] },
-  solution: { read: ["AD", "DD", "COS", "AVS", "DLS"], write: ["AD", "DD", "COS"] },
+  solution: { read: ["AD", "DD", "COS", "AVS", "DLS", "ADV"], write: ["AD", "DD", "COS"] },
+  /** Jalons atteints, incidents et fiche contrat d'une affaire Solution. */
+  "solution-suivi": { read: ["AD", "DD", "COS", "AVS", "DLS", "ADV"], write: ["AD", "DD", "COS", "DLS"] },
+  /** Factures Pennylane des jalons : émission et encaissement. */
+  "solution-facturation": { read: ["AD", "DD", "COS", "AVS", "DLS", "ADV"], write: ["AD", "ADV"] },
   prospection: { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: ["AD", "DD", "BU", "CO", "SDR", "COS"] },
   "ma-variable": { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: [] },
   "plans-variable": { read: ["AD"], write: ["AD"] },

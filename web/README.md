@@ -37,7 +37,7 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 - `EMAIL_MODE=simulation` : invitations et liens de mot de passe lisibles sur `/boite-simulee`, **sans connexion**.
   Ne jamais l’activer en production.
 - `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
-  la facture Pennylane se saisit à la main sur l’écran Facturation.
+  la facture Pennylane ESN se saisit à la main sur l’écran Facturation ; `src/sim/pennylane.ts` émet les factures des jalons Solution (`PENNYLANE_DOWN=1` simule une panne).
 
 ## API
 
