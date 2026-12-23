@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
+import { controlArchive } from "@/domain/control-export";
 import { das2Report } from "@/domain/das2";
 import { today } from "@/domain/contracts";
 import { isRegisterKey, registerTable } from "@/domain/registers";
@@ -36,4 +37,11 @@ export const complianceRouter = new Hono<AppEnv>()
       ...r.lines.map((l) => [l.beneficiary, l.siret ?? "", euros(l.freelanceCents), euros(l.otherCents), euros(l.totalCents), l.natures.map(r.natureLabel).join(", "), l.declarable ? "Oui" : "Non"]),
     ]);
     return c.body(body, 200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="das2-${year}.csv"`, "cache-control": "private, no-store" });
+  })
+  // Archive d'un export de contrôle déjà journalisé : le téléchargement est tracé à son tour.
+  .get("/controle/:id", access("conformite"), async (c) => {
+    const id = Number(c.req.param("id"));
+    const row = Number.isInteger(id) ? await controlArchive(c.get("user").id, id) : null;
+    if (!row) return c.json({ error: "introuvable" }, 404);
+    return fileResponse(row.storedName, `export-controle-${row.id}.zip`);
   });

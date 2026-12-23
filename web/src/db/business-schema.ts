@@ -785,3 +785,18 @@ export const closeCheck = pgTable("close_check", {
   doneBy: text("done_by").notNull(),
   doneAt: timestamp("done_at").defaultNow().notNull(),
 }, (t) => [uniqueIndex("close_check_uq").on(t.kind, t.period, t.key)]);
+
+/** Journal des exports de contrôle (URSSAF, inspection) : qui, pour quelle autorité et quel courrier, quoi, empreinte de l'archive conservée. */
+export const controlExport = pgTable("control_export", {
+  id: serial("id").primaryKey(),
+  requestedBy: text("requested_by").notNull(),
+  authority: text("authority").notNull(),
+  reference: text("reference").notNull(),
+  year: integer("year").notNull(),
+  items: jsonb("items").$type<string[]>().notNull(),
+  fileCount: integer("file_count").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: text("sha256").notNull(),
+  storedName: text("stored_name").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

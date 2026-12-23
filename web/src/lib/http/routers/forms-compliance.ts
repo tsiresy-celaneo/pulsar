@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { recordThirdPartyPayment } from "@/domain/das2";
 import { closePeriod, confirmCheck, reopenPeriod } from "@/domain/closing";
+import { createControlExport } from "@/domain/control-export";
 import { createMeeting, depositMinutes, updateAgenda } from "@/domain/cse";
 import { addCandidate, completeStep, createElection, recordOutcome, setSecondRound } from "@/domain/elections";
 import { answerNotice, recordAccident, recordNotice } from "@/domain/registers";
@@ -49,4 +50,8 @@ export const complianceForms = new Hono<AppEnv>()
   // Clôtures de période : la RH confirme et clôt, seul l'administrateur rouvre.
   .post("/cloture/confirm", access("conformite", "write"), form(async (user, f) => { await confirmCheck(user.id, text(f, "kind"), text(f, "period"), text(f, "key"), text(f, "done") === "true"); }))
   .post("/cloture/close", access("conformite", "write"), form(async (user, f) => { await closePeriod(user.id, text(f, "kind"), text(f, "period")); }))
-  .post("/cloture/reopen", access("conformite-reouverture", "write"), form(async (user, f) => { await reopenPeriod(user.id, text(f, "kind"), text(f, "period"), text(f, "reason")); }));
+  .post("/cloture/reopen", access("conformite-reouverture", "write"), form(async (user, f) => { await reopenPeriod(user.id, text(f, "kind"), text(f, "period"), text(f, "reason")); }))
+  // Export de contrôle : génère et journalise l'archive ; la page propose ensuite son téléchargement.
+  .post("/controle/export", access("conformite", "write"), form(async (user, f) => {
+    await createControlExport(user.id, { authority: text(f, "authority"), reference: text(f, "reference"), year: num(f, "year"), items: f.getAll("items").map(String) });
+  }));
