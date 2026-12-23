@@ -39,6 +39,14 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 - `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
   la facture Pennylane se saisit à la main sur l’écran Facturation.
 
+## API
+
+Une seule app Hono montée sur `/api` (`src/lib/http/`, comme onehunt) :
+`/api/auth/*` (better-auth), puis, derrière le middleware de session et le contrôle d'origine,
+`/api/societes` (REST JSON validé par zod), `/api/documents/:id`, `/api/frais/:id`, `/api/paie?mois=`, `POST /api/sepa`.
+Client typé : `import { rpc } from "@/lib/http/client"`. Les formulaires passent encore par des actions serveur,
+qui appellent les mêmes fonctions de `src/domain/`.
+
 ## Organisation
 
 - `src/domain/` : règles métier, testées sans interface.
