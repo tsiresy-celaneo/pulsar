@@ -4,6 +4,7 @@ import { daysFromForm } from "@/components/day-grid";
 import { db } from "@/db";
 import { account, session, user as userTable } from "@/db/schema";
 import { resetSecondFactor } from "@/domain/accounts";
+import { depositCompanyDocument } from "@/domain/company-documents";
 import { depositPiece, grantWaiver, reviewPiece, setNationality } from "@/domain/dossiers";
 import { addExpense, decideExpense } from "@/domain/expenses";
 import { decideLeave, markReported, requestLeave } from "@/domain/leaves";
@@ -56,6 +57,14 @@ export const hrForms = new Hono<AppEnv>()
     await depositPiece(user.id, user.id, {
       type: text(f, "type"), issuedOn: text(f, "issuedOn"), expiresOn: text(f, "expiresOn") || null,
       fileName: file instanceof File ? file.name : "", bytes: file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array(),
+    });
+  }))
+  // Documents réglementaires de la société
+  .post("/documents-societe/deposit", access("documents-societe", "write"), form(async (user, f) => {
+    const file = f.get("file");
+    await depositCompanyDocument(user.id, {
+      type: text(f, "type"), issuedOn: text(f, "issuedOn"), expiresOn: text(f, "expiresOn") || null,
+      fileName: file instanceof File ? file.name : "", bytes: (await bytesOf(f, "file")) ?? new Uint8Array(),
     });
   }))
   // Notes de frais

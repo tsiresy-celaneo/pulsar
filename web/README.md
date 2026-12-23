@@ -105,6 +105,17 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Code** : `src/domain/budget-rules.ts` (calculs purs), `src/domain/budget.ts` (chargement, saisie, rapport).
 - **Limites** : pas de découpage par BU ni de versions de budget ; masse salariale identique tous les mois et pour toute personne active ; projection sans congés ni plafonds de jours ; les mois passés sans préfacture ne sont pas projetés.
 
+## Documents de la société
+
+Écran `/documents-societe` (fonctionnalité `documents-societe` : lecture AD, ADV, CO, BU, DL, DD ; dépôt AD et ADV ; SA a tout). Téléchargement protégé `GET /api/documents-societe/:id` (mêmes droits, toujours en pièce jointe, 404 sinon).
+
+- **Types** : référentiel administrable `company_doc_type` (Kbis, statuts, URSSAF, attestation fiscale, RC Pro, autre assurance, règlement intérieur), modifiable dans `/parametres`.
+- **Versions** (RG-DOC-07) : chaque dépôt est une ligne `company_document`, rien n'est supprimé ni écrasé ; la dernière version d'un type est « en vigueur », les autres sont dans l'historique. Fichier PDF, PNG ou JPG vérifié sur le contenu (`src/lib/storage.ts`).
+- **Échéance** (RG-DOC-06) : saisie, sinon émission + validité du type (Kbis et URSSAF 3 mois, attestation fiscale 12 mois, paramètre `documents.fiscal_months`) ; sans règle (statuts, règlement intérieur) : sans échéance. Un document déjà périmé ou émis dans le futur est refusé.
+- **Alerte** (RG-DOC-05, JOB-23) : périmé le lendemain de l'échéance ; pré-alerte `documents.alert_days` (15 jours) avant. Une tâche par version en vigueur concernée dans Ma journée des utilisateurs qui peuvent déposer (AD, ADV).
+- **Code** : `src/domain/company-document-rules.ts` (calculs purs), `src/domain/company-documents.ts`.
+- **Limites** : pas de fenêtre bloquante à la connexion, pas d'envoi par email à un client (RG-MAIL-02), pas de validation d'un dépôt par une seconde personne, pas d'alerte « jamais déposé ».
+
 ## Limites connues
 
 - Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.

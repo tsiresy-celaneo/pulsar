@@ -6,6 +6,7 @@ import type { AppEnv } from "./context";
 import { sameOrigin, session } from "./middleware";
 import { budgetRouter } from "./routers/budget";
 import { companiesRouter } from "./routers/companies";
+import { companyDocumentsRouter } from "./routers/company-documents";
 import { documentsRouter } from "./routers/documents";
 import { expensesRouter } from "./routers/expenses";
 import { adminForms } from "./routers/forms-admin";
@@ -30,6 +31,7 @@ export const app = new Hono<AppEnv>()
   .route("/forms/public", publicForms)
   .use("*", sameOrigin(), session())
   .route("/documents", documentsRouter)
+  .route("/documents-societe", companyDocumentsRouter)
   .route("/frais", expensesRouter)
   .route("/paie", payrollRouter)
   .route("/sepa", sepaRouter)

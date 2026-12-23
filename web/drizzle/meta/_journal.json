@@ -176,6 +176,13 @@
       "when": 1798057524812,
       "tag": "0024_rainy_magik",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798058888062,
+      "tag": "0025_chunky_wendell_rand",
+      "breakpoints": true
     }
   ]
 }

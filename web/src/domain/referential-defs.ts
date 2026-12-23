@@ -8,6 +8,7 @@ const same = (labels: string[]): [string, string][] => labels.map((l) => [l, l])
 export const LISTS: ListDef[] = [
   { key: "leave_type", label: "Types d’absence", defaults: Object.entries(LEAVE_TYPES) },
   { key: "deadline_type", label: "Types d’échéances RH", defaults: [["essai", "Fin de période d’essai"], ["annuel", "Entretien annuel"], ["professionnel", "Entretien professionnel"], ["medical", "Visite médicale"]] },
+  { key: "company_doc_type", label: "Types de documents réglementaires de la société", defaults: [["kbis", "Kbis"], ["statuts", "Statuts"], ["urssaf", "Attestation de vigilance URSSAF"], ["fiscale", "Attestation de régularité fiscale"], ["rc_pro", "Assurance RC Pro"], ["assurance", "Autre assurance"], ["reglement_interieur", "Règlement intérieur"]] },
   { key: "need_channel", label: "Canaux de réception d’un besoin", defaults: same(["Appel SDR", "Référencement client", "Salon", "Réseautage", "Développement d’un client existant", "Autre"]) },
   { key: "lead_source", label: "Sources des leads", defaults: same(["Site internet", "Contact direct", "Salon", "Soirée networking", "Groupe Humind Digital"]) },
 ];

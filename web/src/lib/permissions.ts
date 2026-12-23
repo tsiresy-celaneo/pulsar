@@ -64,6 +64,8 @@ const RULES = {
   utilisateurs: { read: ["AD"], write: ["AD"] },
   /** Écran de statistiques ; chaque indicateur reste soumis au droit de son domaine (marges, planning, besoins...). */
   statistiques: { read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "COS"], write: [] },
+  /** Documents réglementaires de la société (E-56) : tous consultent, l'ADV et l'administrateur déposent. */
+  "documents-societe": { read: ["AD", "ADV", "CO", "BU", "DL", "DD"], write: ["AD", "ADV"] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -102,6 +104,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
     { href: "/echeances", label: "Échéances RH", feature: "echeances" },
     { href: "/materiel", label: "Matériel", feature: "materiel" },
+    { href: "/documents-societe", label: "Documents de la société", feature: "documents-societe" },
   ] },
   { group: "Finance", items: [
     { href: "/facturation", label: "Facturation", feature: "facturation" },

@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth-client";
 const ICONS: Record<string, LucideIcon> = {
   "/": House, "/societes": Building2, "/prospection": Phone, "/leads": Inbox, "/besoins": Briefcase, "/forecast": TrendingUp,
   "/candidats": IdCard, "/solution": Layers, "/offres": BookOpen, "/contrats": FileSignature, "/incidents": TriangleAlert,
-  "/cra": Table2, "/conges": CalendarDays, "/frais": ReceiptText, "/paie": Coins, "/dossiers": FolderCheck, "/echeances": Clock, "/materiel": Laptop,
+  "/cra": Table2, "/conges": CalendarDays, "/frais": ReceiptText, "/paie": Coins, "/dossiers": FolderCheck, "/echeances": Clock, "/materiel": Laptop, "/documents-societe": Landmark,
   "/facturation": Banknote, "/factures": HandCoins, "/fournisseurs": Truck, "/marges": Percent, "/statistiques": ChartColumn, "/planning": GanttChart, "/tresorerie": Landmark, "/resultat-budget": Scale, "/plans-variable": SlidersHorizontal,
   "/mon-cra": CalendarCheck, "/mon-releve": ClipboardList, "/mes-bons": ScrollText, "/mes-conges": Palmtree, "/mes-frais": Receipt,
   "/mon-dossier": FolderOpen, "/ma-variable": Gift, "/utilisateurs": UsersRound, "/audit": History, "/emails": Mail,
