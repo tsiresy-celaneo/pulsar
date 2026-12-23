@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { recordThirdPartyPayment } from "@/domain/das2";
 import { createMeeting, depositMinutes, updateAgenda } from "@/domain/cse";
 import { addCandidate, completeStep, createElection, recordOutcome, setSecondRound } from "@/domain/elections";
 import { answerNotice, recordAccident, recordNotice } from "@/domain/registers";
@@ -39,4 +40,8 @@ export const complianceForms = new Hono<AppEnv>()
   .post("/registres/notice", access("conformite", "write"), form(async (user, f) => {
     await recordNotice(user.id, { authority: text(f, "authority"), receivedOn: text(f, "receivedOn"), subject: text(f, "subject"), deadlineOn: text(f, "deadlineOn") });
   }))
-  .post("/registres/answer", access("conformite", "write"), form(async (user, f) => { await answerNotice(user.id, num(f, "id"), { respondedOn: text(f, "respondedOn"), response: text(f, "response") }); }));
+  .post("/registres/answer", access("conformite", "write"), form(async (user, f) => { await answerNotice(user.id, num(f, "id"), { respondedOn: text(f, "respondedOn"), response: text(f, "response") }); }))
+  // DAS2 : versements à des tiers non salariés
+  .post("/das2/payment", access("conformite", "write"), form(async (user, f) => {
+    await recordThirdPartyPayment(user.id, { beneficiary: text(f, "beneficiary"), siret: text(f, "siret"), nature: text(f, "nature"), paidOn: text(f, "paidOn"), amountEuros: text(f, "amount"), reference: text(f, "reference") });
+  }));

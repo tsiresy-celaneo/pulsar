@@ -748,3 +748,16 @@ export const formalNotice = pgTable("formal_notice", {
   createdBy: text("created_by").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/** Somme versée à un tiers non salarié (apporteur, honoraires, commission) : alimente le DAS2 avec les règlements des freelances. Montant TTC en centimes. */
+export const thirdPartyPayment = pgTable("third_party_payment", {
+  id: serial("id").primaryKey(),
+  beneficiary: text("beneficiary").notNull(),
+  siret: text("siret"),
+  nature: text("nature").notNull(),
+  paidOn: date("paid_on").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  reference: text("reference"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
