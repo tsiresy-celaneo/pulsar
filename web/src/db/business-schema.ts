@@ -662,3 +662,40 @@ export const staffRecord = pgTable("staff_record", {
   updatedBy: text("updated_by").notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+/** Élection du CSE : un cycle (protocole, candidatures, tours, PV) et la durée du mandat des élus. */
+export const election = pgTable("election", {
+  id: serial("id").primaryKey(),
+  label: text("label").notNull(),
+  firstRoundOn: date("first_round_on").notNull(),
+  secondRoundOn: date("second_round_on"),
+  mandateYears: integer("mandate_years").default(4).notNull(),
+  /** Proclamation des résultats : démarre le mandat. */
+  proclaimedOn: date("proclaimed_on"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Étape du calendrier électoral ; le protocole et le PV peuvent porter un fichier. */
+export const electionStep = pgTable("election_step", {
+  id: serial("id").primaryKey(),
+  electionId: integer("election_id").notNull().references(() => election.id),
+  kind: text("kind").notNull(),
+  label: text("label").notNull(),
+  dueOn: date("due_on").notNull(),
+  doneOn: date("done_on"),
+  doneBy: text("done_by"),
+  fileName: text("file_name"),
+  storedName: text("stored_name"),
+}, (t) => [uniqueIndex("election_step_uq").on(t.electionId, t.kind)]);
+
+export const electionCandidate = pgTable("election_candidate", {
+  id: serial("id").primaryKey(),
+  electionId: integer("election_id").notNull().references(() => election.id),
+  userId: text("user_id").notNull(),
+  college: text("college").notNull(),
+  listName: text("list_name").notNull(),
+  /** Vide avant le résultat ; sinon titulaire, suppleant ou non_elu. */
+  outcome: text("outcome"),
+  createdBy: text("created_by").notNull(),
+}, (t) => [uniqueIndex("election_candidate_uq").on(t.electionId, t.userId)]);
