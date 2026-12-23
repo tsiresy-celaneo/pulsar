@@ -5,8 +5,9 @@ import { signIn } from "./helpers";
 
 /** Audit UI/UX : accessibilité, débordement, erreurs console, sur chaque écran et chaque rôle. */
 const WHO: Record<string, string[]> = {
-  "nicolas.rolland@celaneo.test": ["/", "/societes", "/societes/1", "/besoins", "/besoins?vue=pipeline", "/besoins/1", "/candidats", "/contrats", "/contrats/1", "/cra?mois=2026-10", "/facturation", "/factures", "/paie?mois=2026-10", "/frais", "/conges", "/dossiers", "/fournisseurs", "/marges", "/statistiques", "/forecast", "/solution", "/offres", "/prospection", "/leads", "/ma-variable", "/plans-variable", "/incidents", "/materiel", "/echeances", "/utilisateurs", "/audit", "/emails", "/refuse"],
+  "nicolas.rolland@celaneo.test": ["/", "/societes", "/societes/1", "/besoins", "/besoins?vue=pipeline", "/besoins/1", "/candidats", "/contrats", "/contrats/1", "/cra?mois=2026-10", "/facturation", "/factures", "/paie?mois=2026-10", "/frais", "/conges", "/dossiers", "/fournisseurs", "/marges", "/statistiques", "/forecast", "/solution", "/offres", "/prospection", "/leads", "/ma-variable", "/plans-variable", "/incidents", "/materiel", "/echeances", "/utilisateurs", "/audit", "/emails", "/conformite/effectif", "/conformite/elections", "/conformite/registres", "/conformite/registres?registre=accidents", "/conformite/registres?registre=mises-en-demeure", "/conformite/das2", "/conformite/cloture", "/conformite/controle", "/cse", "/refuse"],
   "lea.moreau@celaneo.test": ["/", "/mon-cra?mois=2026-10", "/mes-conges", "/mes-frais", "/mon-dossier"],
+  "hugo.perrin@celaneo.test": ["/", "/cse"],
   "romain.duval@celaneo.test": ["/", "/mon-releve?mois=2026-10", "/mes-bons"],
 };
 const out = process.env.UI_OUT ?? "test-results/ui";

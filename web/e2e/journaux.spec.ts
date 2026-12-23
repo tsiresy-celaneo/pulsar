@@ -3,7 +3,7 @@ import { signIn } from "./helpers";
 
 test("l’administrateur consulte les journaux, un commercial n’y accède pas", async ({ page }) => {
   await signIn(page, "nicolas.rolland@celaneo.test");
-  await page.goto("/audit?q=create");
+  await page.goto("/audit?q=company:1");
   await expect(page.getByRole("row", { name: /company:1/ }).first()).toBeVisible();
   await page.goto("/emails");
   await expect(page.getByRole("heading", { name: "Journal des emails" })).toBeVisible();

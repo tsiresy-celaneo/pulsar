@@ -11,6 +11,8 @@ test("l’ADV génère une archive de contrôle journalisée, la télécharge, u
   await page.getByRole("button", { name: "Générer l’archive" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "au moins un" })).toBeVisible();
 
+  // Après un refus, le formulaire est remis à zéro : la référence se ressaisit.
+  await page.getByLabel("Référence du courrier de contrôle").fill("Courrier URSSAF 2026-0042");
   await page.getByLabel("Registre unique du personnel").check();
   await page.getByLabel("État DAS2 de l’année").check();
   await page.getByLabel("Pièces : documents réglementaires").check();

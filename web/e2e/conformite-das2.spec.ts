@@ -6,12 +6,15 @@ test("l’ADV saisit des versements à des apporteurs, voit le seuil DAS2 et exp
   await page.goto("/conformite/das2");
   await expect(page.getByRole("heading", { name: "DAS2" })).toBeVisible();
 
+  let saved = 0;
   const pay = async (name: string, amount: string, date: string) => {
     await page.getByLabel("Bénéficiaire").fill(name);
     await page.getByLabel("Nature").selectOption({ label: "Commission d’apport" });
     await page.getByLabel("Date du versement").fill(date);
     await page.getByLabel("Montant TTC (€)").fill(amount);
     await page.getByRole("button", { name: "Enregistrer le versement" }).click();
+    // Le formulaire se remet à zéro à la fin de l’envoi : attendre la ligne avant de ressaisir.
+    await expect(page.getByRole("row", { name: /Commission d’apport/ })).toHaveCount(++saved);
   };
   await pay("Cabinet Dupont", "700", "2026-03-10");
   await pay("Cabinet Dupont", "600,50", "2026-06-02");
