@@ -1,0 +1,114 @@
+import { Hono } from "hono";
+import { createCandidate, positionCandidate, setPositioningStatus } from "@/domain/candidates";
+import { createCompany, createContact } from "@/domain/companies";
+import { advanceDeal, approveDiscount, createDeal, createOffer, loseDeal, updateDeal } from "@/domain/deals";
+import { createNeed, loseNeed, qualifyNeed } from "@/domain/needs";
+import { addLead, archiveLead, assignLead, importList, recordCall, setUrgent } from "@/domain/prospecting";
+import { assertNeed, assertPositioning } from "@/domain/scope";
+import { text } from "@/lib/action";
+import type { AppEnv } from "../context";
+import { form, num } from "../form";
+import { access } from "../middleware";
+
+const dealInput = (f: FormData) => {
+  const [companyId, contactId] = text(f, "contact").split(":").map(Number);
+  return {
+    title: text(f, "title"), companyId, contactId,
+    offerId: Number(f.get("offerId")) || null, amount: num(f, "amount"),
+    discount: Number(f.get("discount") || 0), pain: text(f, "pain"),
+  };
+};
+
+/** Formulaires commerciaux : sociétés, besoins, candidats, prospection, pipeline solution. */
+export const salesForms = new Hono<AppEnv>()
+  // Sociétés
+  .post("/societes/addCompany", access("societes", "write"), form(async (user, f) => {
+    const domain = text(f, "domain");
+    const created = await createCompany(user.id, f.get("foreign")
+      ? { foreign: true, name: text(f, "name"), country: text(f, "country"), foreignId: text(f, "foreignId"), domain }
+      : { foreign: false, siren: text(f, "siren"), domain });
+    return { redirect: `/societes/${created.id}` };
+  }))
+  .post("/societes/addContact", access("societes", "write"), form(async (user, f) => {
+    await createContact(user.id, {
+      companyId: num(f, "companyId"), firstName: text(f, "firstName"), lastName: text(f, "lastName"),
+      jobTitle: text(f, "jobTitle"), email: text(f, "email"), phone: text(f, "phone"),
+    });
+  }))
+  // Besoins
+  .post("/besoins/add", access("besoins", "write"), form(async (user, f) => {
+    const [companyId, contactId] = text(f, "contact").split(":").map(Number);
+    const created = await createNeed(user.id, {
+      title: text(f, "title"), companyId, contactId,
+      receivedAt: new Date(text(f, "receivedAt")),
+      channel: text(f, "channel"), description: text(f, "description"),
+      targetRate: num(f, "targetRate"), months: num(f, "months"),
+      positions: num(f, "positions"), exclusive: !!f.get("exclusive"),
+    });
+    return { redirect: `/besoins/${created.id}` };
+  }))
+  .post("/besoins/qualify", access("besoins", "write"), form(async (user, f) => {
+    const id = num(f, "id");
+    await assertNeed(user, id);
+    await qualifyNeed(user.id, id);
+  }))
+  .post("/besoins/lose", access("besoins", "write"), form(async (user, f) => {
+    const id = num(f, "id");
+    await assertNeed(user, id);
+    await loseNeed(user.id, id, text(f, "reason"));
+  }))
+  .post("/besoins/position", access("candidats", "write"), form(async (user, f) => {
+    const needId = num(f, "needId");
+    await assertNeed(user, needId);
+    await positionCandidate(user.id, needId, num(f, "candidateId"));
+  }))
+  .post("/besoins/changeStatus", access("candidats", "write"), form(async (user, f) => {
+    const id = num(f, "id");
+    await assertPositioning(user, id);
+    await setPositioningStatus(user.id, id, text(f, "status"));
+  }))
+  // Candidats
+  .post("/candidats/add", access("candidats", "write"), form(async (user, f) => {
+    await createCandidate(user.id, {
+      firstName: text(f, "firstName"), lastName: text(f, "lastName"), title: text(f, "title"),
+      email: text(f, "email"), phone: text(f, "phone"), city: text(f, "city"),
+      skills: text(f, "skills"), targetRate: Number(f.get("targetRate")) || undefined,
+    });
+  }))
+  // Prospection et leads
+  .post("/prospection/createList", access("prospection", "write"), form(async (user, f) => {
+    const file = f.get("file");
+    if (!(file instanceof File) || !file.size) return "Choisissez un fichier CSV.";
+    if (file.size > 1024 * 1024) return "Fichier trop volumineux (1 Mo maximum).";
+    const { list } = await importList(user, { name: text(f, "name"), assigneeId: text(f, "assigneeId") || user.id, csv: await file.text() });
+    return { redirect: `/prospection/${list.id}` };
+  }))
+  .post("/prospection/call", access("prospection", "write"), form(async (user, f) => {
+    await recordCall(user, num(f, "id"), text(f, "outcome"), text(f, "notes"));
+  }))
+  .post("/prospection/urgent", access("prospection", "write"), form(async (user, f) => {
+    await setUrgent(user, num(f, "id"), f.get("urgent") === "true");
+  }))
+  .post("/prospection/newLead", access("prospection", "write"), form(async (user, f) => {
+    await addLead(user.id, {
+      firstName: text(f, "firstName"), lastName: text(f, "lastName"), companyName: text(f, "companyName"),
+      phone: text(f, "phone"), email: text(f, "email"), source: text(f, "source"), message: text(f, "message"),
+    });
+  }))
+  .post("/prospection/handleLead", access("prospection", "write"), form(async (user, f) => {
+    if (f.get("intent") === "archive") await archiveLead(user.id, num(f, "id"));
+    else await assignLead(user, num(f, "id"), num(f, "listId"));
+  }))
+  // Solution : affaires et catalogue
+  .post("/solution/addDeal", access("solution", "write"), form(async (user, f) => {
+    const created = await createDeal(user.id, dealInput(f));
+    return { redirect: `/solution/${created.id}` };
+  }))
+  .post("/solution/saveDeal", access("solution", "write"), form(async (user, f) => { await updateDeal(user, num(f, "id"), dealInput(f)); }))
+  .post("/solution/advance", access("solution", "write"), form(async (user, f) => { await advanceDeal(user, num(f, "id")); }))
+  .post("/solution/approve", access("solution", "write"), form(async (user, f) => { await approveDiscount(user, num(f, "id")); }))
+  .post("/solution/lose", access("solution", "write"), form(async (user, f) => { await loseDeal(user, num(f, "id"), text(f, "reason")); }))
+  .post("/solution/addOffer", access("solution", "write"), form(async (user, f) => {
+    if (!user.roles.some((r) => r === "DD" || r === "AD" || r === "SA")) return "Le catalogue est tenu par le Directeur du développement.";
+    await createOffer(user.id, { name: text(f, "name"), floorPrice: num(f, "floorPrice"), targetPrice: num(f, "targetPrice") });
+  }));

@@ -10,7 +10,6 @@ import { listPurchaseOrders, vigilanceIssues } from "@/domain/suppliers";
 import { formatCents } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
-import { addAttestation, addSupplier, linkContract } from "./actions";
 
 export default async function SuppliersPage() {
   const me = await requireAccess("fournisseurs");
@@ -57,7 +56,7 @@ export default async function SuppliersPage() {
         </Block>
         {suppliers.length > 0 && (
           <Block title="Attestation de vigilance">
-            <ActionForm action={addAttestation} submit="Enregistrer l’attestation">
+            <ActionForm action="fournisseurs/addAttestation" submit="Enregistrer l’attestation">
               <SelectField label="Fournisseur" name="supplierId" options={suppliers.map((s) => [s.id, s.name])} />
               <SelectField label="Pièce" name="type" options={[["urssaf", "Attestation URSSAF"], ["kbis", "Kbis"]]} />
               <Field label="Émise le" name="issuedOn" type="date" required />
@@ -67,7 +66,7 @@ export default async function SuppliersPage() {
         )}
         {suppliers.length > 0 && drafts.length > 0 && (
           <Block title="Contrat fournisseur d’une mission">
-            <ActionForm action={linkContract} submit="Rattacher">
+            <ActionForm action="fournisseurs/linkContract" submit="Rattacher">
               <SelectField label="Contrat de mission" name="contractId" options={drafts.map((c) => [c.id, c.number])} />
               <SelectField label="Fournisseur" name="supplierId" options={suppliers.map((s) => [s.id, s.name])} />
               <Field label="Tarif d’achat (€ HT / jour)" name="buyRate" type="number" min={1} required />
@@ -77,7 +76,7 @@ export default async function SuppliersPage() {
         )}
         {free.length > 0 && (
           <Block title="Nouveau fournisseur">
-            <ActionForm action={addSupplier} submit="Créer le fournisseur">
+            <ActionForm action="fournisseurs/addSupplier" submit="Créer le fournisseur">
               <Field label="Raison sociale" name="name" required />
               <SelectField label="Compte freelance" name="userId" options={free.map((u) => [u.id, u.name])} />
               <Field label="SIRET" name="siret" required />

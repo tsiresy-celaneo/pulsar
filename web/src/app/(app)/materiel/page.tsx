@@ -8,7 +8,6 @@ import { user as users } from "@/db/schema";
 import { listEquipment } from "@/domain/follow-up";
 import { formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { lend, newEquipment } from "./actions";
 
 export default async function EquipmentPage() {
   await requireAccess("materiel");
@@ -28,7 +27,7 @@ export default async function EquipmentPage() {
                 <b key="l">{item.label}</b>, <span key="s" className="font-mono">{item.serialNumber}</span>,
                 item.warrantyUntil ? formatDate(item.warrantyUntil) : "—",
                 holder ? `${holder} depuis le ${formatDate(item.lentOn!)}` : <Pill key="d" tone="green">Disponible</Pill>,
-                <ActionForm key={`${item.holderId}`} action={lend} submit={item.holderId ? "Restituer" : "Prêter"} className="flex flex-wrap items-end gap-2">
+                <ActionForm key={`${item.holderId}`} action="materiel/lend" submit={item.holderId ? "Restituer" : "Prêter"} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="id" value={item.id} />
                   {!item.holderId && (
                     <select name="holderId" aria-label={`Prêter ${item.label} à`} className="h-8 rounded-lg border border-input bg-card px-2 text-sm">
@@ -41,7 +40,7 @@ export default async function EquipmentPage() {
           />
         </Block>
         <Block title="Ajouter du matériel">
-          <ActionForm action={newEquipment} submit="Ajouter">
+          <ActionForm action="materiel/add" submit="Ajouter">
             <Field label="Libellé" name="label" required />
             <Field label="Numéro de série" name="serialNumber" required />
             <Field label="Fin de garantie" name="warrantyUntil" type="date" />

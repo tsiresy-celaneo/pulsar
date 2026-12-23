@@ -6,7 +6,6 @@ import { LEAVE_STATUS, LEAVE_TYPES, type LeaveStatus, type LeaveType } from "@/d
 import { myLeaves } from "@/domain/leaves";
 import { formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { ask } from "./actions";
 
 export default async function MyLeaves() {
   const user = await requireAccess("mon-cra");
@@ -31,7 +30,7 @@ export default async function MyLeaves() {
           />
         </Block>
         <Block title="Nouvelle demande">
-          <ActionForm action={ask} submit="Envoyer la demande">
+          <ActionForm action="mes-conges/ask" submit="Envoyer la demande">
             <SelectField label="Type" name="type" options={Object.entries(LEAVE_TYPES)} />
             <Field label="Arrêt de travail (maladie)" name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg" />
             <Field label="Du" name="startDate" type="date" required />

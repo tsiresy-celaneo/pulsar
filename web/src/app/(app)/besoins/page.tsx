@@ -17,7 +17,6 @@ import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { addNeed } from "./actions";
 import { Delay, StagePill } from "./need-badges";
 
 /** Valeur d'un champ datetime-local, en heure de Paris. */
@@ -68,7 +67,7 @@ export default async function NeedsPage({ searchParams }: { searchParams: Promis
             {contacts.length === 0 ? (
               <p>Créez d’abord une <Link className="underline" href="/societes">société et son contact</Link>.</p>
             ) : (
-              <ActionForm action={addNeed} submit="Créer le besoin">
+              <ActionForm action="besoins/add" submit="Créer le besoin">
                 <Field label="Intitulé" name="title" required />
                 <SelectField label="Société et contact" name="contact" required empty="Choisir…" options={contacts.map((c) => [`${c.companyId}:${c.id}`, `${c.company} · ${c.first} ${c.last}`])} />
                 <Field label="Reçu le" name="receivedAt" type="datetime-local" defaultValue={localInput(now())} required />

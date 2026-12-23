@@ -10,7 +10,6 @@ import { listStatus } from "@/domain/call-rules";
 import { canAssignOthers, listsFor } from "@/domain/prospecting";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { createList } from "./actions";
 
 export default async function CallListsPage() {
   const user = await requireAccess("prospection");
@@ -39,7 +38,7 @@ export default async function CallListsPage() {
           />
         </Block>
         <Block title="Importer une liste">
-          <ActionForm action={createList} submit="Créer la liste et importer">
+          <ActionForm action="prospection/createList" submit="Créer la liste et importer">
             <Field label="Nom de la liste" name="name" required />
             <Field label="Fichier CSV" name="file" type="file" accept=".csv,text/csv" required />
             {assignees.length > 0 && <SelectField label="Affectée à" name="assigneeId" defaultValue={user.id} options={assignees.map((u) => [u.id, u.name])} />}

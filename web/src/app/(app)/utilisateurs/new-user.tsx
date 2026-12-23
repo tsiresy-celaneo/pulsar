@@ -2,11 +2,10 @@
 
 import { ActionForm } from "@/components/action-form";
 import { Field } from "@/components/field";
-import { addUser } from "./actions";
 
 export function NewUser({ roles }: { roles: [string, string][] }) {
   return (
-    <ActionForm action={addUser} submit="Créer et inviter">
+    <ActionForm action="utilisateurs/add" submit="Créer et inviter">
       <Field label="Nom" name="name" required />
       <Field label="Email" name="email" type="email" required />
       <fieldset className="col-span-full flex flex-wrap gap-3">

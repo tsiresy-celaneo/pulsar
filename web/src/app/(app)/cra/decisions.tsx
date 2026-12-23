@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useSubmit } from "@/components/action-form";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { decide } from "./actions";
 
 export function Decisions({ id, status, person }: { id: number; status: string; person: string }) {
-  const [error, action, pending] = useActionState(decide, "");
+  const [error, action, pending] = useSubmit("cra/decide");
   if (status === "brouillon") return <span className="text-muted-foreground">—</span>;
   if (status === "verrouille") return <Button asChild variant="outline" size="sm"><Link href={`/cra/${id}`}>Corriger</Link></Button>;
   return (

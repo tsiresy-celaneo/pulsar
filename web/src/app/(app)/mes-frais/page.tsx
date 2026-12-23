@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/page-header";
 import { CATEGORIES } from "@/domain/expense-rules";
 import { myExpenses } from "@/domain/expenses";
 import { requireAccess } from "@/lib/session";
-import { declare } from "./actions";
 
 export default async function MyExpenses() {
   const user = await requireAccess("mon-cra");
@@ -16,7 +15,7 @@ export default async function MyExpenses() {
       <div className="grid gap-4">
         <Block><ExpenseTable rows={await myExpenses(user.id)} /></Block>
         <Block title="Nouvelle dépense">
-          <ActionForm action={declare} submit="Déclarer la dépense">
+          <ActionForm action="mes-frais/declare" submit="Déclarer la dépense">
             <Field label="Date" name="spentOn" type="date" required />
             <SelectField label="Catégorie" name="category" options={Object.entries(CATEGORIES).map(([k, v]) => [k, v.label])} />
             <Field label="Montant TTC (€)" name="ttc" inputMode="decimal" />

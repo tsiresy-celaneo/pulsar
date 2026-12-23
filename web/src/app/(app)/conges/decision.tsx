@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSubmit } from "@/components/action-form";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { decideRequest } from "./actions";
 
 export function LeaveDecision({ id, status, canReport, name }: { id: number; status: string; canReport: boolean; name: string }) {
-  const [error, action, pending] = useActionState(decideRequest, "");
+  const [error, action, pending] = useSubmit("conges/decide");
   if (status !== "demande" && !(status === "validee" && canReport)) return <span className="text-muted-foreground">—</span>;
   return (
     <form action={action} className="grid gap-1">

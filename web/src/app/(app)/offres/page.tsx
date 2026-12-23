@@ -7,7 +7,6 @@ import { db } from "@/db";
 import { offer } from "@/db/schema";
 import { formatEuros } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { addOffer } from "../solution/actions";
 
 export default async function OffersPage() {
   const user = await requireAccess("solution");
@@ -21,7 +20,7 @@ export default async function OffersPage() {
         </Block>
         {user.roles.some((r) => r === "DD" || r === "AD" || r === "SA") && (
           <Block title="Nouvelle offre">
-            <ActionForm action={addOffer} submit="Ajouter l’offre">
+            <ActionForm action="solution/addOffer" submit="Ajouter l’offre">
               <Field label="Nom" name="name" required />
               <Field label="Prix plancher (€ HT)" name="floorPrice" type="number" min={1} required />
               <Field label="Prix cible (€ HT)" name="targetPrice" type="number" min={1} required />

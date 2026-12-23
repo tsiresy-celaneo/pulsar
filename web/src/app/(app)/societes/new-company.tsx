@@ -5,7 +5,6 @@ import { ActionForm } from "@/components/action-form";
 import { Field, SelectField } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import type { SireneCompany } from "@/sim/sirene";
-import { addCompany } from "./actions";
 import { lookupSirene } from "./lookup";
 
 export function NewCompany() {
@@ -13,7 +12,7 @@ export function NewCompany() {
   const [results, setResults] = useState<SireneCompany[] | null>(null);
   const [query, setQuery] = useState("");
   return (
-    <ActionForm action={addCompany} submit="Créer la société">
+    <ActionForm action="societes/addCompany" submit="Créer la société">
       <label className="col-span-full flex items-center gap-2">
         <input type="checkbox" name="foreign" className="size-4 accent-primary" checked={foreign} onChange={(e) => setForeign(e.target.checked)} />
         Société étrangère (hors France)

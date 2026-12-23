@@ -11,7 +11,6 @@ import { dossierOf } from "@/domain/dossiers";
 import { isEmployee } from "@/domain/employees";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { nationality, waiver } from "../actions";
 import { PieceDecision } from "../decision";
 
 export default async function DossierPage({ params }: { params: Promise<{ userId: string }> }) {
@@ -30,7 +29,7 @@ export default async function DossierPage({ params }: { params: Promise<{ userId
         </Block>
         {write && (
           <Block title="Nationalité">
-            <ActionForm action={nationality} submit="Enregistrer" className="grid gap-3 md:max-w-sm">
+            <ActionForm action="dossiers/nationality" submit="Enregistrer" className="grid gap-3 md:max-w-sm">
               <input type="hidden" name="userId" value={person.id} />
               <Field label="Nationalité (pays)" name="nationality" defaultValue={d.nationality} required />
             </ActionForm>
@@ -38,7 +37,7 @@ export default async function DossierPage({ params }: { params: Promise<{ userId
         )}
         {write && d.missing.length > 0 && (
           <Block title="Dérogation (60 jours maximum)">
-            <ActionForm action={waiver} submit="Accorder la dérogation">
+            <ActionForm action="dossiers/waiver" submit="Accorder la dérogation">
               <input type="hidden" name="userId" value={person.id} />
               <Field label="Jusqu’au" name="until" type="date" required />
               <Field label="Motif" name="reason" required />

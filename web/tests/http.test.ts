@@ -115,3 +115,23 @@ describe("API Hono : fichiers et exports", () => {
     expect([res.status, (await res.json()).error]).toEqual([409, "Aucune ligne payable."]);
   });
 });
+
+describe("API Hono : formulaires", () => {
+  const send = (path: string, fields: Record<string, string>, cookie: string) => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries(fields)) body.set(k, v);
+    return app.request(path, { method: "POST", headers: { cookie, origin: ORIGIN }, body });
+  };
+
+  it("renvoie un refus métier comme message de formulaire, pas comme erreur", async () => {
+    const res = await send("/api/forms/societes/addCompany", { siren: "123" }, admin);
+    const body = await res.json();
+    expect([res.status, typeof body.error, body.error.length > 0]).toEqual([200, "string", true]);
+  });
+
+  it("garde les droits d'écriture et le contrôle d'origine", async () => {
+    expect((await send("/api/forms/societes/addCompany", { siren: "123456789" }, employee)).status).toBe(404);
+    const res = await app.request("/api/forms/societes/addContact", { method: "POST", headers: { cookie: admin }, body: new FormData() });
+    expect(res.status).toBe(403);
+  });
+});

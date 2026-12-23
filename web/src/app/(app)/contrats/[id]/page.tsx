@@ -14,7 +14,6 @@ import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { activate, addAmendment, saveDraft, sign } from "../actions";
 
 export default async function ContractPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAccess("contrats");
@@ -54,7 +53,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
             )}
             {write && (
               <div className="grid gap-4">
-                <ActionForm action={saveDraft} submit="Enregistrer">
+                <ActionForm action="contrats/saveDraft" submit="Enregistrer">
                   <input type="hidden" name="contractId" value={c.id} />
                   <SelectField label="Ressource (salarié ou freelance)" name="consultantId" empty="Choisir…" defaultValue={c.consultantId ?? ""} options={employees.map((u) => [u.id, u.name])} />
                   <Field label="TJM (€ HT)" name="rate" type="number" min={1} defaultValue={c.rate} required />
@@ -71,7 +70,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                     Frais refacturés au client
                   </label>
                 </ActionForm>
-                <ActionForm action={activate} submit="Activer le contrat" className="flex flex-col gap-2">
+                <ActionForm action="contrats/activate" submit="Activer le contrat" className="flex flex-col gap-2">
                   <input type="hidden" name="contractId" value={c.id} />
                 </ActionForm>
               </div>
@@ -92,7 +91,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
                   [a.rate && money ? `TJM ${formatEuros(a.rate)}` : null, a.endDate ? `Fin ${formatDate(a.endDate)}` : null, a.capDays ? `Plafond ${a.capDays} j` : null].filter(Boolean).join(" · "),
                   <Pill key="s" tone={a.status === "signe" ? "green" : "slate"}>{a.status === "signe" ? "Signé" : "Prévu"}</Pill>,
                   ...(write ? [a.status === "prevu" ? (
-                    <ActionForm key="f" action={sign} submit="Marquer signé" className="flex flex-col gap-1">
+                    <ActionForm key="f" action="contrats/sign" submit="Marquer signé" className="flex flex-col gap-1">
                       <input type="hidden" name="contractId" value={c.id} />
                       <input type="hidden" name="id" value={a.id} />
                     </ActionForm>
@@ -101,7 +100,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
               }))}
             />
             {can(user, "avenants", "write") && (
-              <ActionForm action={addAmendment} submit="Créer l’avenant" className="mt-4 grid gap-3 md:grid-cols-4">
+              <ActionForm action="contrats/addAmendment" submit="Créer l’avenant" className="mt-4 grid gap-3 md:grid-cols-4">
                 <input type="hidden" name="contractId" value={c.id} />
                 <Field label="Date d’effet" name="effectiveDate" type="date" required />
                 <Field label="Nouveau TJM (€ HT)" name="rate" type="number" min={1} />
