@@ -56,6 +56,8 @@ const RULES = {
   echeances: { read: ["AD", "ADV", "DL", "MGR"], write: ["AD", "ADV", "DL"] },
   planning: { read: ["AD", "DD", "BU", "CO", "DL", "ADV", "MGR"], write: [] },
   tresorerie: { read: ["AD"], write: [] },
+  /** Compte de résultat prévisionnel et budget annuel : direction ; seul l'administrateur saisit. */
+  budget: { read: ["AD", "DD"], write: ["AD"] },
   dossiers: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
   "cra-admin": { read: ["AD", "DD", "BU", "ADV", "MGR"], write: ["AD", "ADV"] },
   facturation: { read: ["AD", "ADV"], write: ["AD", "ADV"] },
@@ -110,6 +112,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/statistiques", label: "Statistiques", feature: "statistiques" },
     { href: "/marges", label: "Marges", feature: "marges" },
     { href: "/tresorerie", label: "Trésorerie", feature: "tresorerie" },
+    { href: "/resultat-budget", label: "Résultat et budget", feature: "budget" },
     { href: "/plans-variable", label: "Plans et primes", feature: "plans-variable" },
   ] },
   { group: "Mon espace", items: [

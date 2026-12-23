@@ -16,6 +16,7 @@ export const SETTINGS: SettingDef[] = [
   { key: "dunning.niveau_2", group: "Relances de factures", label: "Relance niveau 2", unit: "jours après", default: after("niveau_2"), min: 1, max: 90, integer: true },
   { key: "dunning.niveau_3", group: "Relances de factures", label: "Relance niveau 3", unit: "jours après", default: after("niveau_3"), min: 1, max: 120, integer: true },
   { key: "dunning.mise_en_demeure", group: "Relances de factures", label: "Mise en demeure", unit: "jours après", default: after("mise_en_demeure"), min: 1, max: 180, integer: true },
+  { key: "budget.alert_threshold", group: "Budget", label: "Seuil d’alerte d’écart budget", unit: "% d’écart", default: 10, min: 0, max: 100, integer: false },
 ];
 
 export const SETTING_BY_KEY = new Map(SETTINGS.map((d) => [d.key, d]));

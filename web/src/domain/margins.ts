@@ -47,12 +47,13 @@ async function marginRows(contracts: Awaited<ReturnType<typeof listContracts>>) 
       const [person] = await db.select().from(user).where(eq(user.id, c.consultantId!));
       cost = Math.round((await monthlyEmployerCost(person.email)) * 100);
     }
-    cost += expenses.filter((e) => e.contractId === c.id && !e.billable && e.spentOn.startsWith(invoice.month)).reduce((s, e) => s + netCents(e), 0);
+    const expenseCents = expenses.filter((e) => e.contractId === c.id && !e.billable && e.spentOn.startsWith(invoice.month)).reduce((s, e) => s + netCents(e), 0);
+    cost += expenseCents;
     // CA du mois : ses lignes propres et ses corrections, pas les rattrapages d'autres mois.
     const own = invoice.lines.filter((l) => !l.label.startsWith("Rattrapage")).reduce((s, l) => s + l.amount, 0);
     const corrections = adjustments.filter((a) => a.contractId === c.id && a.sourceMonth === invoice.month).reduce((s, a) => s + a.amount, 0);
     const revenue = (own + corrections) * 100;
-    rows.push({ key: invoice.id, month: invoice.month, person: c.person, company: c.company, contract: c.number, days, revenueCents: revenue, costCents: cost, ...margin(revenue, cost, days) });
+    rows.push({ key: invoice.id, month: invoice.month, person: c.person, company: c.company, contract: c.number, days, revenueCents: revenue, costCents: cost, expenseCents, freelance: !!freelance, ...margin(revenue, cost, days) });
   }
   return rows.sort((a, b) => b.month.localeCompare(a.month) || a.person.localeCompare(b.person));
 }

@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { reconcile } from "@/domain/billing";
 import { createPlan, validateCommission } from "@/domain/commissions";
+import { addFixedCharge, removeFixedCharge, saveBudget } from "@/domain/budget";
+import { POSTS } from "@/domain/budget-rules";
 import { closeRectification, markEntered } from "@/domain/payroll";
 import { pauseDunning, recordPayment, runDunning } from "@/domain/receivables";
 import { text } from "@/lib/action";
@@ -22,6 +24,14 @@ export const financeForms = new Hono<AppEnv>()
   .post("/factures/remind", access("facturation", "write"), form(async () => { await runDunning(); }))
   .post("/paie/enter", access("paie", "write"), form(async (user, f) => { await markEntered(user.id, text(f, "userId"), text(f, "month")); }))
   .post("/paie/rectified", access("paie", "write"), form(async (user, f) => { await closeRectification(user.id, num(f, "id")); }))
+  .post("/budget/save", access("budget", "write"), form(async (user, f) => {
+    const cells = POSTS.flatMap((p) => Array.from({ length: 12 }, (_, i) => ({ post: p.key as string, month: i + 1, raw: text(f, `${p.key}_${i + 1}`) })));
+    await saveBudget(user.id, num(f, "year"), cells);
+  }))
+  .post("/budget/addCharge", access("budget", "write"), form(async (user, f) => {
+    await addFixedCharge(user.id, { label: text(f, "label"), amount: text(f, "amount"), fromMonth: text(f, "fromMonth"), toMonth: text(f, "toMonth") });
+  }))
+  .post("/budget/removeCharge", access("budget", "write"), form(async (user, f) => { await removeFixedCharge(user.id, num(f, "id")); }))
   .post("/plans-variable/add", access("plans-variable", "write"), form(async (user, f) => {
     await createPlan(user.id, { userId: text(f, "userId"), startDate: text(f, "startDate"), minMargin: Number(f.get("minMargin") || 0), tiers: text(f, "tiers") });
   }))

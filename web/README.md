@@ -94,6 +94,17 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Définitions retenues** : CA et marge = préfactures des CRA verrouillés (comme `/marges`) ; occupation = mois-personnes de salariés en mission / mois-personnes (contrats non brouillon) ; absentéisme = maladie, sans solde et autre (congés payés, RTT et repos exclus) / salariés × jours ouvrés ; retard moyen = moyenne par encaissement des jours après l'échéance (0 si à temps) ; appels = journal d'audit (le modèle ne garde que le dernier appel d'un prospect) ; lead converti = statut « Traité ».
 - **Limites** : la période en cours est partielle face à la précédente complète ; les besoins récents n'ont pas encore converti ; encaissements ESN seulement (factures Solution exclues) ; appels comptés depuis la mise en place du journal d'audit ; pas d'objectifs ni de comparaison entre équipes.
 
+## Résultat et budget
+
+Écran `/resultat-budget` (fonctionnalité `budget` : lecture AD et DD, saisie AD ; SA a tout). `?annee=AAAA` (invalide : année courante). Export `GET /api/budget?annee=` (`routers/budget.ts`) : compte de résultat mensuel, budget, comparaison.
+
+- **Compte de résultat mensuel** (HT) : produits = CA ESN + CA Solution ; charges = masse salariale, freelances, frais, charges fixes ; résultat et marge (`statement`). Un mois déjà facturé donne le réalisé (préfactures, comme `/marges`, factures Solution émises). À partir du mois en cours, les missions actives sans préfacture sont projetées (jours ouvrés × TJM consolidé, coût d'achat des freelances) et les jalons Solution prévus ou atteints comptés à leur échéance (en retard : mois en cours). Masse salariale = coût employeur simulé (PayFit) de tous les salariés actifs, chaque mois ; frais = notes de frais validées ou remboursées, non refacturées, HT.
+- **Charges fixes** (`fixed_charge`) : intitulé, montant mensuel, premier et dernier mois (facultatif). Saisies dans l'écran, elles alimentent le compte de résultat prévu et réalisé.
+- **Budget** (`budget_line`) : un montant par poste et par mois, saisi en euros, validé en bloc avant écriture, audité. Pas de versions figées.
+- **Budget contre réalisé** : sur les **mois clos** de l'exercice seulement (avant le mois en cours), écart = réalisé − budget en € et en % du budget. Alerte « Dépassement » pour une charge au-dessus du budget de plus du seuil, « Sous-réalisation » pour un produit en dessous (la ligne Résultat compte comme un produit). Seuil `budget.alert_threshold` dans `/parametres` (10 % par défaut). Sans budget saisi, pas d'alerte.
+- **Code** : `src/domain/budget-rules.ts` (calculs purs), `src/domain/budget.ts` (chargement, saisie, rapport).
+- **Limites** : pas de découpage par BU ni de versions de budget ; masse salariale identique tous les mois et pour toute personne active ; projection sans congés ni plafonds de jours ; les mois passés sans préfacture ne sont pas projetés.
+
 ## Limites connues
 
 - Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.

@@ -4,6 +4,7 @@ import { DomainError } from "@/domain/errors";
 import { auth } from "@/lib/auth";
 import type { AppEnv } from "./context";
 import { sameOrigin, session } from "./middleware";
+import { budgetRouter } from "./routers/budget";
 import { companiesRouter } from "./routers/companies";
 import { documentsRouter } from "./routers/documents";
 import { expensesRouter } from "./routers/expenses";
@@ -33,6 +34,7 @@ export const app = new Hono<AppEnv>()
   .route("/paie", payrollRouter)
   .route("/sepa", sepaRouter)
   .route("/statistiques", statsRouter)
+  .route("/budget", budgetRouter)
   .route("/societes", companiesRouter)
   .route("/forms", salesForms)
   .route("/forms", opsForms)
