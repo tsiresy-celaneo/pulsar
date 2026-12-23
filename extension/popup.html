@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Pulsar</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Pulsar</h1>
+    <p id="status" role="status">Vérification…</p>
+  </header>
+
+  <section id="capture" hidden>
+    <h2>Profil capturé</h2>
+    <form id="profile" autocomplete="off">
+      <label>Prénom <input name="firstName"></label>
+      <label>Nom <input name="lastName"></label>
+      <label>Poste <input name="jobTitle"></label>
+      <label>Société <input name="company"></label>
+      <label>Ville <input name="city"></label>
+      <label>Email <input name="email" type="email"></label>
+      <label>Téléphone <input name="phone" type="tel"></label>
+      <label>Adresse du profil <input name="profileUrl" type="url"></label>
+      <label>Note (sélection de texte) <textarea name="note" rows="3" maxlength="2000"></textarea></label>
+    </form>
+    <div class="actions">
+      <button type="button" id="lead">Créer un lead</button>
+      <button type="button" id="candidat">Ajouter un candidat</button>
+      <button type="button" id="attach-open">Rattacher à une société</button>
+    </div>
+    <div id="attach" hidden>
+      <label>Société existante <input id="company-q" type="search" placeholder="Nom ou domaine (2 lettres min.)"></label>
+      <ul id="companies"></ul>
+    </div>
+    <p id="result" role="status"></p>
+  </section>
+
+  <details id="settings">
+    <summary>Connexion à Pulsar</summary>
+    <form id="config" autocomplete="off">
+      <label>Adresse de Pulsar <input name="baseUrl" type="url" placeholder="https://pulsar.exemple.fr" required></label>
+      <label>Jeton personnel <input name="token" type="password" placeholder="pxt_…" autocomplete="off"></label>
+      <div class="actions">
+        <button type="submit">Enregistrer et tester</button>
+        <button type="button" id="logout" class="secondary">Oublier le jeton</button>
+      </div>
+      <p id="config-error" role="alert"></p>
+    </form>
+  </details>
+
+  <script src="lib/config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

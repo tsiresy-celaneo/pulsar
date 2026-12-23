@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Pulsar",
+  "description": "Capture un profil (LinkedIn ou page web) vers Pulsar : lead, candidat ou contact d’une société.",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnaES8l7Ee6OvPr+z2gosqSXKc7t+uITMLyDhXtLgDoSHzd1Te3ohZX8Pi5tNcOdCAnYhvavsjmA7sq/ZqPyFRNWQORsqPnfMSCsgJJ0iBihqhMlJ3rsczT1JcQp4UOBXWFFviBOH4mleEqngZKwClWOgmUQUYy/xOIFlCFIO8R4LoxsmNEb6fa8hQcuOVkHhl8iaEk/Vy8pg5zLR0xebrDVhafplMobPHFKy8bNuJ3rB/1b8EgvdDmw7p/kp2vKoZeeldjVQlPN7HwqHKF8+809ik3O1d8pTd9Pw/1J3yQdD1iI6xuKXzRoU2sguu4gvjMAeaBNOT8o2I0AQ7EjpmQIDAQAB",
+  "minimum_chrome_version": "110",
+  "action": {
+    "default_title": "Pulsar",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}
