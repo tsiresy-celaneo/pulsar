@@ -8,7 +8,6 @@ import { DEAL_STAGES, type DealStage } from "@/domain/solution-pipeline";
 import { formatEuros } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { addDeal } from "./actions";
 
 export default async function DealsPage() {
   const user = await requireAccess("solution");
@@ -35,7 +34,7 @@ export default async function DealsPage() {
         </Block>
         {can(user, "solution", "write") && (
           <Block title="Nouvelle affaire">
-            <ActionForm action={addDeal} submit="Créer l’affaire"><DealFields /></ActionForm>
+            <ActionForm action="solution/addDeal" submit="Créer l’affaire"><DealFields /></ActionForm>
           </Block>
         )}
       </div>

@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSubmit } from "@/components/action-form";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { review } from "./actions";
 
 export function PieceDecision({ id, userId }: { id: number; userId: string }) {
-  const [error, action, pending] = useActionState(review, "");
+  const [error, action, pending] = useSubmit("dossiers/review");
   return (
     <form action={action} className="grid gap-1">
       <input type="hidden" name="id" value={id} />

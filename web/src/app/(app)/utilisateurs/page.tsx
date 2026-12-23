@@ -1,15 +1,12 @@
 import { asc, isNull } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
-import { ConfirmButton } from "@/components/confirm-button";
 import { PageHeader, Pill } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/db";
 import { account, reporting, user } from "@/db/schema";
 import { ROLES, type Role } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { assignManager, resendInvitation, resetTotp, setActive } from "./actions";
 import { NewUser } from "./new-user";
 
 export default async function UsersPage() {
@@ -34,7 +31,7 @@ export default async function UsersPage() {
                     <TableCell><b className="block">{u.name}</b><span className="text-muted-foreground">{u.email}</span></TableCell>
                     <TableCell className="whitespace-normal">{u.roles.map((r) => ROLES[r as Role] ?? r).join(", ")}</TableCell>
                     <TableCell>
-                      <ActionForm key={managerOf.get(u.id) ?? "none"} action={assignManager} submit="Rattacher" className="grid gap-1">
+                      <ActionForm key={managerOf.get(u.id) ?? "none"} action="utilisateurs/assignManager" submit="Rattacher" className="grid gap-1">
                         <input type="hidden" name="id" value={u.id} />
                         <select name="managerId" aria-label={`Responsable de ${u.name}`} defaultValue={managerOf.get(u.id) ?? ""} className="h-8 rounded-lg border border-input bg-card px-2 text-sm">
                           <option value="">Aucun</option>
@@ -43,17 +40,16 @@ export default async function UsersPage() {
                       </ActionForm>
                     </TableCell>
                     <TableCell>{!u.active ? <Pill tone="slate">Désactivé</Pill> : activated.has(u.id) ? <Pill tone="green">Actif</Pill> : (
-                        <form action={resendInvitation} className="grid justify-items-start gap-1">
+                        <ActionForm action="utilisateurs/resendInvitation" submit="Renvoyer l’invitation" variant="link" size="sm" className="grid justify-items-start gap-1">
                           <input type="hidden" name="id" value={u.id} />
                           <Pill tone="amber">Invité</Pill>
-                          <Button variant="link" size="sm" className="h-auto p-0">Renvoyer l’invitation</Button>
-                        </form>
+                        </ActionForm>
                       )}</TableCell>
                     <TableCell>
                       {actor.roles.includes("SA") && u.id !== actor.id && u.twoFactorEnabled ? (
                         <details>
                           <summary className="cursor-pointer font-bold text-green-ink">Réinitialiser</summary>
-                          <ActionForm action={resetTotp} submit="Confirmer" className="mt-2 grid gap-2">
+                          <ActionForm action="utilisateurs/resetTotp" submit="Confirmer" className="mt-2 grid gap-2">
                             <input type="hidden" name="id" value={u.id} />
                             <input name="reason" required aria-label={`Motif pour ${u.name}`} placeholder="Motif" className="h-8 w-36 rounded-lg border border-input bg-card px-2 text-sm" />
                           </ActionForm>
@@ -62,11 +58,10 @@ export default async function UsersPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       {u.id !== actor.id && (
-                        <form action={setActive}>
+                        <ActionForm action="utilisateurs/setActive" variant="outline" size="sm" className="grid justify-items-end gap-1" submit={u.active ? "Désactiver" : "Réactiver"} confirm={u.active ? `Désactiver ${u.name} ? Ses sessions seront fermées.` : `Réactiver ${u.name} ?`}>
                           <input type="hidden" name="id" value={u.id} />
                           <input type="hidden" name="active" value={String(!u.active)} />
-                          <ConfirmButton variant="outline" size="sm" message={u.active ? `Désactiver ${u.name} ? Ses sessions seront fermées.` : `Réactiver ${u.name} ?`}>{u.active ? "Désactiver" : "Réactiver"}</ConfirmButton>
-                        </form>
+                        </ActionForm>
                       )}
                     </TableCell>
                   </TableRow>

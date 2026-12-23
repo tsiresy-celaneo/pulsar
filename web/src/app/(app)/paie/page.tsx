@@ -8,7 +8,6 @@ import { payrollRecap, pendingRectifications } from "@/domain/payroll";
 import { formatCents } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
-import { enter, rectified } from "./actions";
 
 export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ mois?: string }> }) {
   await requireAccess("paie");
@@ -36,7 +35,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                   monthLabel(r.month),
                   r.kind === "paie" ? "Paie (jours)" : "Titres-restaurant",
                   `${r.delta > 0 ? "+" : ""}${r.delta.toLocaleString("fr-FR")}`,
-                  <ActionForm key="f" action={rectified} submit="Rectificatif fait" className="flex flex-col gap-1"><input type="hidden" name="id" value={r.id} /></ActionForm>,
+                  <ActionForm key="f" action="paie/rectified" submit="Rectificatif fait" className="flex flex-col gap-1"><input type="hidden" name="id" value={r.id} /></ActionForm>,
                 ],
               }))}
             />
@@ -56,7 +55,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
                 formatCents(r.expensesCents),
                 formatCents(r.commissionCents),
                 r.entered ? <Pill key="p" tone="green">Saisi</Pill> : r.days === null && r.needsSheet ? "—" : (
-                  <ActionForm key={`${r.userId}-${month}`} action={enter} submit="Marquer saisi" className="flex flex-col gap-1">
+                  <ActionForm key={`${r.userId}-${month}`} action="paie/enter" submit="Marquer saisi" className="flex flex-col gap-1">
                     <input type="hidden" name="userId" value={r.userId} />
                     <input type="hidden" name="month" value={month} />
                   </ActionForm>

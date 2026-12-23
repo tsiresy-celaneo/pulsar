@@ -1,12 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSubmit } from "@/components/action-form";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
-import { saveSheet } from "./actions";
 
 export function SheetForm({ children, freelance }: { children: React.ReactNode; freelance?: boolean }) {
-  const [error, action, pending] = useActionState(saveSheet, "");
+  const [error, action, pending] = useSubmit("cra/saveSheet");
   return (
     // key : React réinitialise le formulaire après une action ; les valeurs enregistrées reviennent du serveur.
     <form action={action} className="grid gap-3">

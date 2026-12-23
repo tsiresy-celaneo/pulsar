@@ -1,14 +1,30 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 
-export type FormAction = (previous: string, form: FormData) => Promise<string>;
+/**
+ * Envoie le formulaire à l'API Hono (POST /api/forms/<to>) ; "" = succès.
+ * Succès : rafraîchit la page, ou va à l'adresse renvoyée par l'API.
+ */
+export function useSubmit(to: string) {
+  const router = useRouter();
+  return useActionState(async (_: string, form: FormData) => {
+    const res = await fetch(`/api/forms/${to}`, { method: "POST", body: form });
+    const body: { error?: string; redirect?: string } = await res.json().catch(() => ({}));
+    if (!res.ok) return body.error === "introuvable" ? "Action non autorisée." : body.error ?? "Erreur serveur.";
+    if (body.error) return body.error;
+    if (body.redirect) router.push(body.redirect);
+    else router.refresh();
+    return "";
+  }, "");
+}
 
 /** Formulaire branché sur une action serveur qui retourne un message de refus ; "" = succès, confirmé à l'écran. */
-export function ActionForm({ action, submit, className, confirm, children }: { action: FormAction; submit: string; className?: string; confirm?: string; children?: React.ReactNode }) {
-  const [error, formAction, pending] = useActionState(action, "");
+export function ActionForm({ action, submit, className, confirm, variant, size, children }: { action: string; submit: string; className?: string; confirm?: string; variant?: "outline" | "link"; size?: "sm"; children?: React.ReactNode }) {
+  const [error, formAction, pending] = useSubmit(action);
   const [saved, setSaved] = useState(false);
   const was = useRef(false);
   useEffect(() => {
@@ -29,7 +45,7 @@ export function ActionForm({ action, submit, className, confirm, children }: { a
       <div className="col-span-full grid gap-2">
         <FormError message={error} />
         {saved && <p role="status" className="rounded-lg bg-mint-2 px-3 py-2 text-green-ink">Enregistré.</p>}
-        <Button type="submit" disabled={pending} className="justify-self-start">{pending ? "En cours…" : submit}</Button>
+        <Button type="submit" variant={variant} size={size} disabled={pending} className="justify-self-start">{pending ? "En cours…" : submit}</Button>
       </div>
     </form>
   );

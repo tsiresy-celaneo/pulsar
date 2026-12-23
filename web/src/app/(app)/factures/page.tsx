@@ -7,7 +7,6 @@ import { LEVELS } from "@/domain/dunning-rules";
 import { listInvoices, receivablesSummary } from "@/domain/receivables";
 import { formatCents, formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { pause, pay, remind } from "./actions";
 
 const STATUS = { non_payee: ["sky", "Non payée"], partielle: ["amber", "Partiellement payée"], soldee: ["green", "Soldée"] } as const;
 
@@ -18,7 +17,7 @@ export default async function ReceivablesPage() {
   return (
     <>
       <PageHeader eyebrow="Finance" title="Encaissements" sub={`Encours ${formatCents(summary.open)} TTC · échu ${formatCents(summary.overdue)} · délai moyen ${summary.dso ?? "—"} j`}>
-        <ActionForm action={remind} submit="Envoyer les relances du jour" className="flex flex-col gap-1" />
+        <ActionForm action="factures/remind" submit="Envoyer les relances du jour" className="flex flex-col gap-1" />
       </PageHeader>
       <div className="grid gap-4">
         {invoices.length === 0 && <Block><p className="py-4 text-center text-muted-foreground">Aucune facture lue dans Pennylane.</p></Block>}
@@ -39,12 +38,12 @@ export default async function ReceivablesPage() {
                   <details className="mt-3">
                     <summary className="cursor-pointer font-bold text-green-ink">Encaisser ou suspendre les relances</summary>
                     <div className="mt-3 grid gap-4 md:grid-cols-2">
-                      <ActionForm action={pay} submit="Enregistrer l’encaissement" key={`pay-${i.paidCents}`}>
+                      <ActionForm action="factures/pay" submit="Enregistrer l’encaissement" key={`pay-${i.paidCents}`}>
                         <input type="hidden" name="id" value={i.id} />
                         <Field label="Date" name="paidOn" type="date" defaultValue={today()} required />
                         <Field label="Montant TTC (€)" name="amount" inputMode="decimal" defaultValue={(i.totalCents - i.paidCents) / 100} required />
                       </ActionForm>
-                      <ActionForm action={pause} submit="Suspendre">
+                      <ActionForm action="factures/pause" submit="Suspendre">
                         <input type="hidden" name="companyId" value={i.companyId} />
                         <Field label="Jusqu’au" name="until" type="date" required />
                         <Field label="Motif" name="reason" required />

@@ -6,7 +6,6 @@ import { listPurchaseOrders } from "@/domain/suppliers";
 import { formatCents, formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
-import { sendInvoice } from "./actions";
 
 export default async function MyPurchaseOrders() {
   const user = await requireAccess("portail");
@@ -24,7 +23,7 @@ export default async function MyPurchaseOrders() {
                 {o.paidOn ? <Pill tone="green">Payée le {formatDate(o.paidOn)}</Pill> : o.invoiceNumber ? <Pill tone="sky">Facture {o.invoiceNumber} reçue</Pill> : <Pill tone="amber">Facture attendue</Pill>}
               </p>
               {!o.paidOn && (
-                <ActionForm action={sendInvoice} submit="Déposer ma facture" className="mt-3 grid gap-3 md:max-w-md md:grid-cols-2">
+                <ActionForm action="mes-bons/sendInvoice" submit="Déposer ma facture" className="mt-3 grid gap-3 md:max-w-md md:grid-cols-2">
                   <input type="hidden" name="id" value={o.id} />
                   <Field label="Numéro de facture" name="number" required />
                   <Field label="Montant HT (€)" name="amount" inputMode="decimal" defaultValue={o.amountCents / 100} required />

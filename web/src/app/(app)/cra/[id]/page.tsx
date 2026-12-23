@@ -10,7 +10,6 @@ import { timesheet } from "@/db/schema";
 import { sheetContext } from "@/domain/timesheets";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
-import { correct } from "../actions";
 
 export default async function CorrectionPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAccess("cra-admin", "write");
@@ -23,7 +22,7 @@ export default async function CorrectionPage({ params }: { params: Promise<{ id:
     <>
       <PageHeader eyebrow={`Correction · version ${row.version + 1}`} title={`${context.contract.person} · ${monthLabel(row.month)}`} sub="La version actuelle reste conservée." />
       <Block>
-        <ActionForm action={correct} submit="Enregistrer la correction" className="grid gap-3">
+        <ActionForm action="cra/correct" submit="Enregistrer la correction" className="grid gap-3">
           <input type="hidden" name="id" value={row.id} />
           <input type="hidden" name="month" value={row.month} />
           <DayGrid expected={context.expected} absences={context.absences} days={row.days} />

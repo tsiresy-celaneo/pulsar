@@ -11,7 +11,6 @@ import { formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { addCandidate } from "./actions";
 
 export default async function CandidatesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const user = await requireAccess("candidats");
@@ -49,7 +48,7 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
         </Block>
         {can(user, "candidats", "write") && (
           <Block title="Ajouter un candidat">
-            <ActionForm action={addCandidate} submit="Ajouter">
+            <ActionForm action="candidats/add" submit="Ajouter">
               <Field label="Prénom" name="firstName" required />
               <Field label="Nom" name="lastName" required />
               <Field label="Titre" name="title" required />

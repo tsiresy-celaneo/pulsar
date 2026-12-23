@@ -15,7 +15,6 @@ import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { changeStatus, lose, position, qualify } from "../actions";
 import { Delay, StagePill } from "../need-badges";
 
 export default async function NeedPage({ params }: { params: Promise<{ id: string }> }) {
@@ -53,7 +52,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader eyebrow={`Besoin ESN · ${needRef(need.id)}`} title={need.title} sub={need.exclusive ? "Exclusivité" : undefined}>
         {write && need.stage === "recu" && (
-          <ActionForm action={qualify} submit="Qualifier le besoin" className="flex">
+          <ActionForm action="besoins/qualify" submit="Qualifier le besoin" className="flex">
             <input type="hidden" name="id" value={need.id} />
           </ActionForm>
         )}
@@ -78,7 +77,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
                 p.title,
                 <Pill key="s" tone={POSITIONING_STATUS[p.status as PositioningStatus].tone}>{POSITIONING_STATUS[p.status as PositioningStatus].label}</Pill>,
                 ...(writePositioning ? [p.status === "signe" ? "—" : (
-                  <ActionForm key="f" action={changeStatus} submit="Valider" className="flex items-end gap-2">
+                  <ActionForm key="f" action="besoins/changeStatus" submit="Valider" className="flex items-end gap-2">
                     <input type="hidden" name="id" value={p.id} />
                     <input type="hidden" name="needId" value={need.id} />
                     <select name="status" aria-label={`Statut de ${p.first} ${p.last}`} defaultValue={p.status} className="h-8 rounded-lg border border-input bg-card px-2 text-sm">
@@ -93,7 +92,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
             available.length === 0 ? (
               <p className="mt-3 text-muted-foreground">Aucun autre candidat dans la <Link className="underline" href="/candidats">CVthèque</Link>.</p>
             ) : (
-              <ActionForm action={position} submit="Positionner" className="mt-4 grid gap-3 md:max-w-sm">
+              <ActionForm action="besoins/position" submit="Positionner" className="mt-4 grid gap-3 md:max-w-sm">
                 <input type="hidden" name="needId" value={need.id} />
                 <SelectField label="Candidat" name="candidateId" required empty="Choisir…" options={available.map((c) => [c.id, `${c.firstName} ${c.lastName} · ${c.title}`])} />
               </ActionForm>
@@ -102,7 +101,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
         </Block>
         {write && !closed && (
           <Block title="Marquer perdu">
-            <ActionForm action={lose} submit="Marquer perdu" confirm="Marquer ce besoin comme perdu ? Cette action clôt le besoin." className="grid gap-3 md:max-w-sm">
+            <ActionForm action="besoins/lose" submit="Marquer perdu" confirm="Marquer ce besoin comme perdu ? Cette action clôt le besoin." className="grid gap-3 md:max-w-sm">
               <input type="hidden" name="id" value={need.id} />
               <SelectField label="Motif" name="reason" required empty="Choisir…" options={LOSS_REASONS.map((r) => [r, r])} />
             </ActionForm>

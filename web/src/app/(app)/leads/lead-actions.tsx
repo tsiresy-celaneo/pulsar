@@ -1,12 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSubmit } from "@/components/action-form";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
-import { handleLead } from "../prospection/actions";
 
 export function LeadActions({ id, lists }: { id: number; lists: [number, string][] }) {
-  const [error, action, pending] = useActionState(handleLead, "");
+  const [error, action, pending] = useSubmit("prospection/handleLead");
   return (
     <form action={action} className="grid gap-1">
       <input type="hidden" name="id" value={id} />

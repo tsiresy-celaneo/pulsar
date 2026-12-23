@@ -9,7 +9,6 @@ import { expectedCents } from "@/domain/billing";
 import { formatCents, formatEuros } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 import { monthLabel } from "@/lib/timesheet-status";
-import { readPennylane } from "./actions";
 
 const STATUS = {
   prete: { label: "Prête", tone: "sky" },
@@ -60,7 +59,7 @@ export default async function BillingPage() {
               {p.status !== "facturee" && (
                 <details className="mt-2">
                   <summary className="cursor-pointer font-bold text-green-ink">Simuler la lecture de la facture Pennylane</summary>
-                  <ActionForm action={readPennylane} submit="Rapprocher" className="mt-3 grid gap-3 md:max-w-md md:grid-cols-2">
+                  <ActionForm action="facturation/reconcile" submit="Rapprocher" className="mt-3 grid gap-3 md:max-w-md md:grid-cols-2">
                     <input type="hidden" name="id" value={p.id} />
                     <Field label="Numéro Pennylane" name="number" required />
                     <Field label="Montant HT (€)" name="amount" type="number" step="0.01" defaultValue={expectedCents(p) / 100} required />

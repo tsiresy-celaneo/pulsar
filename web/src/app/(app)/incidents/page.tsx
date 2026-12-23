@@ -8,7 +8,6 @@ import { scopeOf, seesContract } from "@/domain/scope";
 import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { declareIncident, followIncident } from "./actions";
 
 export default async function IncidentsPage() {
   const user = await requireAccess("incidents");
@@ -32,7 +31,7 @@ export default async function IncidentsPage() {
                 formatDate(i.openedOn),
                 <Pill key="s" tone={i.status === "clos" ? "green" : i.late ? "coral" : "amber"}>{INCIDENT_STATUS[i.status as keyof typeof INCIDENT_STATUS]}{i.late ? " · plus de 30 j" : ""}</Pill>,
                 ...(write ? [i.status === "clos" ? "—" : (
-                  <ActionForm key={`${i.status}`} action={followIncident} submit="Mettre à jour" className="flex flex-wrap items-end gap-2">
+                  <ActionForm key={`${i.status}`} action="incidents/follow" submit="Mettre à jour" className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="id" value={i.id} />
                     <select name="status" aria-label={`Statut de ${i.title}`} defaultValue={i.status} className="h-8 rounded-lg border border-input bg-card px-2 text-sm">
                       {Object.entries(INCIDENT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -46,7 +45,7 @@ export default async function IncidentsPage() {
         </Block>
         {write && contracts.length > 0 && (
           <Block title="Déclarer un incident">
-            <ActionForm action={declareIncident} submit="Déclarer">
+            <ActionForm action="incidents/declare" submit="Déclarer">
               <SelectField label="Mission" name="contractId" options={contracts.map((c) => [c.id, `${c.number} · ${c.person} · ${c.company}`])} />
               <Field label="Description" name="title" required />
             </ActionForm>

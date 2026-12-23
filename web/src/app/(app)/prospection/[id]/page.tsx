@@ -6,7 +6,6 @@ import { PageHeader, Pill } from "@/components/page-header";
 import { listStatus, OUTCOMES, queue, type Outcome } from "@/domain/call-rules";
 import { listDetail } from "@/domain/prospecting";
 import { requireAccess } from "@/lib/session";
-import { call, urgent } from "../actions";
 
 export default async function CallModePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAccess("prospection");
@@ -30,7 +29,7 @@ export default async function CallModePage({ params }: { params: Promise<{ id: s
                 {next.calls > 0 && <span className="text-muted-foreground">{next.calls} appel(s) · {OUTCOMES[next.outcome as Outcome].label}</span>}
               </p>
               {next.notes && <p className="mb-3 rounded-lg bg-muted px-3 py-2">{next.notes}</p>}
-              <ActionForm key={`${next.id}-${next.calls}`} action={call} submit="Enregistrer l’issue">
+              <ActionForm key={`${next.id}-${next.calls}`} action="prospection/call" submit="Enregistrer l’issue">
                 <input type="hidden" name="id" value={next.id} />
                 <input type="hidden" name="listId" value={list.id} />
                 <SelectField label="Issue de l’appel" name="outcome" required empty="Choisir…" options={Object.entries(OUTCOMES).map(([k, o]) => [k, `${o.label} (${o.again ? "à rappeler" : "clôture"})`])} />
@@ -51,7 +50,7 @@ export default async function CallModePage({ params }: { params: Promise<{ id: s
                 <b key="n">{p.firstName} {p.lastName}</b>, p.companyName, p.phone,
                 p.outcome ? OUTCOMES[p.outcome as Outcome].label : "Pas encore appelé",
                 p.calls,
-                <ActionForm key={`${p.urgent}`} action={urgent} submit={p.urgent ? "Retirer l’urgence" : "Marquer urgent"} className="flex flex-col gap-1">
+                <ActionForm key={`${p.urgent}`} action="prospection/urgent" submit={p.urgent ? "Retirer l’urgence" : "Marquer urgent"} className="flex flex-col gap-1">
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="listId" value={list.id} />
                   <input type="hidden" name="urgent" value={String(!p.urgent)} />

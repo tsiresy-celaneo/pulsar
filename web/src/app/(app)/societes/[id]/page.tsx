@@ -8,7 +8,6 @@ import { db } from "@/db";
 import { company, contact } from "@/db/schema";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { addContact } from "../actions";
 
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAccess("societes");
@@ -30,7 +29,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         </Block>
         {can(user, "societes", "write") && (
           <Block title="Nouveau contact">
-            <ActionForm action={addContact} submit="Ajouter le contact">
+            <ActionForm action="societes/addContact" submit="Ajouter le contact">
               <input type="hidden" name="companyId" value={c.id} />
               <Field label="Prénom" name="firstName" required />
               <Field label="Nom" name="lastName" required />

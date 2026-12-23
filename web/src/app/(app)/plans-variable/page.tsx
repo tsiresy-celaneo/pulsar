@@ -10,7 +10,6 @@ import { commissions } from "@/domain/commissions";
 import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
-import { addPlan, validate } from "./actions";
 
 export default async function PlansPage() {
   await requireAccess("plans-variable");
@@ -26,7 +25,7 @@ export default async function PlansPage() {
             lines={await commissions()}
             showName
             action={(l) => (l.status === "acquise" ? (
-              <ActionForm key="f" action={validate} submit="Valider la prime" className="flex flex-col gap-1"><input type="hidden" name="id" value={l.preInvoiceId} /></ActionForm>
+              <ActionForm key="f" action="plans-variable/validate" submit="Valider la prime" className="flex flex-col gap-1"><input type="hidden" name="id" value={l.preInvoiceId} /></ActionForm>
             ) : "—")}
           />
         </Block>
@@ -38,7 +37,7 @@ export default async function PlansPage() {
           />
         </Block>
         <Block title="Nouveau plan">
-          <ActionForm action={addPlan} submit="Créer le plan">
+          <ActionForm action="plans-variable/add" submit="Créer le plan">
             <SelectField label="Bénéficiaire" name="userId" required empty="Choisir…" options={people.filter((u) => u.active && can(u, "ma-variable")).map((u) => [u.id, u.name])} />
             <Field label="À partir du" name="startDate" type="date" required />
             <Field label="Marge minimum par mission (%)" name="minMargin" type="number" min={0} step="0.1" defaultValue={15} />

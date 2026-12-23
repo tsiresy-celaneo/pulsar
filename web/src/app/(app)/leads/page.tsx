@@ -6,7 +6,6 @@ import { listStatus } from "@/domain/call-rules";
 import { LEAD_SOURCES, listLeads, listsFor } from "@/domain/prospecting";
 import { formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
-import { newLead } from "../prospection/actions";
 import { LeadActions } from "./lead-actions";
 
 const STATUS = { a_traiter: ["coral", "À traiter"], traite: ["green", "Traité"], archive: ["slate", "Archivé"] } as const;
@@ -37,7 +36,7 @@ export default async function LeadsPage() {
           />
         </Block>
         <Block title="Ajouter un lead">
-          <ActionForm action={newLead} submit="Ajouter le lead">
+          <ActionForm action="prospection/newLead" submit="Ajouter le lead">
             <Field label="Prénom" name="firstName" required />
             <Field label="Nom" name="lastName" required />
             <Field label="Société" name="companyName" required />
