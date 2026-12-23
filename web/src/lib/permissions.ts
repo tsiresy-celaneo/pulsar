@@ -64,6 +64,15 @@ const RULES = {
   utilisateurs: { read: ["AD"], write: ["AD"] },
   /** Écran de statistiques ; chaque indicateur reste soumis au droit de son domaine (marges, planning, besoins...). */
   statistiques: { read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "COS"], write: [] },
+  /** Documents réglementaires de la société (E-56) : tous consultent, l'ADV et l'administrateur déposent. */
+  "documents-societe": { read: ["AD", "ADV", "CO", "BU", "DL", "DD"], write: ["AD", "ADV"] },
+  /** Messagerie interne : tout compte interne (pas le freelance) ; la visibilité d'un fil est celle de ses participants, jamais un rôle. */
+  messagerie: {
+    read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+    write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
+  },
+  /** Onboarding des nouveaux salariés : RH (AD, ADV) pilote ; un manager suit ses nouveaux arrivants ; le salarié voit le sien par « Mon onboarding ». */
+  onboarding: { read: ["AD", "ADV", "MGR"], write: ["AD", "ADV"] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -78,7 +87,7 @@ export function can(user: WithRoles, feature: Feature, level: Level = "read") {
 
 type NavItem = { href: string; label: string; feature?: Feature };
 const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "", items: [{ href: "/", label: "Ma journée" }] },
+  { group: "", items: [{ href: "/", label: "Ma journée" }, { href: "/messages", label: "Messagerie", feature: "messagerie" }] },
   { group: "Commercial", items: [
     { href: "/societes", label: "Sociétés", feature: "societes" },
     { href: "/prospection", label: "Listes d’appels", feature: "prospection" },
@@ -100,8 +109,10 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/frais", label: "Validation des frais", feature: "frais" },
     { href: "/paie", label: "Éléments de paie", feature: "paie" },
     { href: "/dossiers", label: "Dossiers salariés", feature: "dossiers" },
+    { href: "/onboarding", label: "Onboarding", feature: "onboarding" },
     { href: "/echeances", label: "Échéances RH", feature: "echeances" },
     { href: "/materiel", label: "Matériel", feature: "materiel" },
+    { href: "/documents-societe", label: "Documents de la société", feature: "documents-societe" },
   ] },
   { group: "Finance", items: [
     { href: "/facturation", label: "Facturation", feature: "facturation" },
@@ -122,6 +133,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/mes-conges", label: "Mes congés", feature: "mon-cra" },
     { href: "/mes-frais", label: "Mes frais", feature: "mon-cra" },
     { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
+    { href: "/mon-onboarding", label: "Mon onboarding", feature: "mon-cra" },
     { href: "/ma-variable", label: "Ma variable", feature: "ma-variable" },
   ] },
   { group: "Administration", items: [

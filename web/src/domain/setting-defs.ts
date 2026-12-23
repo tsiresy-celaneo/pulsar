@@ -16,6 +16,8 @@ export const SETTINGS: SettingDef[] = [
   { key: "dunning.niveau_2", group: "Relances de factures", label: "Relance niveau 2", unit: "jours après", default: after("niveau_2"), min: 1, max: 90, integer: true },
   { key: "dunning.niveau_3", group: "Relances de factures", label: "Relance niveau 3", unit: "jours après", default: after("niveau_3"), min: 1, max: 120, integer: true },
   { key: "dunning.mise_en_demeure", group: "Relances de factures", label: "Mise en demeure", unit: "jours après", default: after("mise_en_demeure"), min: 1, max: 180, integer: true },
+  { key: "documents.alert_days", group: "Documents de la société", label: "Pré-alerte avant péremption d’un document", unit: "jours avant", default: 15, min: 0, max: 90, integer: true },
+  { key: "documents.fiscal_months", group: "Documents de la société", label: "Validité de l’attestation fiscale", unit: "mois", default: 12, min: 1, max: 36, integer: true },
   { key: "budget.alert_threshold", group: "Budget", label: "Seuil d’alerte d’écart budget", unit: "% d’écart", default: 10, min: 0, max: 100, integer: false },
 ];
 

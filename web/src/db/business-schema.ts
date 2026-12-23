@@ -572,3 +572,78 @@ export const fixedCharge = pgTable("fixed_charge", {
   toMonth: text("to_month"),
   createdBy: text("created_by").notNull(),
 });
+
+/** Document réglementaire de la société : chaque dépôt est une version, rien n'est supprimé ; la dernière version d'un type est « en vigueur ». */
+export const companyDocument = pgTable("company_document", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(),
+  issuedOn: date("issued_on").notNull(),
+  expiresOn: date("expires_on"),
+  fileName: text("file_name").notNull(),
+  storedName: text("stored_name").notNull(),
+  uploadedBy: text("uploaded_by").notNull(),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});
+
+/** Messagerie interne : un fil n'est visible que de ses participants (lignes de `thread_participant`). */
+export const thread = pgTable("thread", {
+  id: serial("id").primaryKey(),
+  subject: text("subject").notNull(),
+  createdBy: text("created_by").notNull(),
+  /** Lien facultatif vers une entité : besoin, contrat ou candidat. */
+  entityType: text("entity_type"),
+  entityId: integer("entity_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** `lastReadId` : dernier message lu par ce participant (0 = rien lu). */
+export const threadParticipant = pgTable("thread_participant", {
+  threadId: integer("thread_id").notNull().references(() => thread.id),
+  userId: text("user_id").notNull(),
+  lastReadId: integer("last_read_id").default(0).notNull(),
+}, (t) => [uniqueIndex("thread_participant_uq").on(t.threadId, t.userId)]);
+
+export const threadMessage = pgTable("thread_message", {
+  id: serial("id").primaryKey(),
+  threadId: integer("thread_id").notNull().references(() => thread.id),
+  authorId: text("author_id").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Modèle de la checklist d'onboarding : une ligne par étape modifiée (1 à 15) ; sans ligne, la valeur par défaut du code. */
+export const onboardingTemplateStep = pgTable("onboarding_template_step", {
+  position: integer("position").primaryKey(),
+  label: text("label").notNull(),
+  owner: text("owner").notNull(),
+  /** Échéance en jours par rapport à la date d'arrivée (négatif = avant). */
+  dueOffsetDays: integer("due_offset_days").notNull(),
+  blocking: boolean("blocking").notNull(),
+  /** Pièce du dossier salarié, ou « dossier » (complet), que l'étape exige. */
+  link: text("link"),
+});
+
+export const onboarding = pgTable("onboarding", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().unique(),
+  arrivalOn: date("arrival_on").notNull(),
+  managerId: text("manager_id"),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedOn: date("completed_on"),
+});
+
+/** Copie figée du modèle à la création : modifier le modèle ne touche pas un onboarding en cours. */
+export const onboardingStep = pgTable("onboarding_step", {
+  id: serial("id").primaryKey(),
+  onboardingId: integer("onboarding_id").notNull().references(() => onboarding.id),
+  position: integer("position").notNull(),
+  label: text("label").notNull(),
+  owner: text("owner").notNull(),
+  dueOn: date("due_on").notNull(),
+  blocking: boolean("blocking").notNull(),
+  link: text("link"),
+  status: text("status").default("a_faire").notNull(),
+  doneOn: date("done_on"),
+  doneBy: text("done_by"),
+}, (t) => [uniqueIndex("onboarding_step_uq").on(t.onboardingId, t.position)]);

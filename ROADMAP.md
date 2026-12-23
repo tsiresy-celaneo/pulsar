@@ -31,7 +31,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [ ] Extension Chrome
 - [ ] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle
 - [x] Trésorerie prévisionnelle 3 mois, compte de résultat prévisionnel mensuel et budget annuel (reste : découpage par BU, versions de budget figées)
-- [ ] Documents réglementaires de la société, messagerie, onboarding en 15 étapes
+- [x] Documents réglementaires de la société, messagerie, onboarding en 15 étapes (reste : envoi des documents par email, fenêtre bloquante à la connexion, formulaire d’accueil du salarié et signature, pièces jointes de la messagerie)
 - [x] Paramètres et référentiels administrables (reste : modèles de documents, connecteurs, tags et certifications, statuts)
 - [x] Statistiques (reste : comparaison d'équipes, statistiques par liste d'appels, objectifs)
 - [ ] Design complet de la maquette (onglets, calques, tableaux triables et paginés)

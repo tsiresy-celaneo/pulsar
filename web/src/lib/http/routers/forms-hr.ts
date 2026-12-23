@@ -4,8 +4,12 @@ import { daysFromForm } from "@/components/day-grid";
 import { db } from "@/db";
 import { account, session, user as userTable } from "@/db/schema";
 import { resetSecondFactor } from "@/domain/accounts";
+import { depositCompanyDocument } from "@/domain/company-documents";
 import { depositPiece, grantWaiver, reviewPiece, setNationality } from "@/domain/dossiers";
 import { addExpense, decideExpense } from "@/domain/expenses";
+import { createThread, reply } from "@/domain/messages";
+import { completeStep, saveTemplate, startOnboarding } from "@/domain/onboarding";
+import { LINKS, OWNERS, STEP_COUNT, type Link, type Owner } from "@/domain/onboarding-rules";
 import { decideLeave, markReported, requestLeave } from "@/domain/leaves";
 import { setManager } from "@/domain/scope";
 import { controlTimesheet, correctTimesheet, lockTimesheet, refuseTimesheet, saveTimesheet } from "@/domain/timesheets";
@@ -58,6 +62,39 @@ export const hrForms = new Hono<AppEnv>()
       fileName: file instanceof File ? file.name : "", bytes: file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array(),
     });
   }))
+  // Documents réglementaires de la société
+  .post("/documents-societe/deposit", access("documents-societe", "write"), form(async (user, f) => {
+    const file = f.get("file");
+    await depositCompanyDocument(user.id, {
+      type: text(f, "type"), issuedOn: text(f, "issuedOn"), expiresOn: text(f, "expiresOn") || null,
+      fileName: file instanceof File ? file.name : "", bytes: (await bytesOf(f, "file")) ?? new Uint8Array(),
+    });
+  }))
+  // Messagerie interne : l'auteur est toujours l'utilisateur connecté.
+  .post("/messages/create", access("messagerie", "write"), form(async (user, f) => {
+    const created = await createThread(user, {
+      subject: text(f, "subject"), body: text(f, "body"), recipientIds: f.getAll("recipients").map(String),
+      entityType: text(f, "entityType") || undefined, entityId: Number(f.get("entityId")) || undefined,
+    });
+    return { redirect: `/messages/${created.id}` };
+  }))
+  .post("/messages/reply", access("messagerie", "write"), form(async (user, f) => { await reply(user, num(f, "threadId"), text(f, "body")); }))
+  // Onboarding : RH démarre et configure ; chaque responsable clôture ses étapes (droit contrôlé par le domaine).
+  .post("/onboarding/start", access("onboarding", "write"), form(async (user, f) => {
+    const created = await startOnboarding(user.id, { userId: text(f, "userId"), arrivalOn: text(f, "arrivalOn"), managerId: text(f, "managerId") || null });
+    return { redirect: `/onboarding/${created.id}` };
+  }))
+  .post("/onboarding/configure", access("onboarding", "write"), form(async (user, f) => {
+    await saveTemplate(user.id, Array.from({ length: STEP_COUNT }, (_, i) => {
+      const owner = text(f, `owner-${i + 1}`);
+      const link = text(f, `link-${i + 1}`);
+      return {
+        label: text(f, `label-${i + 1}`), owner: (owner in OWNERS ? owner : "") as Owner, offset: Number(text(f, `offset-${i + 1}`)),
+        blocking: !!f.get(`blocking-${i + 1}`), link: link ? ((link in LINKS ? link : "?") as Link) : null,
+      };
+    }));
+  }))
+  .post("/onboarding/step", form(async (user, f) => { await completeStep(user, num(f, "id"), text(f, "intent") === "skip" ? "ignoree" : "fait"); }))
   // Notes de frais
   .post("/frais/decide", access("frais", "write"), form(async (user, f) => { await decideExpense(user, num(f, "id"), accepted(f), text(f, "reason")); }))
   .post("/mes-frais/declare", access("mon-cra", "write"), form(async (user, f) => {

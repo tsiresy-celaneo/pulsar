@@ -6,12 +6,15 @@ import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { monthLabel, shiftMonth } from "@/lib/timesheet-status";
 import { expectedCents } from "./billing";
+import { companyDocumentAlerts } from "./company-documents";
 import { listContracts } from "./contract-list";
 import { today } from "./contracts";
 import { teamLeaves } from "./leaves";
 import { expensesToReview } from "./expenses";
 import { listDeadlines, listEquipment, listIncidents } from "./follow-up";
 import { daysBetween } from "./dunning-rules";
+import { onboardingTasks } from "./onboarding";
+import { unreadThreads } from "./messages";
 import { listNeeds } from "./need-list";
 import { pendingRectifications } from "./payroll";
 import { listInvoices } from "./receivables";
@@ -41,6 +44,18 @@ export async function myDay(user: Viewer) {
     for (const n of needs.filter((n) => n.late && n.stage !== "perdu" && (n.stage === "recu" || n.stage === "qualifie"))) {
       tasks.push({ key: `need-${n.id}`, title: `Besoin sans CV depuis ${n.delayHours} h ouvrées`, detail: `${n.title} · ${n.company} · ${needRef(n.id)}`, href: `/besoins/${n.id}`, action: "Positionner", tone: "coral" });
     }
+  }
+
+  if (can(user, "messagerie")) {
+    const unread = await unreadThreads(user);
+    if (unread.length) {
+      const messages = unread.reduce((n, t) => n + t.unread, 0);
+      tasks.push({ key: "messages", title: `${messages} message(s) non lu(s)`, detail: unread.map((t) => t.subject).join(", "), href: "/messages", action: "Lire", tone: "sky" });
+    }
+  }
+
+  for (const t of await onboardingTasks(user)) {
+    tasks.push({ key: t.key, title: t.title, detail: t.detail, href: t.href, action: "Ouvrir", tone: t.late ? "coral" : "amber" });
   }
 
   // Mon propre CRA : mois précédent puis mois en cours.
@@ -96,6 +111,13 @@ export async function myDay(user: Viewer) {
   if (can(user, "echeances")) {
     for (const d of (await listDeadlines(user)).filter((d) => !d.doneOn && daysBetween(today(), d.dueOn) <= 30)) {
       tasks.push({ key: `deadline-${d.id}`, title: d.overdue ? "Échéance RH dépassée" : "Échéance RH à venir", detail: `${d.name} · ${formatDate(d.dueOn)}`, href: "/echeances", action: "Voir", tone: d.overdue ? "coral" : "amber" });
+    }
+  }
+
+  if (can(user, "documents-societe", "write")) {
+    for (const d of await companyDocumentAlerts()) {
+      const late = d.standing === "perime";
+      tasks.push({ key: `company-doc-${d.id}`, title: late ? "Document de la société périmé" : "Document de la société bientôt périmé", detail: `${d.label} · échéance ${formatDate(d.expiresOn!)}`, href: "/documents-societe", action: "Déposer une version", tone: late ? "coral" : "amber" });
     }
   }
 

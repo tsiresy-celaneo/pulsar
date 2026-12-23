@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, GanttChart, Landmark, Briefcase, Building2, ChartColumn, CalendarCheck, CalendarDays, ClipboardList, Clock, Coins, FileSignature, FolderCheck, FolderOpen, Gift, HandCoins, History, House, IdCard, Inbox, Laptop, Layers, LogOut, Mail, Menu, Palmtree, Percent, Scale, Phone, Receipt, ReceiptText, ScrollText, SlidersHorizontal, Table2, TrendingUp, TriangleAlert, Truck, UsersRound, X, BookOpen, type LucideIcon } from "lucide-react";
+import { Banknote, GanttChart, Landmark, Briefcase, Building2, ChartColumn, CalendarCheck, CalendarDays, ClipboardList, Clock, Coins, FileSignature, FolderCheck, FolderOpen, Gift, HandCoins, History, House, IdCard, Inbox, Laptop, Layers, LogOut, Mail, ListChecks, Menu, MessagesSquare, Palmtree, Percent, Scale, Phone, Receipt, ReceiptText, ScrollText, SlidersHorizontal, Table2, TrendingUp, TriangleAlert, Truck, UserPlus, UsersRound, X, BookOpen, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth-client";
 const ICONS: Record<string, LucideIcon> = {
   "/": House, "/societes": Building2, "/prospection": Phone, "/leads": Inbox, "/besoins": Briefcase, "/forecast": TrendingUp,
   "/candidats": IdCard, "/solution": Layers, "/offres": BookOpen, "/contrats": FileSignature, "/incidents": TriangleAlert,
-  "/cra": Table2, "/conges": CalendarDays, "/frais": ReceiptText, "/paie": Coins, "/dossiers": FolderCheck, "/echeances": Clock, "/materiel": Laptop,
+  "/cra": Table2, "/conges": CalendarDays, "/frais": ReceiptText, "/paie": Coins, "/dossiers": FolderCheck, "/echeances": Clock, "/materiel": Laptop, "/onboarding": UserPlus, "/mon-onboarding": ListChecks, "/messages": MessagesSquare, "/documents-societe": Landmark,
   "/facturation": Banknote, "/factures": HandCoins, "/fournisseurs": Truck, "/marges": Percent, "/statistiques": ChartColumn, "/planning": GanttChart, "/tresorerie": Landmark, "/resultat-budget": Scale, "/plans-variable": SlidersHorizontal,
   "/mon-cra": CalendarCheck, "/mon-releve": ClipboardList, "/mes-bons": ScrollText, "/mes-conges": Palmtree, "/mes-frais": Receipt,
   "/mon-dossier": FolderOpen, "/ma-variable": Gift, "/utilisateurs": UsersRound, "/audit": History, "/emails": Mail,
