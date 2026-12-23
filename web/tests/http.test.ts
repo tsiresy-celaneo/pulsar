@@ -109,6 +109,16 @@ describe("API Hono : fichiers et exports", () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // BOM pour Excel
     expect(new TextDecoder().decode(bytes)).toContain("Salarié;");
   });
+  it("exporte les statistiques en CSV, selon le rôle, et refuse sans droit", async () => {
+    expect((await get("/api/statistiques", employee)).status).toBe(404);
+    const res = await get("/api/statistiques?periode=trimestre&ref=2026-10", sales);
+    expect([res.status, res.headers.get("content-type")]).toEqual([200, "text/csv; charset=utf-8"]);
+    expect(res.headers.get("content-disposition")).toContain("statistiques-trimestre-2026-10.csv");
+    const text = new TextDecoder().decode(await res.arrayBuffer());
+    expect(text).toContain("Indicateur;Période;Valeur");
+    expect(text).toContain("Chiffre d’affaires facturé;T4 2026");
+    expect(text).not.toContain("Encaissements");
+  });
   it("réserve le SEPA aux administrateurs, sans ligne payable : refus métier", async () => {
     expect((await post("/api/sepa", {}, sales)).status).toBe(403);
     const res = await post("/api/sepa", {}, admin);

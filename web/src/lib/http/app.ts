@@ -15,6 +15,7 @@ import { publicForms } from "./routers/forms-public";
 import { salesForms } from "./routers/forms-sales";
 import { payrollRouter } from "./routers/payroll";
 import { sepaRouter } from "./routers/sepa";
+import { statsRouter } from "./routers/stats";
 
 /**
  * API HTTP de Pulsar, montée sur /api (comme onehunt). Les formulaires postent leur FormData sur /api/forms/<ressource>/<action> ;
@@ -31,6 +32,7 @@ export const app = new Hono<AppEnv>()
   .route("/frais", expensesRouter)
   .route("/paie", payrollRouter)
   .route("/sepa", sepaRouter)
+  .route("/statistiques", statsRouter)
   .route("/societes", companiesRouter)
   .route("/forms", salesForms)
   .route("/forms", opsForms)
