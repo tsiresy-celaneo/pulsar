@@ -253,6 +253,13 @@
       "when": 1798067181743,
       "tag": "0035_long_screwball",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798068473136,
+      "tag": "0036_big_richard_fisk",
+      "breakpoints": true
     }
   ]
 }

@@ -28,7 +28,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Sourcing avancé : tags à niveaux, CV et format CELANEO, lien candidat, matching
 - [ ] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend
 - [x] Assistant IA et fonctions IA (reste : fournisseur réel, actions préparées, streaming)
-- [ ] Extension Chrome
+- [x] Extension Chrome (reste : panneau Gmail, fiche contact et relance depuis l’extension, domaines exclus, publication sur le Web Store)
 - [x] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle (reste : DUERP, canal de signalement, A1, budgets du CSE, recalcul à date)
 - [x] Trésorerie prévisionnelle 3 mois, compte de résultat prévisionnel mensuel et budget annuel (reste : découpage par BU, versions de budget figées)
 - [x] Documents réglementaires de la société, messagerie, onboarding en 15 étapes (reste : envoi des documents par email, fenêtre bloquante à la connexion, formulaire d’accueil du salarié et signature, pièces jointes de la messagerie)

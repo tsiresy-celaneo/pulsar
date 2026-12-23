@@ -6,6 +6,7 @@ import { addMilestone, issueInvoice, openSolutionIncident, payInvoice, reachMile
 import { createCandidateLink } from "@/domain/candidate-links";
 import { addNeedSkill, removeNeedSkill, setCandidateSkills } from "@/domain/skills";
 import { createNeed, loseNeed, qualifyNeed } from "@/domain/needs";
+import { revokeExtensionToken } from "@/domain/extension";
 import { addLead, archiveLead, assignLead, importList, recordCall, setUrgent } from "@/domain/prospecting";
 import { assertNeed, assertPositioning } from "@/domain/scope";
 import { text } from "@/lib/action";
@@ -38,6 +39,8 @@ export const salesForms = new Hono<AppEnv>()
       jobTitle: text(f, "jobTitle"), email: text(f, "email"), phone: text(f, "phone"),
     });
   }))
+  // Extension Chrome : révocation d'un jeton personnel
+  .post("/extension/revoke", access("extension", "write"), form(async (user, f) => { await revokeExtensionToken(user.id, num(f, "id")); }))
   // Besoins
   .post("/besoins/add", access("besoins", "write"), form(async (user, f) => {
     const [companyId, contactId] = text(f, "contact").split(":").map(Number);

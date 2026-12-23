@@ -10,7 +10,7 @@ import { parseSkills } from "./skill-rules";
 import { replaceCandidateSkills } from "./skills";
 import { POSITIONING_STATUS, type PositioningStatus } from "./pipeline";
 
-export type CandidateInput = { firstName: string; lastName: string; title: string; email?: string; phone?: string; city?: string; skills?: string; targetRate?: number };
+export type CandidateInput = { firstName: string; lastName: string; title: string; email?: string; phone?: string; city?: string; skills?: string; targetRate?: number; profileUrl?: string; summary?: string };
 
 export async function createCandidate(actorId: string, input: CandidateInput) {
   const name = personName(input.firstName, input.lastName);
@@ -29,7 +29,7 @@ export async function createCandidate(actorId: string, input: CandidateInput) {
   const created = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(candidate)
-      .values({ ...name, title, email, phone, city: input.city?.trim() || null, targetRate: input.targetRate || null })
+      .values({ ...name, title, email, phone, city: input.city?.trim() || null, profileUrl: input.profileUrl || null, summary: input.summary?.trim() || null, targetRate: input.targetRate || null })
       .returning();
     await replaceCandidateSkills(row.id, skills, tx);
     return { ...row, skills: skills.map((s) => s.tag) };

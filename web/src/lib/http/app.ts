@@ -10,6 +10,8 @@ import { cseRouter } from "./routers/cse";
 import { complianceRouter } from "./routers/compliance";
 import { companiesRouter } from "./routers/companies";
 import { companyDocumentsRouter } from "./routers/company-documents";
+import { extensionRouter } from "./routers/extension";
+import { extensionTokensRouter } from "./routers/extension-tokens";
 import { documentsRouter } from "./routers/documents";
 import { expensesRouter } from "./routers/expenses";
 import { complianceForms } from "./routers/forms-compliance";
@@ -33,7 +35,10 @@ export const app = new Hono<AppEnv>()
   .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
   // Formulaires publics (lien candidat) : sans session, mais toujours avec contrôle d'origine.
   .route("/forms/public", publicForms)
+  // Extension Chrome : jeton personnel et CORS limité à l'extension, ni session ni origine du site.
+  .route("/extension", extensionRouter)
   .use("*", sameOrigin(), session())
+  .route("/extension-tokens", extensionTokensRouter)
   .route("/documents", documentsRouter)
   .route("/documents-societe", companyDocumentsRouter)
   .route("/frais", expensesRouter)

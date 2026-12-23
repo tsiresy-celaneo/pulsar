@@ -49,6 +49,8 @@ const RULES = {
   /** Factures Pennylane des jalons : émission et encaissement. */
   "solution-facturation": { read: ["AD", "DD", "COS", "AVS", "DLS", "ADV"], write: ["AD", "ADV"] },
   prospection: { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: ["AD", "DD", "BU", "CO", "SDR", "COS"] },
+  /** Jeton personnel de l'extension Chrome (écran Mon compte). Chaque capture reste soumise aux droits de la fonctionnalité visée. */
+  extension: { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: ["AD", "DD", "BU", "CO", "SDR", "COS"] },
   "ma-variable": { read: ["AD", "DD", "BU", "CO", "SDR", "COS"], write: [] },
   "plans-variable": { read: ["AD"], write: ["AD"] },
   incidents: { read: ["AD", "DD", "BU", "CO", "DL", "ADV"], write: ["AD", "BU", "CO", "DL", "ADV"] },
@@ -155,6 +157,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     { href: "/mon-dossier", label: "Mon dossier", feature: "mon-cra" },
     { href: "/mon-onboarding", label: "Mon onboarding", feature: "mon-cra" },
     { href: "/ma-variable", label: "Ma variable", feature: "ma-variable" },
+    { href: "/mon-compte/extension", label: "Extension Chrome", feature: "extension" },
   ] },
   { group: "Administration", items: [
     { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },

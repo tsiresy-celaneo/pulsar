@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, GanttChart, Landmark, Briefcase, Building2, ChartColumn, CalendarCheck, CalendarDays, ClipboardList, Clock, Coins, FileSignature, FolderCheck, FolderOpen, Gift, HandCoins, History, House, IdCard, Inbox, Laptop, Layers, LogOut, Mail, ListChecks, Menu, MessagesSquare, Palmtree, Percent, Scale, Phone, Receipt, ReceiptText, ScrollText, SlidersHorizontal, Table2, TrendingUp, TriangleAlert, Truck, UserPlus, UsersRound, X, BookOpen, type LucideIcon } from "lucide-react";
+import { Banknote, GanttChart, Landmark, Briefcase, Building2, ChartColumn, CalendarCheck, CalendarDays, ClipboardList, Clock, Coins, FileSignature, FolderCheck, FolderOpen, Gift, HandCoins, History, House, IdCard, Inbox, Laptop, Layers, LogOut, Mail, ListChecks, Menu, MessagesSquare, Palmtree, Percent, Scale, Phone, Puzzle, Receipt, ReceiptText, ScrollText, SlidersHorizontal, Table2, TrendingUp, TriangleAlert, Truck, UserPlus, UsersRound, X, BookOpen, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +12,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/cra": Table2, "/conges": CalendarDays, "/frais": ReceiptText, "/paie": Coins, "/dossiers": FolderCheck, "/echeances": Clock, "/materiel": Laptop, "/onboarding": UserPlus, "/mon-onboarding": ListChecks, "/messages": MessagesSquare, "/documents-societe": Landmark,
   "/facturation": Banknote, "/factures": HandCoins, "/fournisseurs": Truck, "/marges": Percent, "/statistiques": ChartColumn, "/planning": GanttChart, "/tresorerie": Landmark, "/resultat-budget": Scale, "/plans-variable": SlidersHorizontal,
   "/mon-cra": CalendarCheck, "/mon-releve": ClipboardList, "/mes-bons": ScrollText, "/mes-conges": Palmtree, "/mes-frais": Receipt,
-  "/mon-dossier": FolderOpen, "/ma-variable": Gift, "/utilisateurs": UsersRound, "/audit": History, "/emails": Mail,
+  "/mon-dossier": FolderOpen, "/ma-variable": Gift, "/mon-compte/extension": Puzzle, "/utilisateurs": UsersRound, "/audit": History, "/emails": Mail,
 };
 
 type Group = { group: string; items: { href: string; label: string }[] };

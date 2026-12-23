@@ -44,10 +44,36 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 
 Une seule app Hono montée sur `/api` (`src/lib/http/`, comme onehunt) :
 `/api/auth/*` (better-auth), puis, derrière le middleware de session et le contrôle d'origine,
-`/api/societes` (REST JSON validé par zod), `/api/documents/:id`, `/api/frais/:id`, `/api/paie?mois=`, `POST /api/sepa`.
+`/api/extension/*` (extension Chrome : jeton personnel, hors session, voir « Extension Chrome »), `/api/societes` (REST JSON validé par zod), `/api/documents/:id`, `/api/frais/:id`, `/api/paie?mois=`, `POST /api/sepa`.
 Client typé : `import { rpc } from "@/lib/http/client"`. Les formulaires postent leur `FormData` sur
 `/api/forms/<ressource>/<action>` (`routers/forms-*.ts`, helper `form()`), via `<ActionForm action="besoins/qualify">`.
 Un refus métier revient en `{ error }` ; un succès rafraîchit la page ou suit `{ redirect }`. Il n'y a plus d'action serveur.
+
+## Extension Chrome
+
+Extension Manifest V3 dans `../extension/` (JavaScript simple, **aucun build**). Sur une page de profil (LinkedIn ou autre), elle lit nom, poste, société, ville, email, téléphone, adresse du profil et la sélection de texte, puis envoie vers Pulsar : **Créer un lead**, **Ajouter un candidat** ou **Rattacher à une société existante** (crée un contact). Les champs se corrigent dans le popup avant l'envoi.
+
+**Installer (mode développeur, non empaquetée)**
+1. Côté serveur, autoriser l'extension : `EXTENSION_ORIGINS=chrome-extension://dgojefjheahmlpgjdahjkakgbpkmdjma` dans `.env.local` (valeur déjà dans `.env.example` ; l'identifiant est fixe car la clé publique est dans `extension/manifest.json`). Plusieurs origines : séparées par des virgules. Vide : l'API de l'extension refuse tout. Redémarrer Pulsar.
+2. Chrome : `chrome://extensions`, activer « Mode développeur », « Charger l'extension non empaquetée », choisir le dossier `extension/` du dépôt. Épingler l'icône Pulsar.
+3. Dans Pulsar : **Mon espace > Extension Chrome** (`/mon-compte/extension`, rôles AD, DD, BU, CO, SDR, COS et SA). Nommer le jeton, choisir 7, 30 ou 90 jours, « Générer un jeton », copier le jeton (affiché une seule fois).
+4. Popup de l'extension, « Connexion à Pulsar » : saisir l'adresse de Pulsar (https obligatoire, http accepté pour `localhost`), coller le jeton, « Enregistrer et tester ». Chrome demande l'autorisation d'appeler cette adresse seulement. Le popup indique « Connecté : <nom> » ou la cause (jeton invalide, révoqué, expiré, origine non autorisée, injoignable).
+5. Sur une page de profil, cliquer sur l'icône : le formulaire est prérempli. « Oublier le jeton » le retire de Chrome ; « Révoquer » dans Pulsar le désactive côté serveur.
+
+**Sécurité**
+- **Jeton personnel** `pxt_…` (256 bits), stocké **haché** (SHA-256) dans `extension_token`, montré une seule fois, expirant (30 jours par défaut, 90 au plus), révocable par son propriétaire, dernier usage tracé. Pas de réutilisation des cookies de session : l'extension envoie `credentials: omit` et le serveur ignore tout cookie sur `/api/extension/*`. Le jeton n'ouvre **rien d'autre** : il est monté hors du middleware de session, donc inutilisable sur le reste de l'API et des écrans.
+- **CORS strict** : `/api/extension/*` répond 403 sans en-tête `Origin` ou si l'origine n'est pas dans `EXTENSION_ORIGINS` ; l'origine autorisée est renvoyée telle quelle (jamais de joker). La création et la révocation du jeton passent par la session et le contrôle d'origine habituels.
+- **Droits** : relus à chaque appel dans la base (rôles actuels, compte actif, double authentification) : lead = écriture Prospection, candidat = écriture CVthèque, recherche de société = lecture Sociétés, contact = écriture Sociétés. Refus : 403 sans détail.
+- **Débit** : 60 requêtes par minute et par jeton (`EXTENSION_RATE_LIMIT`), 20 jetons faux par minute et par adresse (`x-forwarded-for`), puis 429. Compteurs en mémoire d'un processus : à reprendre (Redis ou table) en multi-instances.
+- **Doublons** : email, téléphone ou adresse de profil déjà connus (leads, candidats, contacts, prospects ; téléphone comparé avec ou sans `+33`) : rien n'est créé, la réponse `200 { created: false, duplicate: "email" | "telephone" | "profil" }` dit seulement quel champ.
+- **Rien de sensible en retour** : les captures répondent `{ ok, created }` ; `ping` renvoie le nom de la personne, l'expiration et ses droits ; la recherche renvoie identifiant, nom et ville des sociétés (8 au plus).
+- **Audit** : `create` / `revoke` d'un jeton (jamais sa valeur), `extension_capture` et `extension_duplicate` à chaque capture, en plus de l'audit habituel de la fiche créée.
+
+**API** (`routers/extension.ts`, validée par zod) : `GET /api/extension/ping`, `GET /api/extension/societes?q=`, `POST /api/extension/lead|candidat|contact`. Le lead créé porte la source « Extension Chrome » (hors référentiel administrable) et l'adresse du profil ; le poste, la ville et la sélection vont dans son message. Le candidat garde la sélection en synthèse.
+
+**Tests** : `tests/extension.test.ts` (jeton valide, révoqué, expiré, droits, doublons, CORS, débit, audit), `tests/extension-extract.test.ts` (extraction sur HTML de fixtures `tests/fixtures/`, configuration, manifeste ; le DOM est testé via des signaux sur chaînes, jsdom n'est pas une dépendance), `e2e/extension.spec.ts` (écran du jeton, usage, révocation).
+
+**Limites** : pas de panneau dans Gmail, pas de lecture de la fiche contact ni de relance depuis l'extension (écrans `EXT` de la maquette), pas de domaines exclus ; l'extraction repose sur les métadonnées de la page (titre, Open Graph, JSON-LD, liens mailto et tel) et non sur la structure interne de LinkedIn, plus fragile ; pas de publication sur le Chrome Web Store ; pas d'icône ; Pulsar doit être joignable en https hors `localhost`.
 
 ## Organisation
 

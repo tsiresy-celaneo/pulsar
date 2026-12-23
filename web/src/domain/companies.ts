@@ -49,7 +49,7 @@ async function findDuplicate(v: typeof company.$inferInsert) {
   }
 }
 
-export type ContactInput = { companyId: number; firstName: string; lastName: string; jobTitle?: string; email?: string; phone?: string };
+export type ContactInput = { companyId: number; firstName: string; lastName: string; jobTitle?: string; email?: string; phone?: string; profileUrl?: string };
 
 /** « Prénom NOM » : capitale initiale au prénom, nom en capitales. */
 export const personName = (first: string, last: string) => ({
@@ -73,7 +73,7 @@ export async function createContact(actorId: string, input: ContactInput) {
   }
   const [created] = await db
     .insert(contact)
-    .values({ companyId: input.companyId, ...name, jobTitle: input.jobTitle?.trim() || null, email, phone })
+    .values({ companyId: input.companyId, ...name, jobTitle: input.jobTitle?.trim() || null, email, phone, profileUrl: input.profileUrl || null })
     .returning();
   await audit(actorId, "create", `contact:${created.id}`);
   return created;
