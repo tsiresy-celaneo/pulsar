@@ -23,6 +23,8 @@ export const SETTINGS: SettingDef[] = [
   { key: "conformite.mandate_alert_days", group: "Conformité sociale", label: "Alerte avant la fin d’un mandat CSE", unit: "jours avant", default: 180, min: 0, max: 730, integer: true },
   { key: "conformite.das2_threshold", group: "Conformité sociale", label: "Seuil de déclaration DAS2 par bénéficiaire et par an", unit: "€ TTC", default: 1200, min: 0, max: 100000, integer: false },
   { key: "conformite.freelance_vat", group: "Conformité sociale", label: "TVA appliquée aux factures freelances (DAS2)", unit: "%", default: 20, min: 0, max: 30, integer: false },
+  { key: "ai.enabled", group: "Assistant IA", label: "Assistant IA activé (1 = oui, 0 = non)", unit: "0 ou 1", default: 1, min: 0, max: 1, integer: true },
+  { key: "ai.daily_limit", group: "Assistant IA", label: "Limite quotidienne d’appels à l’IA par utilisateur", unit: "appels par jour", default: 30, min: 1, max: 500, integer: true },
 ];
 
 export const SETTING_BY_KEY = new Map(SETTINGS.map((d) => [d.key, d]));

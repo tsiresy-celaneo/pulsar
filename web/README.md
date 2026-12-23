@@ -38,6 +38,7 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
   Ne jamais l’activer en production.
 - `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
   la facture Pennylane ESN se saisit à la main sur l’écran Facturation ; `src/sim/pennylane.ts` émet les factures des jalons Solution (`PENNYLANE_DOWN=1` simule une panne).
+- `src/sim/ai.ts` : assistant IA simulé (voir « Assistant IA »). `AI_PROVIDER` (défaut `simulation`) et `AI_API_KEY` : sans clé, le simulateur répond ; avec une clé et un autre fournisseur, l’appel échoue tant qu’aucun fournisseur réel n’est branché dans `complete()`.
 
 ## API
 
@@ -126,6 +127,19 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - **Lien facultatif** vers un besoin, un contrat ou un candidat (identifiant de la fiche) : accepté seulement si l'auteur voit lui-même l'élément (droit + périmètre). Le fil n'affiche qu'une référence (`BES-0001`, numéro de contrat, `Candidat n° 12`), jamais un titre ni un nom ; le destinataire sans droit est refusé à l'ouverture du lien.
 - **Code** : `src/domain/messages.ts`.
 - **Limites** : pas de pièces jointes, pas de recherche, pas d'envoi d'email de notification, pas de modification ni de suppression d'un message, pas de départ d'un fil ; le lien se saisit par numéro de fiche, sans sélecteur.
+
+## Assistant IA
+
+Bouton « Assistant » flottant sur tous les écrans (fonctionnalité `assistant` : comptes internes, jamais le freelance), panneau latéral `ui/drawer.tsx` (`components/assistant-panel.tsx`). **Aucune clé ni appel réseau** : l'IA est simulée derrière une interface unique, `complete(task, input)` dans `src/sim/ai.ts` (règles et gabarits, déterministe). Pour brancher un vrai fournisseur plus tard : renseigner `AI_PROVIDER` et `AI_API_KEY` et implémenter la branche dans `complete()` ; sans clé, ou avec `AI_PROVIDER=simulation`, le simulateur répond.
+
+- **Conversation** : l'historique est propre à chaque utilisateur (`ai_message`, effaçable par lui). Une question déclenche les « outils » reconnus (tâches de Ma journée, besoins ouverts, factures en retard, congés, messages non lus) qui sont les fonctions de domaine existantes appelées avec l'utilisateur connecté : mêmes droits (`can`) et même périmètre (`scope.ts`) que les écrans. Un sujet dont l'écran est interdit est refusé explicitement ; chaque réponse cite l'écran source (lien). Le simulateur ne lit jamais la base : il reçoit des données déjà filtrées.
+- **Fonctions ciblées**, toujours des **brouillons** marqués « Brouillon IA simulé », à relire et copier, jamais appliqués : résumé d'un besoin (fiche besoin), résumé d'un fil et suggestion de réponse (fil de messagerie, participants seulement), brouillon de relance client (écran Encaissements, droit facturation, palier atteint d'après les paramètres de relance), extraction de tags depuis un CV collé (fiche candidat ; reprend l'analyseur `skill-rules.ts`, vocabulaire = tags de la CVthèque et des besoins + liste intégrée, niveaux déduits des années citées).
+- **Garde-fous** (`ai-rules.ts`) : aucune donnée de santé ni arrêt maladie (question, fil, CV ou besoin qui en parlent refusés ; lignes retirées des réponses ; le type d'une absence n'est jamais cité), rémunérations refusées sans le droit paie et, avec le droit, renvoyées vers l'écran Éléments de paie (l'assistant ne manipule aucun montant de paie).
+- **Administration** (Paramètres, groupe « Assistant IA ») : `ai.enabled` (1/0) coupe l'assistant pour tous ; `ai.daily_limit` (30 par défaut) plafonne les appels traités par utilisateur et par jour. Un refus de garde-fou ou de droits ne consomme pas le plafond. Le bloc « Usage de l'assistant IA » liste les appels (jour, utilisateur, fonction, issue, fournisseur, retour) et le bilan utile / pas utile.
+- **Traçabilité** : table `ai_usage` (jamais le contenu) et audit `ai` / `ai_feedback` / `ai_clear` à chaque appel ; bouton « Utile / Pas utile » sur chaque réponse et brouillon.
+- **API** : `routers/assistant.ts` (JSON, `/api/assistant/state|history|chat|run|feedback|clear`, droit `assistant`, refus métier en 409).
+- **Code** : `src/domain/ai.ts` (orchestration), `ai-tools.ts` (outils), `ai-rules.ts` (règles pures), `src/sim/ai.ts`.
+- **Limites** : pas de streaming, de mémoire de contexte entre deux questions ni d'actions préparées (formulaire pré-rempli) ; reconnaissance des questions par mots-clés ; pas de résumé de compte rendu Read AI ni de matching par l'IA ; pas de plafond par rôle ni de coût.
 
 ## Onboarding en 15 étapes
 

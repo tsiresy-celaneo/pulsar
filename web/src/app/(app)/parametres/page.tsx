@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { PageHeader, Pill } from "@/components/page-header";
+import { TASK_LABELS, usageReport } from "@/domain/ai";
 import { LISTS } from "@/domain/referential-defs";
 import { listItems } from "@/domain/referentials";
 import { SETTING_BY_KEY, SETTINGS } from "@/domain/setting-defs";
@@ -15,6 +16,7 @@ export default async function SettingsPage() {
   await requireAccess("parametres");
   const values = await getSettings();
   const history = await settingHistoryEntries();
+  const usage = await usageReport();
   const lists = await Promise.all(LISTS.map(async (l) => ({ ...l, items: await listItems(l.key) })));
   const groups = [...new Set(SETTINGS.map((s) => s.group))];
   return (
@@ -71,6 +73,16 @@ export default async function SettingsPage() {
             </div>
           </Block>
         ))}
+        <Block title="Usage de l’assistant IA">
+          <p className="mb-3 text-muted-foreground">
+            {usage.totals.calls} appel(s) traité(s), {usage.totals.refused} refusé(s) par un garde-fou ou les droits · retours : {usage.totals.useful} utile(s), {usage.totals.notUseful} pas utile(s). Le contenu des échanges n’est pas journalisé ici.
+          </p>
+          <DataTable
+            head={["Jour", "Utilisateur", "Fonction", "Issue", "Fournisseur", "Retour"]}
+            empty="Aucun appel à l’assistant."
+            rows={usage.rows.map((u) => ({ key: u.id, cells: [u.day, u.who ?? "Compte supprimé", TASK_LABELS[u.task] ?? u.task, u.status === "ok" ? "Traité" : "Refusé", u.provider, u.feedback === "utile" ? "Utile" : u.feedback === "pas_utile" ? "Pas utile" : "—"] }))}
+          />
+        </Block>
         <Block title="Historique des paramètres chiffrés">
           <DataTable
             head={["Date", "Auteur", "Paramètre", "Ancienne valeur", "Nouvelle valeur"]}

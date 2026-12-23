@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
+import { AiAction } from "@/components/ai-action";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Suspense } from "react";
@@ -76,6 +77,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
           </dl>
           {need.description && <p className="mt-3">{need.description}</p>}
         </Block>
+        {can(user, "assistant") && <Block title="Assistant IA"><AiAction request={{ task: "summarize_need", needId: need.id }} label="Résumer ce besoin" /></Block>}
             </>
           ) },
           { key: "candidats", label: "Candidats positionnés", count: positioned.length, content: (

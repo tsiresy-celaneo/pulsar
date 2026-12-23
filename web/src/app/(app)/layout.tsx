@@ -1,7 +1,8 @@
+import { AssistantPanel } from "@/components/assistant-panel";
 import { SideNav } from "@/components/side-nav";
 import { now } from "@/lib/clock";
 import { formatDate } from "@/lib/format";
-import { navGroups, ROLES, type Role } from "@/lib/permissions";
+import { can, navGroups, ROLES, type Role } from "@/lib/permissions";
 import { requireUser } from "@/lib/session";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </p>
         )}
         {children}
+        {can(user, "assistant") && <AssistantPanel />}
       </main>
     </div>
   );

@@ -1,3 +1,4 @@
+import { AiAction } from "@/components/ai-action";
 import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
 import { Field } from "@/components/field";
@@ -6,12 +7,13 @@ import { today } from "@/domain/contracts";
 import { LEVELS } from "@/domain/dunning-rules";
 import { listInvoices, receivablesSummary } from "@/domain/receivables";
 import { formatCents, formatDate } from "@/lib/format";
+import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
 
 const STATUS = { non_payee: ["sky", "Non payée"], partielle: ["amber", "Partiellement payée"], soldee: ["green", "Soldée"] } as const;
 
 export default async function ReceivablesPage() {
-  await requireAccess("facturation");
+  const user = await requireAccess("facturation");
   const invoices = await listInvoices();
   const summary = await receivablesSummary();
   return (
@@ -34,6 +36,7 @@ export default async function ReceivablesPage() {
                   {i.lastReminder && <span>{LEVELS.find((l) => l.key === i.lastReminder!.level)!.label} le {formatDate(i.lastReminder.sentOn)}</span>}
                   {i.pausedUntil && i.pausedUntil >= today() && <Pill tone="amber">Relances suspendues jusqu’au {formatDate(i.pausedUntil)}</Pill>}
                 </div>
+                {i.status !== "soldee" && can(user, "assistant") && <div className="mt-3"><AiAction request={{ task: "dunning_draft", invoiceId: i.id }} label="Rédiger un brouillon de relance" /></div>}
                 {i.status !== "soldee" && (
                   <details className="mt-3">
                     <summary className="cursor-pointer font-bold text-green-ink">Encaisser ou suspendre les relances</summary>
