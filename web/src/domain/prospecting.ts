@@ -6,6 +6,7 @@ import { audit } from "./audit";
 import { normalizePhone, OUTCOMES, parseProspects, type Outcome } from "./call-rules";
 import { personName } from "./companies";
 import { DomainError } from "./errors";
+import { assertActive } from "./referentials";
 import type { Viewer } from "./scope";
 
 const ALL = ["SA", "AD", "DD"];
@@ -77,13 +78,11 @@ async function enterCrm(actorId: string, p: typeof prospect.$inferSelect) {
   await audit(actorId, "create", `contact_from_prospect:${p.id}`);
 }
 
-export const LEAD_SOURCES = ["Site internet", "Contact direct", "Salon", "Soirée networking", "Groupe Humind Digital"] as const;
-
 export async function addLead(actorId: string, input: { firstName: string; lastName: string; companyName: string; phone: string; email: string; source: string; message: string }) {
   const phone = normalizePhone(input.phone);
   if (!input.firstName.trim() || !input.lastName.trim() || !input.companyName.trim()) throw new DomainError("Prénom, nom et société sont obligatoires.");
   if (!phone && !input.email.trim()) throw new DomainError("Un téléphone ou un email est obligatoire.");
-  if (!(LEAD_SOURCES as readonly string[]).includes(input.source)) throw new DomainError("Source inconnue.");
+  await assertActive("lead_source", input.source, "Source inconnue.");
   const [created] = await db.insert(lead).values({
     ...personName(input.firstName, input.lastName), companyName: input.companyName.trim(), source: input.source,
     phone: phone || null, email: input.email.trim().toLowerCase() || null, message: input.message.trim() || null, receivedAt: now(),

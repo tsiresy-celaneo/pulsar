@@ -66,7 +66,7 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - Remplacer les simulateurs PayFit (absences, coûts), Pennylane (saisie manuelle) et INSEE.
 - Déplacer les fichiers déposés (`STORAGE_DIR`) vers un stockage durable et sauvegardé.
 - Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
-- Remplacer les valeurs d’exemple : barème kilométrique, plafond hôtel, coûts employeur.
+- Remplacer les valeurs d’exemple : barème kilométrique et plafond hôtel (à saisir dans `/parametres`), coûts employeur.
 
 ## Sourcing avancé
 
@@ -75,8 +75,18 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 - Lien candidat à usage unique, 7 jours, page publique `/candidat/<jeton>` (seul le hash est stocké ; email simulé si le candidat a une adresse).
 - Matching sur la fiche besoin : tags requis + niveau minimum, score /10 explicable (niveau atteint = 1 point, trop faible = proportion, absent = 0).
 
+## Paramètres et référentiels
+
+Écran `/parametres`, réservé aux administrateurs (SA, AD ; fonctionnalité `parametres`).
+
+- **Paramètres chiffrés** (`src/domain/setting-defs.ts`) : plafond hôtel, barème kilométrique par puissance fiscale, délais de relance (rappel, niveaux 1 à 3, mise en demeure). Chaque paramètre a une valeur par défaut (l'ancienne constante), des bornes, et se rétablit en un clic. Les paliers de relance doivent rester dans l'ordre. L'historique daté (`setting_history`) et le journal d'audit sont alimentés à chaque changement.
+- **Référentiels** (`src/domain/referential-defs.ts`) : types d'absence, types d'échéances RH, canaux de besoin, sources de leads. On ajoute, renomme, désactive ; rien ne se supprime. Les dossiers stockent le `code` : renommer ne casse rien, et une valeur désactivée reste lisible sur l'existant mais n'est plus proposée ni acceptée.
+- **Repli** : sans ligne en base, les valeurs par défaut du code s'appliquent (`getSettings()`, `listItems()`). Les lignes d'un référentiel sont créées à sa première modification.
+- Les règles pures (`mileage`, `overCap`, `levelAt`) prennent la valeur en paramètre, avec le défaut du code en repli.
+
 ## Limites connues
 
+- Paramètres : les catégories de frais, statuts, tags, certifications, modèles et connecteurs restent codés en dur ; les remises et plafonds hors frais ne sont pas encore paramétrables.
 - Avant-vente : voit tous les dossiers ESN (sans montants) au lieu de ses seules contributions (RG-SEC-05).
 - Un congé validé après verrouillage du CRA ne crée pas de rectificatif.
 - Deux encaissements saisis au même instant sur une facture ne sont pas sérialisés.

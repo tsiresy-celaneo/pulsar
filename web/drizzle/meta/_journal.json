@@ -162,6 +162,13 @@
       "when": 1798054163752,
       "tag": "0022_bizarre_korvac",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798055139391,
+      "tag": "0023_icy_frightful_four",
+      "breakpoints": true
     }
   ]
 }

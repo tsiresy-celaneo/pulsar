@@ -5,6 +5,7 @@ import { formatCents, formatDate } from "@/lib/format";
 import { sendMail } from "@/sim/mail";
 import { audit } from "./audit";
 import { today } from "./contracts";
+import { dunningLevels, getSettings } from "./settings";
 import { daysBetween, dso, levelAt, paymentStatus } from "./dunning-rules";
 import { DomainError } from "./errors";
 
@@ -56,8 +57,9 @@ export async function pauseDunning(actorId: string, companyId: number, until: st
 export async function runDunning() {
   const on = today();
   let sent = 0;
+  const levels = dunningLevels(await getSettings());
   for (const invoice of await listInvoices()) {
-    const level = levelAt(invoice.dueOn, on);
+    const level = levelAt(invoice.dueOn, on, levels);
     if (invoice.status === "soldee" || !level || level.key === "mise_en_demeure") continue;
     if (invoice.pausedUntil && invoice.pausedUntil >= on) continue;
     const [already] = await db.select().from(reminder).where(and(eq(reminder.preInvoiceId, invoice.id), eq(reminder.level, level.key)));

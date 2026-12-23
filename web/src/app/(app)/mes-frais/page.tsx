@@ -5,6 +5,7 @@ import { Field, SelectField } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
 import { CATEGORIES } from "@/domain/expense-rules";
 import { myExpenses } from "@/domain/expenses";
+import { getSettings, hotelCapCents } from "@/domain/settings";
 import { requireAccess } from "@/lib/session";
 
 export default async function MyExpenses() {
@@ -13,7 +14,7 @@ export default async function MyExpenses() {
     <>
       <PageHeader eyebrow="Mon espace" title="Mes frais" sub="Un justificatif par dépense. Les indemnités kilométriques sont calculées." />
       <div className="grid gap-4">
-        <Block><ExpenseTable rows={await myExpenses(user.id)} /></Block>
+        <Block><ExpenseTable rows={await myExpenses(user.id)} hotelCapCents={hotelCapCents(await getSettings())} /></Block>
         <Block title="Nouvelle dépense">
           <ActionForm action="mes-frais/declare" submit="Déclarer la dépense">
             <Field label="Date" name="spentOn" type="date" required />

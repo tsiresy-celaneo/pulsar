@@ -10,7 +10,7 @@ import { db } from "@/db";
 import { company, contact } from "@/db/schema";
 import { listNeeds } from "@/domain/need-list";
 import { needRef } from "@/domain/needs";
-import { CHANNELS } from "@/domain/pipeline";
+import { options } from "@/domain/referentials";
 import { scopeOf, seesNeed } from "@/domain/scope";
 import { now } from "@/lib/clock";
 import { formatDate, formatEuros } from "@/lib/format";
@@ -71,7 +71,7 @@ export default async function NeedsPage({ searchParams }: { searchParams: Promis
                 <Field label="Intitulé" name="title" required />
                 <SelectField label="Société et contact" name="contact" required empty="Choisir…" options={contacts.map((c) => [`${c.companyId}:${c.id}`, `${c.company} · ${c.first} ${c.last}`])} />
                 <Field label="Reçu le" name="receivedAt" type="datetime-local" defaultValue={localInput(now())} required />
-                <SelectField label="Canal" name="channel" options={CHANNELS.map((c) => [c, c])} />
+                <SelectField label="Canal" name="channel" options={await options("need_channel")} />
                 <Field label="TJM visé (€ HT)" name="targetRate" type="number" min={1} required />
                 <Field label="Durée (mois)" name="months" type="number" min={1} defaultValue={6} required />
                 <Field label="Nombre de postes" name="positions" type="number" min={1} defaultValue={1} required />

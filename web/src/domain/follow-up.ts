@@ -7,6 +7,7 @@ import { today } from "./contracts";
 import { daysBetween } from "./dunning-rules";
 import { DomainError } from "./errors";
 import { listContracts } from "./contract-list";
+import { assertActive } from "./referentials";
 import { assertContract, scopeOf, seesContract, type Viewer } from "./scope";
 
 /** Statuts non régressifs (D362). */
@@ -65,10 +66,9 @@ export async function lendEquipment(actorId: string, id: number, holderId: strin
 export const listEquipment = () =>
   db.select({ item: equipment, holder: user.name, active: user.active }).from(equipment).leftJoin(user, eq(equipment.holderId, user.id)).orderBy(asc(equipment.label));
 
-export const DEADLINES = { essai: "Fin de période d’essai", annuel: "Entretien annuel", professionnel: "Entretien professionnel", medical: "Visite médicale" } as const;
-
 export async function addDeadline(actorId: string, userId: string, type: string, dueOn: string) {
-  if (!(type in DEADLINES) || !userId || !dueOn) throw new DomainError("Salarié, type et date obligatoires.");
+  if (!userId || !dueOn) throw new DomainError("Salarié, type et date obligatoires.");
+  await assertActive("deadline_type", type, "Salarié, type et date obligatoires.");
   await db.insert(deadline).values({ userId, type, dueOn });
   await audit(actorId, "create", `deadline:${userId}`, { type, dueOn });
 }

@@ -7,6 +7,7 @@ import { audit } from "./audit";
 import { today } from "./contracts";
 import { DomainError } from "./errors";
 import { AUTO_APPROVED, CATEGORIES, mileage } from "./expense-rules";
+import { getSettings, kmRates } from "./settings";
 import { supervises, type Viewer } from "./scope";
 
 export type ExpenseInput = { spentOn: string; category: string; ttcCents: number; vatCents: number; km?: number; power?: number; proof?: Uint8Array };
@@ -19,7 +20,7 @@ export async function addExpense(author: Viewer, input: ExpenseInput) {
   if (mileageLine) {
     // RG-NDF-03 : le montant est calculé, jamais saisi.
     if (!input.km || input.km <= 0 || !input.power) throw new DomainError("Kilomètres et puissance fiscale obligatoires.");
-    ttcCents = mileage(input.km, input.power);
+    ttcCents = mileage(input.km, input.power, kmRates(await getSettings()));
     vatCents = 0;
   } else if (!input.proof?.length) {
     throw new DomainError("Le justificatif est obligatoire.");

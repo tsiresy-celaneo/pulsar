@@ -32,6 +32,6 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [ ] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle
 - [x] Trésorerie prévisionnelle 3 mois (reste : compte de résultat, budget)
 - [ ] Documents réglementaires de la société, messagerie, onboarding en 15 étapes
-- [ ] Paramètres et référentiels administrables
+- [x] Paramètres et référentiels administrables (reste : modèles de documents, connecteurs, tags et certifications, statuts)
 - [ ] Statistiques
 - [ ] Design complet de la maquette (onglets, calques, tableaux triables et paginés)

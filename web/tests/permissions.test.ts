@@ -21,6 +21,12 @@ describe("permissions", () => {
     expect(can(as("DL", "ADV"), "facturation", "read")).toBe(true);
     expect(can(as("DL", "ADV"), "candidats", "write")).toBe(true);
   });
+  it("reserves settings and referentials to administrators", () => {
+    expect(can(as("AD"), "parametres", "write")).toBe(true);
+    expect(can(as("SA"), "parametres", "write")).toBe(true);
+    expect(can(as("ADV"), "parametres", "read")).toBe(false);
+    expect(can(as("CO", "DL", "BU"), "parametres", "read")).toBe(false);
+  });
   it("gives an unknown or missing role nothing", () => {
     expect(can(as(), "societes", "read")).toBe(false);
     expect(can(as("XX"), "societes", "read")).toBe(false);
