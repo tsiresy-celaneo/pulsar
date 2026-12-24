@@ -38,15 +38,21 @@ export const onOutbox = (service: ServiceName, operation: string, handler: Outbo
 
 /** Renvoi manuel : réserve la ligne (un double clic ne double pas l'envoi), rejoue avec la même clé d'idempotence. */
 export async function resendOutbox(actorId: string, id: number) {
-  const [row] = await db.update(integrationOutbox).set({ attempts: sql`${integrationOutbox.attempts} + 1`, updatedAt: new Date() })
+  // Réservation atomique : la ligne quitte « a_renvoyer » pour « en_cours » dans l'UPDATE même, donc un
+  // second renvoi concurrent ne retrouve plus la ligne et n'appelle pas le gestionnaire une deuxième fois.
+  const [row] = await db.update(integrationOutbox).set({ status: "en_cours", attempts: sql`${integrationOutbox.attempts} + 1`, updatedAt: new Date() })
     .where(and(eq(integrationOutbox.id, id), eq(integrationOutbox.status, "a_renvoyer"))).returning();
   if (!row) throw new DomainError("Cet envoi n’est plus à renvoyer.");
   const handler = handlers.get(`${row.service}.${row.operation}`);
-  if (!handler) throw new DomainError("Opération inconnue : renvoi impossible.");
+  if (!handler) {
+    await db.update(integrationOutbox).set({ status: "a_renvoyer", updatedAt: new Date() }).where(eq(integrationOutbox.id, id));
+    throw new DomainError("Opération inconnue : renvoi impossible.");
+  }
   try {
     await handler(row.payload, row.idempotencyKey);
   } catch (error) {
-    await db.update(integrationOutbox).set({ lastError: scrub(error), updatedAt: new Date() }).where(eq(integrationOutbox.id, id));
+    // Échec : la ligne redevient « a_renvoyer » pour un nouvel essai.
+    await db.update(integrationOutbox).set({ status: "a_renvoyer", lastError: scrub(error), updatedAt: new Date() }).where(eq(integrationOutbox.id, id));
     throw new DomainError(`Le renvoi a échoué : ${scrub(error)}`);
   }
   await db.update(integrationOutbox).set({ status: "envoye", payload: {}, lastError: null, updatedAt: new Date() }).where(eq(integrationOutbox.id, id));

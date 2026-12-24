@@ -873,7 +873,7 @@ export const integrationOutbox = pgTable("integration_outbox", {
   payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
   /** Même clé à chaque tentative : le tiers dédoublonne. */
   idempotencyKey: text("idempotency_key").notNull().unique(),
-  /** a_renvoyer, envoye. */
+  /** a_renvoyer, en_cours (réservé le temps d'un renvoi), envoye. */
   status: text("status").default("a_renvoyer").notNull(),
   attempts: integer("attempts").default(0).notNull(),
   lastError: text("last_error"),

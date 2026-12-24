@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { periodClose, user } from "@/db/schema";
 import { reconcile } from "@/domain/billing";
 import { serviceLines } from "@/domain/billing-rules";
 import { activateContract, createAmendment, signAmendment, updateDraft } from "@/domain/contracts";
@@ -68,5 +68,11 @@ describe("pre-invoices (RG-FAC-01, RG-RECT-01)", () => {
     expect(await reconcile("adv", september.id, "F-2026-001", 11_800)).toBe("ecart");
     expect(await reconcile("adv", september.id, "F-2026-001", 11_400)).toBe("facturee");
     await expect(reconcile("adv", september.id, " ", 1)).rejects.toThrow("obligatoires");
+  });
+  it("ne re-rapproche pas une facture dont le mois d’émission est clôturé", async () => {
+    // Après le rapprochement ci-dessus, issuedOn = aujourd'hui (2026-11) ; on clôture ce mois.
+    await db.insert(periodClose).values({ kind: "month", period: "2026-11", closedBy: "adv" });
+    const september = await invoice("2026-09");
+    await expect(reconcile("adv", september.id, "F-2026-001", 11_400)).rejects.toThrow("clôturée");
   });
 });

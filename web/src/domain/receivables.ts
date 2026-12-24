@@ -10,6 +10,7 @@ import { today } from "./contracts";
 import { dunningLevels, getSettings } from "./settings";
 import { daysBetween, dso, levelAt, paymentStatus } from "./dunning-rules";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 
 /** TVA à 20 % sur la prestation et les frais refacturés. */
 const ttcCents = (amountHt: number) => Math.round(amountHt * 120);
@@ -42,6 +43,8 @@ export async function recordPayment(actorId: string, id: number, paidOn: string,
   const invoice = (await listInvoices()).find((i) => i.id === id);
   if (!invoice) throw new DomainError("Facture introuvable.");
   if (!paidOn || paidOn > today()) throw new DomainError("La date d’encaissement ne peut pas être dans le futur.");
+  // Un encaissement ne modifie pas un mois clôturé (comme tout autre écrit daté).
+  await assertOpen(paidOn);
   if (!Number.isInteger(amountCents) || amountCents <= 0 || amountCents > invoice.totalCents - invoice.paidCents) {
     throw new DomainError("Le montant doit être positif et ne pas dépasser le solde.");
   }

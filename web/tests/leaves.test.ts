@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { periodClose, user } from "@/db/schema";
 import { absencesOf, decideLeave, markReported, requestLeave, teamLeaves } from "@/domain/leaves";
 import { setManager } from "@/domain/scope";
 import { resetBusinessTables } from "./helpers";
@@ -51,5 +51,10 @@ describe("leaves (D56, D60, D66)", () => {
     const [first] = (await teamLeaves(adv)).filter((l) => l.status === "validee");
     await expect(markReported(manager, first.id)).rejects.toThrow("ADV");
     await markReported(adv, first.id);
+  });
+  it("refuse de décider un congé dont le mois de fin est clôturé", async () => {
+    const leave = await requestLeave(emp, { type: "conge", startDate: "2027-01-28", endDate: "2027-02-02" });
+    await db.insert(periodClose).values({ kind: "month", period: "2027-02", closedBy: "adv" });
+    await expect(decideLeave(adv, leave.id, true)).rejects.toThrow("clôturée");
   });
 });

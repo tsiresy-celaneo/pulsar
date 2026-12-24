@@ -145,3 +145,12 @@ describe("API Hono : formulaires", () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe("API Hono : webhooks", () => {
+  it("refuse un corps trop volumineux avant de le lire", async () => {
+    process.env.PENNYLANE_WEBHOOK_SECRET = "s";
+    const res = await app.request("/api/webhooks/pennylane", { method: "POST", headers: { "content-length": "2000000" }, body: "x" });
+    expect(res.status).toBe(413);
+    delete process.env.PENNYLANE_WEBHOOK_SECRET;
+  });
+});
