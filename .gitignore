@@ -8,3 +8,9 @@ mq/design-system/node_modules/
 test-results/
 playwright-report/
 web/storage/
+
+# Code-graph tool output (not part of the app)
+graphify-out/
+
+# Stray screenshots
+Screenshot*.png

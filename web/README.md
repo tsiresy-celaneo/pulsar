@@ -37,7 +37,8 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 - `EMAIL_MODE=simulation` : invitations et liens de mot de passe lisibles sur `/boite-simulee`, **sans connexion**.
   Ne jamais l’activer en production.
 - `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
-  la facture Pennylane ESN se saisit à la main sur l’écran Facturation ; `src/sim/pennylane.ts` émet les factures des jalons Solution (`PENNYLANE_DOWN=1` simule une panne).
+  la facture Pennylane ESN se saisit à la main sur l’écran Facturation ; `src/sim/pennylane.ts` émet les factures des jalons Solution
+  (sans `PENNYLANE_API_KEY` : simulé, `PENNYLANE_DOWN=1` simule une panne ; avec la clé : API réelle, `emitViaApi` à compléter).
 
 ## API
 
@@ -63,7 +64,9 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 
 - Héberger avec `TZ=Europe/Paris`, sans `PULSAR_NOW`, `EMAIL_MODE`, `AUTH_RATE_LIMIT` ni `PAYFIT_STALE`.
 - Brancher un fournisseur d’email (`src/sim/mail.ts`) : sans lui, invitations et relances échouent.
-- Remplacer les simulateurs PayFit (absences, coûts), Pennylane (saisie manuelle) et INSEE.
+- Remplacer les simulateurs PayFit (absences, coûts), Pennylane ESN (saisie manuelle) et INSEE.
+- Brancher Pennylane Solution : renseigner `PENNYLANE_API_KEY` / `PENNYLANE_BASE_URL` et compléter
+  `emitViaApi` dans `src/sim/pennylane.ts` ; le reste (jalons, statuts, incidents) ne change pas.
 - Déplacer les fichiers déposés (`STORAGE_DIR`) vers un stockage durable et sauvegardé.
 - Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
 - Remplacer les valeurs d’exemple : barème kilométrique, plafond hôtel, coûts employeur.
