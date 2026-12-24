@@ -130,6 +130,16 @@ describe("client HTTP réel (fetch simulé)", () => {
     await expect(liveRequest("aircall", "https://api.test", { path: "/x" }, { ...fast, retries: 1, fetchImpl })).rejects.toMatchObject({ status: 408, attempts: 2 });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
+  it("does not retry a write with no idempotency key (a timeout may have been processed)", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({}, 503));
+    await expect(liveRequest("lemlist", "https://api.test", { method: "POST", path: "/x", body: { a: 1 } }, { ...fast, retries: 2, fetchImpl })).rejects.toMatchObject({ status: 503, attempts: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it("still retries a write that carries an idempotency key", async () => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(jsonResponse({}, 503)).mockResolvedValueOnce(jsonResponse({ ok: 1 }));
+    await liveRequest("resend", "https://api.test", { method: "POST", path: "/x", body: { a: 1 }, idempotencyKey: "k" }, { ...fast, retries: 2, fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
   it("passes an AbortSignal so a hanging call is cut at the timeout", async () => {
     const fetchImpl = vi.fn<typeof fetch>((_url, init) => new Promise((_, reject) => init!.signal!.addEventListener("abort", () => reject(Object.assign(new Error("t"), { name: "TimeoutError" })))));
     await expect(liveRequest("aircall", "https://api.test", { path: "/x" }, { timeoutMs: 20, retries: 0, retryDelayMs: 0, fetchImpl })).rejects.toMatchObject({ status: 408 });

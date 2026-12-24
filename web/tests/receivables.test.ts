@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
-import { email, preInvoice, user } from "@/db/schema";
+import { email, periodClose, preInvoice, user } from "@/db/schema";
 import { reconcile } from "@/domain/billing";
 import { activateContract, updateDraft } from "@/domain/contracts";
 import { dso, dueDate, levelAt } from "@/domain/dunning-rules";
@@ -66,5 +66,12 @@ describe("collection", () => {
     expect((await listInvoices())[0].status).toBe("soldee");
     expect(await receivablesSummary()).toMatchObject({ open: 0, overdue: 0, dso: 62 });
     process.env.PULSAR_NOW = "2026-11-10T09:00:00Z";
+  });
+});
+
+describe("clôture", () => {
+  it("refuse un encaissement daté dans un mois clôturé", async () => {
+    await db.insert(periodClose).values({ kind: "month", period: "2026-09", closedBy: "adv" });
+    await expect(recordPayment("adv", id, "2026-09-15", 1)).rejects.toThrow("clôturée");
   });
 });

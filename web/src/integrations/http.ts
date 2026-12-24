@@ -34,6 +34,9 @@ export async function liveRequest<T = unknown>(service: ServiceName, baseUrl: st
   const headers: Record<string, string> = { accept: "application/json", ...req.headers };
   if (req.body !== undefined) headers["content-type"] = "application/json";
   if (req.idempotencyKey) headers["idempotency-key"] = req.idempotencyKey;
+  // Un échec sur une écriture sans clé d'idempotence n'est pas rejoué : le tiers pourrait l'avoir
+  // traitée malgré le délai dépassé, et un renvoi la doublerait. GET/HEAD et écritures clés sont sûrs.
+  const safeToRetry = (req.method ?? "GET") === "GET" || req.idempotencyKey !== undefined;
 
   let last: IntegrationHttpError | undefined;
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
@@ -49,7 +52,7 @@ export async function liveRequest<T = unknown>(service: ServiceName, baseUrl: st
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
       last = new IntegrationHttpError(timedOut ? `délai de ${timeoutMs} ms dépassé` : "réseau indisponible", timedOut ? 408 : 0, attempt);
     }
-    if (!retryable(last.status) || attempt > retries) break;
+    if (!retryable(last.status) || attempt > retries || !safeToRetry) break;
     await wait(delay * 2 ** (attempt - 1));
   }
   throw last!;

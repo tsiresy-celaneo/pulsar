@@ -8,7 +8,7 @@ import { IntegrationConfigError, IntegrationDisabledError, SERVICES } from "@/in
 import { emailIsSimulated, sendMail } from "@/integrations/email";
 import { searchCompanies } from "@/integrations/insee";
 import { absences, FORECAST_EMPLOYER_COST, monthlyEmployerCost } from "@/integrations/payfit";
-import { deferred, resendOutbox } from "@/integrations/outbox";
+import { deferred, onOutbox, resendOutbox } from "@/integrations/outbox";
 import "@/integrations/handlers";
 import { callConnector, circuit, connector } from "@/integrations/runner";
 import { receiveWebhook } from "@/integrations/webhooks";
@@ -130,6 +130,22 @@ describe("envois à renvoyer", () => {
     expect(done).toMatchObject({ status: "envoye", payload: {}, lastError: null, idempotencyKey: parked.idempotencyKey });
     expect(done.attempts).toBe(3);
     await expect(resendOutbox(adminId, parked.id)).rejects.toThrow("plus à renvoyer");
+  });
+
+  it("réserve la ligne : un renvoi concurrent ne rejoue pas le gestionnaire", async () => {
+    let runs = 0;
+    let rowId = 0;
+    onOutbox("pennylane", "reserveTest", async () => {
+      runs++;
+      // Pendant le renvoi, la ligne est « en_cours » : un second renvoi ne la retrouve plus.
+      const [mid] = await db.select().from(integrationOutbox).where(eq(integrationOutbox.id, rowId));
+      expect(mid.status).toBe("en_cours");
+      await expect(resendOutbox(adminId, rowId)).rejects.toThrow("plus à renvoyer");
+    });
+    [{ id: rowId }] = await db.insert(integrationOutbox).values({ service: "pennylane", operation: "reserveTest", payload: {}, idempotencyKey: "reserve-test-key", attempts: 1 }).returning({ id: integrationOutbox.id });
+    await resendOutbox(adminId, rowId);
+    expect(runs).toBe(1);
+    expect((await db.select().from(integrationOutbox).where(eq(integrationOutbox.id, rowId)))[0].status).toBe("envoye");
   });
   it("sends the same idempotency key at every attempt", async () => {
     const keys: string[] = [];
