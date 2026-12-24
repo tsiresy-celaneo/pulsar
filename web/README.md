@@ -90,12 +90,14 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 ## Avant une mise en production
 
 - Héberger avec `TZ=Europe/Paris`, sans `PULSAR_NOW`, `EMAIL_MODE`, `AUTH_RATE_LIMIT` ni `PAYFIT_STALE`.
-- Brancher les connecteurs réels (voir « Intégrations ») : au minimum `RESEND_PROVIDER=live` (sans fournisseur d’email, invitations et relances échouent), puis PayFit, Pennylane et INSEE. Chaque connecteur réel est à valider avec une vraie clé : les chemins d’API sont écrits d’après les documentations publiques mais n’ont jamais été appelés.
+- Brancher les connecteurs réels (voir « Intégrations » et `../INTEGRATIONS.md`) : au minimum `RESEND_PROVIDER=live` (sans fournisseur d’email, invitations et relances échouent), puis PayFit, Pennylane et INSEE. Chaque connecteur réel est à valider avec une vraie clé : les chemins d’API sont écrits d’après les documentations publiques mais n’ont jamais été appelés.
 - Déplacer les fichiers déposés (`STORAGE_DIR`) vers un stockage durable et sauvegardé.
 - Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
 - Remplacer les valeurs d’exemple : barème kilométrique et plafond hôtel (à saisir dans `/parametres`), coûts employeur.
 
 ## Intégrations
+
+> Guide complet de branchement des API réelles (clés, URL, tests, limites connues, mise en production) : [`../INTEGRATIONS.md`](../INTEGRATIONS.md).
 
 `src/integrations/` : une couche uniforme pour les neuf outils externes (PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend). Le métier (`src/domain/`) n’appelle que `connector("<service>")` ou les aides `searchCompanies`, `sendMail`, `absences`... ; il ignore le fournisseur.
 
