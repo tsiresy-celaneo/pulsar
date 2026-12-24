@@ -9,7 +9,7 @@ import { latestSheet } from "@/domain/timesheets";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
 import { SHEET_STATUS, type SheetStatus } from "@/lib/timesheet-status";
-import { payfitIsStale } from "@/sim/payfit";
+import { payfitIsStale } from "@/integrations/payfit";
 import { Decisions } from "./decisions";
 
 export default async function TimesheetBoard({ searchParams }: { searchParams: Promise<{ mois?: string }> }) {

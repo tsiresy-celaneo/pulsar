@@ -7,6 +7,8 @@ import { createCandidateLink } from "@/domain/candidate-links";
 import { addNeedSkill, removeNeedSkill, setCandidateSkills } from "@/domain/skills";
 import { createNeed, loseNeed, qualifyNeed } from "@/domain/needs";
 import { revokeExtensionToken } from "@/domain/extension";
+import { importAircallCalls, pushListToSequence } from "@/domain/call-journal";
+import { depositMeetingReport } from "@/domain/meeting-reports";
 import { addLead, archiveLead, assignLead, importList, recordCall, setUrgent } from "@/domain/prospecting";
 import { assertNeed, assertPositioning } from "@/domain/scope";
 import { text } from "@/lib/action";
@@ -113,6 +115,11 @@ export const salesForms = new Hono<AppEnv>()
   .post("/prospection/urgent", access("prospection", "write"), form(async (user, f) => {
     await setUrgent(user, num(f, "id"), f.get("urgent") === "true");
   }))
+  // Connecteurs : journal d'appels Aircall, séquence Lemlist, compte rendu Read AI
+  .post("/prospection/importCalls", access("prospection", "write"), form(async (user, f) => { await importAircallCalls(user, num(f, "listId")); }))
+  .post("/prospection/pushSequence", access("prospection", "write"), form(async (user, f) => { await pushListToSequence(user, num(f, "listId"), text(f, "sequenceId")); }))
+  .post("/besoins/depositReport", access("besoins", "write"), form(async (user, f) => { await depositMeetingReport(user, { needId: num(f, "needId"), meetingRef: text(f, "meetingRef") }); }))
+  .post("/societes/depositReport", access("societes", "write"), form(async (user, f) => { await depositMeetingReport(user, { companyId: num(f, "companyId"), meetingRef: text(f, "meetingRef") }); }))
   .post("/prospection/newLead", access("prospection", "write"), form(async (user, f) => {
     await addLead(user.id, {
       firstName: text(f, "firstName"), lastName: text(f, "lastName"), companyName: text(f, "companyName"),

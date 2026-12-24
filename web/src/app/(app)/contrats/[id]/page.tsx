@@ -11,6 +11,7 @@ import { listContracts } from "@/domain/contract-list";
 import { scopeOf, seesContract } from "@/domain/scope";
 import { amendmentNumber } from "@/domain/contract-terms";
 import { activationBlockers } from "@/domain/contracts";
+import { SIGNATURE_LABELS, signaturesOf } from "@/domain/signatures";
 import { formatDate, formatEuros } from "@/lib/format";
 import { seesAmounts } from "@/lib/money";
 import { can } from "@/lib/permissions";
@@ -26,6 +27,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
   const write = can(user, "contrats", "write");
   const draft = c.status === "brouillon";
   const money = seesAmounts(user);
+  const signatures = write ? await signaturesOf(id) : [];
   const blockers = draft ? await activationBlockers(id) : [];
   const employees = write && draft
     ? (await db.select().from(users).orderBy(asc(users.name))).filter((u) => u.active && u.roles.some((r) => r === "SAL" || r === "CSE" || r === "FRL"))
@@ -125,6 +127,37 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
         )}
             </>
           ) },
+          ...(write ? [{ key: "signature", label: "Signature électronique", count: signatures.length, content: (
+            <Block title="Signature électronique (Zoho Sign)">
+              <ActionForm action="contrats/sendSignature" submit="Envoyer en signature" className="mb-4 grid gap-3 md:grid-cols-4">
+                <input type="hidden" name="contractId" value={c.id} />
+                <SelectField label="Document" name="amendmentId" options={[["", `Contrat ${c.number}`], ...c.amendments.filter((a) => a.status === "prevu").map((a): [number, string] => [a.id, `Avenant ${amendmentNumber(c.number, a.rank)}`])]} />
+                <Field label="Nom du signataire" name="signerName" required />
+                <Field label="Email du signataire" name="signerEmail" type="email" required />
+              </ActionForm>
+              <DataTable
+                head={["Document", "Signataire", "État", "Référence Zoho Sign", "Actions"]}
+                empty="Aucune demande de signature."
+                rows={signatures.map((s) => ({
+                  key: s.id,
+                  cells: [
+                    s.documentName, `${s.signerName} · ${s.signerEmail}`,
+                    <Pill key="s" tone={s.status === "signe" ? "green" : s.status === "a_envoyer" ? "amber" : s.status === "envoye" ? "sky" : "coral"}>{SIGNATURE_LABELS[s.status] ?? s.status}</Pill>,
+                    s.requestId ?? "—",
+                    s.status === "envoye" ? (
+                      <ActionForm key="r" action="contrats/refreshSignature" submit="Actualiser le statut" variant="outline" size="sm" className="flex flex-col gap-1">
+                        <input type="hidden" name="id" value={s.id} />
+                      </ActionForm>
+                    ) : s.status === "a_envoyer" ? (
+                      <ActionForm key="r" action="contrats/resendSignature" submit="Renvoyer" variant="outline" size="sm" className="flex flex-col gap-1">
+                        <input type="hidden" name="id" value={s.id} />
+                      </ActionForm>
+                    ) : "—",
+                  ],
+                }))}
+              />
+            </Block>
+          ) }] : []),
         ]}
       />
     </>

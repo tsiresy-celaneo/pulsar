@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { company, contact } from "@/db/schema";
-import { searchSirene } from "@/sim/sirene";
+import { searchCompanies } from "@/integrations/insee";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
 
@@ -21,7 +21,7 @@ export async function createCompany(actorId: string, input: CompanyInput) {
     values = { name, country, foreignId };
   } else {
     const siren = input.siren.replace(/\s/g, "");
-    const [found] = /^\d{9}$/.test(siren) ? await searchSirene(siren) : [];
+    const [found] = /^\d{9}$/.test(siren) ? await searchCompanies(siren) : [];
     if (!found) throw new DomainError("Société introuvable dans la base INSEE.");
     values = { name: found.name, siren: found.siren, city: found.city };
   }

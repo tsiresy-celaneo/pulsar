@@ -27,6 +27,12 @@ describe("permissions", () => {
     expect(can(as("ADV"), "parametres", "read")).toBe(false);
     expect(can(as("CO", "DL", "BU"), "parametres", "read")).toBe(false);
   });
+  it("reserves the connector screen to administrators (SA, AD)", () => {
+    for (const role of ["SA", "AD"]) { expect(can(as(role), "integrations", "read")).toBe(true); expect(can(as(role), "integrations", "write")).toBe(true); }
+    for (const role of ["DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "FRL"]) expect(can(as(role), "integrations", "read")).toBe(false);
+    expect(navFor(as("AD")).some((n) => n.href === "/integrations")).toBe(true);
+    expect(navFor(as("ADV")).some((n) => n.href === "/integrations")).toBe(false);
+  });
   it("keeps social compliance to HR (AD, ADV) and opens the CSE space to elected members", () => {
     for (const role of ["AD", "ADV", "SA"]) expect(can(as(role), "conformite", "write")).toBe(true);
     for (const role of ["DD", "BU", "MGR", "CO", "DL", "SAL", "CSE", "FRL"]) expect(can(as(role), "conformite", "read")).toBe(false);

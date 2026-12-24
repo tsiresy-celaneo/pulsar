@@ -4,7 +4,7 @@ import { Block } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { db } from "@/db";
 import { email } from "@/db/schema";
-import { emailIsSimulated } from "@/sim/mail";
+import { emailIsSimulated } from "@/integrations/email";
 
 // Jamais figée au build : le contenu et l'interrupteur se lisent à chaque demande.
 export const dynamic = "force-dynamic";

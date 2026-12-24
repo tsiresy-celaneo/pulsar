@@ -5,9 +5,12 @@ import { Block, DataTable } from "@/components/data-table";
 import { Field } from "@/components/field";
 import { FormDrawer } from "@/components/form-drawer";
 import { Tabs } from "@/components/ui/tabs";
+import { MeetingReports } from "@/components/meeting-reports";
 import { PageHeader } from "@/components/page-header";
 import { db } from "@/db";
 import { company, contact } from "@/db/schema";
+import { linkedMails, reportsOf } from "@/domain/meeting-reports";
+import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { requireAccess } from "@/lib/session";
 
@@ -18,6 +21,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const [c] = await db.select().from(company).where(eq(company.id, id));
   if (!c) notFound();
   const contacts = await db.select().from(contact).where(eq(contact.companyId, id)).orderBy(asc(contact.lastName));
+  const reports = await reportsOf({ companyId: id });
+  const mails = await linkedMails(id);
   return (
     <>
       <PageHeader eyebrow="Fiche société" title={c.name} sub={c.siren ? `SIREN ${c.siren} · ${c.city}` : `${c.country} · ${c.foreignId}`} />
@@ -46,6 +51,17 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
               />
             </Block>
           ) },
+          { key: "mails", label: "Mails liés", count: mails.threads.length, content: (
+            <Block title="Mails liés (Gmail)">
+              {mails.error && <p role="alert" className="mb-3 rounded-lg bg-amber px-3 py-2 text-amber-ink">Gmail : {mails.error}</p>}
+              <DataTable
+                head={["Date", "Contact", "Sens", "Objet", "Extrait"]}
+                empty={mails.error ? "" : "Aucun mail avec les contacts de cette société."}
+                rows={mails.threads.map((t) => ({ key: t.id, cells: [formatDate(t.at), t.contact, t.direction === "recu" ? "Reçu" : "Envoyé", t.subject, t.snippet] }))}
+              />
+            </Block>
+          ) },
+          { key: "comptes-rendus", label: "Comptes rendus", count: reports.length, content: <MeetingReports reports={reports} action="societes/depositReport" owner={{ name: "companyId", value: c.id }} write={can(user, "societes", "write")} /> },
           { key: "fiche", label: "Identité", content: (
             <Block title="Identité">
               <dl className="grid grid-cols-[10rem_1fr] gap-y-2">

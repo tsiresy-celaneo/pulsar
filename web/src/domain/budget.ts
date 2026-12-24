@@ -2,7 +2,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { budgetLine, expense, fixedCharge, milestone, solutionInvoice, supplierContract } from "@/db/schema";
-import { monthlyEmployerCost } from "@/sim/payfit";
+import { monthlyEmployerCost } from "@/integrations/payfit";
 import { audit } from "./audit";
 import { type Amounts, closedMonths, compare, emptyAmounts, fixedChargesFor, isMonth, isPost, missionDays, monthsOf, parseEuros, POSTS, type PostKey, statement } from "./budget-rules";
 import { listContracts } from "./contract-list";

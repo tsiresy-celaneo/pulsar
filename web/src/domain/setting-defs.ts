@@ -1,5 +1,6 @@
 /** Paramètres chiffrés administrables. Module pur : la valeur par défaut est la constante qui était codée en dur. */
 import { LEVELS } from "./dunning-rules";
+import { SERVICES, SERVICE_INFO } from "@/integrations/core";
 import { HOTEL_CAP_CENTS, KM_RATE_CENTS } from "./expense-rules";
 
 export type SettingDef = { key: string; group: string; label: string; unit: string; default: number; min: number; max: number; integer: boolean };
@@ -25,6 +26,7 @@ export const SETTINGS: SettingDef[] = [
   { key: "conformite.freelance_vat", group: "Conformité sociale", label: "TVA appliquée aux factures freelances (DAS2)", unit: "%", default: 20, min: 0, max: 30, integer: false },
   { key: "ai.enabled", group: "Assistant IA", label: "Assistant IA activé (1 = oui, 0 = non)", unit: "0 ou 1", default: 1, min: 0, max: 1, integer: true },
   { key: "ai.daily_limit", group: "Assistant IA", label: "Limite quotidienne d’appels à l’IA par utilisateur", unit: "appels par jour", default: 30, min: 1, max: 500, integer: true },
+  ...SERVICES.map((service): SettingDef => ({ key: `integration.${service}.enabled`, group: "Intégrations", label: `Connecteur ${SERVICE_INFO[service].label} activé (1 = oui, 0 = non)`, unit: "0 ou 1", default: 1, min: 0, max: 1, integer: true })),
 ];
 
 export const SETTING_BY_KEY = new Map(SETTINGS.map((d) => [d.key, d]));

@@ -2,6 +2,8 @@ import { and, eq, inArray, isNull, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { commission, contract, expense, payrollEntry, rectification, user } from "@/db/schema";
 import { monthDays } from "@/lib/calendar";
+import { deferred } from "@/integrations/outbox";
+import { connector } from "@/integrations/runner";
 import { audit } from "./audit";
 import { isEmployee } from "./employees";
 import { DomainError } from "./errors";
@@ -64,6 +66,12 @@ export async function markEntered(actorId: string, userId: string, month: string
     await tx.update(expense).set({ status: "remboursee" }).where(owedExpenses(userId, month));
   });
   await audit(actorId, "payroll", `user:${userId}`, { month });
+  // Export vers PayFit : la ligne est déjà « saisie » côté Pulsar ; une panne passe l'export « à renvoyer ».
+  const [person] = await db.select().from(user).where(eq(user.id, userId));
+  const payload = { month, lines: [{ email: person.email, name: person.name, vouchers: line.vouchers, expensesCents: line.expensesCents, commissionCents: line.commissionCents }] };
+  await deferred("payfit", "exportVariables", { payload, ref: `payroll:${month}`, actorId }, async (key) => {
+    await connector("payfit", `payroll:${month}`).exportVariables({ ...payload, idempotencyKey: key });
+  });
 }
 
 export const pendingRectifications = () =>

@@ -2,7 +2,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { adjustment, preInvoice, supplierContract, user } from "@/db/schema";
-import { monthlyEmployerCost } from "@/sim/payfit";
+import { monthlyEmployerCost } from "@/integrations/payfit";
 import { listContracts } from "./contract-list";
 import { netCents } from "./expense-rules";
 import { scopeOf, seesContract, type Viewer } from "./scope";

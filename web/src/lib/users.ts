@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { auth } from "@/lib/auth";
 import { passwordError } from "@/lib/password";
-import { sendMail } from "@/sim/mail";
+import { sendMail } from "@/integrations/email";
 
 export { passwordError };
 

@@ -5,7 +5,7 @@ import { now } from "@/lib/clock";
 import { businessDays } from "@/lib/calendar";
 import { can } from "@/lib/permissions";
 import { storeFile } from "@/lib/storage";
-import { absences as payrollAbsences } from "@/sim/payfit";
+import { absences as payrollAbsences } from "@/integrations/payfit";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
 import { assertOpen } from "./period-lock";

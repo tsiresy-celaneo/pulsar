@@ -86,6 +86,8 @@ const RULES = {
     read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
     write: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "AV", "SAL", "CSE", "COS", "AVS", "DLS"],
   },
+  /** Connecteurs externes (PayFit, Pennylane, Gmail...) : état, test de connexion, interrupteur, journal des appels et renvois. Administrateurs seulement. */
+  integrations: { read: ["AD"], write: ["AD"] },
   /** Référentiels et paramètres chiffrés : administrateurs seulement. */
   parametres: { read: ["AD"], write: ["AD"] },
 } satisfies Record<string, Rule>;
@@ -162,6 +164,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Administration", items: [
     { href: "/utilisateurs", label: "Utilisateurs", feature: "utilisateurs" },
     { href: "/parametres", label: "Paramètres", feature: "parametres" },
+    { href: "/integrations", label: "Intégrations", feature: "integrations" },
     { href: "/audit", label: "Journal d’audit", feature: "journaux" },
     { href: "/emails", label: "Journal des emails", feature: "journaux" },
   ] },

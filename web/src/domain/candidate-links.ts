@@ -5,7 +5,7 @@ import { candidate, candidateLink, contact } from "@/db/schema";
 import { now } from "@/lib/clock";
 import { audit } from "./audit";
 import { DomainError } from "./errors";
-import { emailIsSimulated, sendMail } from "@/sim/mail";
+import { emailIsSimulated, sendMail } from "@/integrations/email";
 import { LINK_DAYS, LINK_REFUSAL, linkState, parseSkills } from "./skill-rules";
 import { replaceCandidateSkills } from "./skills";
 

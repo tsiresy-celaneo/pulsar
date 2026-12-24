@@ -16,6 +16,8 @@ import { listNeeds } from "@/domain/need-list";
 import { levelLabel, LEVELS } from "@/domain/skill-rules";
 import { matchCandidates } from "@/domain/skills";
 import { Field } from "@/components/field";
+import { MeetingReports } from "@/components/meeting-reports";
+import { reportsOf } from "@/domain/meeting-reports";
 import { needRef } from "@/domain/needs";
 import { labelsOf } from "@/domain/referentials";
 import { LOSS_REASONS, POSITIONING_STATUS, type PositioningStatus } from "@/domain/pipeline";
@@ -40,6 +42,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
     .innerJoin(candidate, eq(positioning.candidateId, candidate.id))
     .where(eq(positioning.needId, id))
     .orderBy(asc(positioning.createdAt));
+  const reports = await reportsOf({ needId: id });
   const taken = new Set(positioned.map((p) => p.candidateId));
   const available = writePositioning
     ? (await db.select().from(candidate).orderBy(asc(candidate.lastName))).filter((c) => !taken.has(c.id))
@@ -122,6 +125,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
               <MatchingTab needId={need.id} write={write} closed={closed} />
             </Suspense>
           ) },
+          { key: "comptes-rendus", label: "Comptes rendus", count: reports.length, content: <MeetingReports reports={reports} action="besoins/depositReport" owner={{ name: "needId", value: need.id }} write={write} /> },
           ...(write && !closed ? [{ key: "cloture", label: "Clôture", content: (
             <>
         {write && !closed && (
