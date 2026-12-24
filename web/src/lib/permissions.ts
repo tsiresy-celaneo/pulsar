@@ -66,6 +66,8 @@ const RULES = {
   utilisateurs: { read: ["AD"], write: ["AD"] },
   /** Écran de statistiques ; chaque indicateur reste soumis au droit de son domaine (marges, planning, besoins...). */
   statistiques: { read: ["AD", "DD", "BU", "MGR", "CO", "SDR", "DL", "ADV", "COS"], write: [] },
+  /** Objectifs annuels des indicateurs : fixés par la direction (F-106). */
+  objectifs: { read: ["AD", "DD"], write: ["AD", "DD"] },
   /** Documents réglementaires de la société (E-56) : tous consultent, l'ADV et l'administrateur déposent. */
   "documents-societe": { read: ["AD", "ADV", "CO", "BU", "DL", "DD"], write: ["AD", "ADV"] },
   /** Messagerie interne : tout compte interne (pas le freelance) ; la visibilité d'un fil est celle de ses participants, jamais un rôle. */
