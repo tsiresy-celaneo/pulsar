@@ -17,7 +17,7 @@ const activeLinks = (on: string) =>
   db.select().from(reporting).where(and(lte(reporting.startDate, on), or(isNull(reporting.endDate), gt(reporting.endDate, on))));
 
 /** La personne et toute son équipe, en cascade. */
-async function team(userId: string) {
+export async function team(userId: string) {
   const links = await activeLinks(today());
   const ids = new Set([userId]);
   for (const id of ids) for (const link of links) if (link.managerId === id) ids.add(link.userId);

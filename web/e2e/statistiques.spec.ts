@@ -23,6 +23,18 @@ test("la direction consulte les statistiques, change de période et exporte en C
   const csv = await page.request.get(await page.getByRole("link", { name: "Exporter en CSV" }).getAttribute("href") as string);
   expect(csv.status()).toBe(200);
   expect(await csv.text()).toContain("Chiffre d’affaires facturé;T4 2026");
+
+  // Objectif annuel : la direction fixe une cible et voit l'atteinte.
+  await page.getByLabel("Indicateur", { exact: true }).selectOption({ label: "Chiffre d’affaires facturé" });
+  await page.getByLabel(/Objectif annuel/).fill("1000000");
+  await page.getByRole("button", { name: /Enregistrer l.objectif/ }).click();
+  await expect(page.getByTestId("atteint-ca")).toBeVisible();
+
+  // Comparaison d'équipes.
+  await expect(page.getByText(/Comparaison d.équipes/)).toBeVisible();
+  await page.getByLabel("Vue").selectOption("bu");
+  await page.getByRole("button", { name: "Comparer" }).click();
+  await expect(page.getByText("Consolidé")).toBeVisible();
 });
 
 test("un commercial ne voit que les indicateurs de son domaine ; un salarié est refusé", async ({ page }) => {

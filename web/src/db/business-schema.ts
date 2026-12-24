@@ -569,6 +569,16 @@ export const budgetLine = pgTable("budget_line", {
   updatedBy: text("updated_by").notNull(),
 }, (t) => [uniqueIndex("budget_line_uq").on(t.year, t.post, t.month)]);
 
+/** Objectif annuel par indicateur de statistiques (F-106). `target` dans l'unité de l'indicateur : centimes ou nombre. */
+export const objective = pgTable("objective", {
+  id: serial("id").primaryKey(),
+  metric: text("metric").notNull(),
+  year: integer("year").notNull(),
+  target: doublePrecision("target").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => [uniqueIndex("objective_uq").on(t.metric, t.year)]);
+
 /** Charge fixe récurrente (loyer, assurances...) : montant mensuel HT en centimes, de `fromMonth` à `toMonth` inclus (sans fin si vide). */
 export const fixedCharge = pgTable("fixed_charge", {
   id: serial("id").primaryKey(),

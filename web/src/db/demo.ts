@@ -4,6 +4,7 @@ import { createCandidate, positionCandidate, setPositioningStatus } from "@/doma
 import { createCompany, createContact } from "@/domain/companies";
 import { activateContract, updateDraft } from "@/domain/contracts";
 import { createNeed, qualifyNeed } from "@/domain/needs";
+import { setObjective } from "@/domain/objectives";
 import { expectedDays } from "@/domain/timesheet-rules";
 import { latestSheet, lockTimesheet, saveTimesheet } from "@/domain/timesheets";
 import { db } from "./index";
@@ -44,6 +45,12 @@ async function main() {
   const days = Object.fromEntries(expectedDays("2026-10", "2026-10-01", "2027-03-31").filter((d) => d !== "2026-10-14").map((d) => [d, d === "2026-10-23" ? 0.5 : 1]));
   await saveTimesheet(lea, contract.id, "2026-10", days, { submit: true, attested: true });
   await lockTimesheet(adv, (await latestSheet(contract.id, "2026-10")).id);
+
+  // Objectifs annuels (montants en centimes pour le CA et la Solution, nombre sinon).
+  const dir = { id: await id("nicolas.rolland@celaneo.test"), roles: ["SA"] };
+  await setObjective(dir, "ca", 2026, 200_000_000);
+  await setObjective(dir, "solution", 2026, 80_000_000);
+  await setObjective(dir, "appels", 2026, 3_000);
   console.log("Scénario de démonstration créé.");
 }
 

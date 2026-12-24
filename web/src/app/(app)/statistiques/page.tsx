@@ -1,13 +1,16 @@
 import { Download, Info } from "lucide-react";
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { Block } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader } from "@/components/page-header";
 import { Spark } from "@/components/spark";
 import { Button } from "@/components/ui/button";
 import { today } from "@/domain/contracts";
+import { attainment, canSetObjectives } from "@/domain/objectives";
 import { statsReport, type StatsReport } from "@/domain/stats";
-import { formatDelta, formatValue, GRANULARITIES, parsePeriod, shiftRange, tone, type Indicator } from "@/domain/stats-rules";
+import { INDICATORS, formatDelta, formatValue, GRANULARITIES, parsePeriod, shiftRange, tone, type Indicator } from "@/domain/stats-rules";
+import { teamComparison, VUES, type Vue } from "@/domain/stats-teams";
 import { formatCents } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 
@@ -59,12 +62,18 @@ function Funnel({ title, rows }: { title: string; rows: NonNullable<StatsReport[
   );
 }
 
-export default async function StatsPage({ searchParams }: { searchParams: Promise<{ periode?: string; ref?: string }> }) {
+export default async function StatsPage({ searchParams }: { searchParams: Promise<{ periode?: string; ref?: string; vue?: string }> }) {
   const user = await requireAccess("statistiques");
   const params = await searchParams;
   const current = today().slice(0, 7);
   const range = parsePeriod(params, current);
   const { indicators, needFunnel, dealFunnel } = await statsReport(user, range);
+  const year = Number(range.key.slice(0, 4));
+  const goals = await attainment(user, range);
+  const canObjectives = canSetObjectives(user);
+  const vue: Vue = params.vue && params.vue in VUES ? (params.vue as Vue) : "commercial";
+  const teams = await teamComparison(user, range, vue);
+  const total = (pick: (t: (typeof teams)[number]) => number) => teams.reduce((s, t) => s + pick(t), 0);
   const query = (key: string, kind = range.kind) => `?periode=${kind}&ref=${key}`;
   const previous = shiftRange(range, -1);
   const next = shiftRange(range, 1);
@@ -95,6 +104,63 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         )}
         {needFunnel && <Funnel title={`Pipeline besoins : conversion par étape (besoins reçus, ${range.label})`} rows={needFunnel} />}
         {dealFunnel && <Funnel title={`Pipeline Solution : conversion par étape (affaires créées, ${range.label})`} rows={dealFunnel} />}
+
+        {(goals.length > 0 || canObjectives) && (
+          <Block title={`Objectifs ${year}`}>
+            {goals.length > 0 ? (
+              <table className="w-full text-sm">
+                <thead><tr className="text-left text-xs text-muted-foreground">{["Indicateur", "Objectif", "Réalisé à date", "Atteint", "Reste à faire", "Rythme hebdo"].map((h) => <th key={h} scope="col" className="pb-2 font-bold">{h}</th>)}</tr></thead>
+                <tbody>
+                  {goals.map((g) => (
+                    <tr key={g.key} className="border-t">
+                      <th scope="row" className="py-2 pr-3 text-left font-medium">{g.label}</th>
+                      <td className="py-2 pr-3 tabular-nums">{formatValue(g.format, g.target, formatCents)}</td>
+                      <td className="py-2 pr-3 tabular-nums">{formatValue(g.format, g.realise, formatCents)}</td>
+                      <td className="py-2 pr-3"><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONES[g.tone]}`} data-testid={`atteint-${g.key}`}>{g.pct === null ? "—" : `${g.pct} %`}</span></td>
+                      <td className="py-2 pr-3 tabular-nums">{g.remaining === null ? "—" : formatValue(g.format, g.remaining, formatCents)}</td>
+                      <td className="py-2 tabular-nums">{g.weeklyRate === null ? "—" : formatValue(g.format, g.weeklyRate, formatCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <p className="text-muted-foreground">Aucun objectif {year} défini.</p>}
+            {canObjectives && (
+              <ActionForm action="statistiques/setObjective" submit={`Enregistrer l’objectif ${year}`} className="mt-4 grid gap-3 border-t pt-4 md:grid-cols-3">
+                <input type="hidden" name="year" value={year} />
+                <SelectField label="Indicateur" name="metric" options={INDICATORS.map((i) => [i.key, i.label])} />
+                <Field label="Objectif annuel (€ pour un montant, nombre sinon)" name="target" type="number" min={0} step="any" required />
+              </ActionForm>
+            )}
+          </Block>
+        )}
+
+        <Block title="Comparaison d’équipes">
+          <form method="get" className="mb-3 flex flex-wrap items-end gap-3">
+            <input type="hidden" name="periode" value={range.kind} />
+            <input type="hidden" name="ref" value={range.key} />
+            <SelectField label="Vue" name="vue" defaultValue={vue} options={Object.entries(VUES)} />
+            <Button variant="outline">Comparer</Button>
+          </form>
+          {teams.length > 0 ? (
+            <table className="w-full text-sm">
+              <thead><tr className="text-left text-xs text-muted-foreground">{["Équipe", "Effectif", "Besoins reçus", "Besoins signés", "Solution CA signé", "Appels"].map((h) => <th key={h} scope="col" className="pb-2 font-bold">{h}</th>)}</tr></thead>
+              <tbody>
+                {teams.map((t) => (
+                  <tr key={t.id} className="border-t">
+                    <th scope="row" className="py-2 pr-3 text-left font-medium">{t.name}</th>
+                    <td className="py-2 pr-3 tabular-nums">{t.size}</td>
+                    <td className="py-2 pr-3 tabular-nums">{t.needsReceived}</td>
+                    <td className="py-2 pr-3 tabular-nums">{t.needsSigned}</td>
+                    <td className="py-2 pr-3 tabular-nums">{formatCents(t.solutionCents)}</td>
+                    <td className="py-2 tabular-nums">{t.calls}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr className="border-t-2 font-bold"><th scope="row" className="py-2 pr-3 text-left">Consolidé</th><td className="py-2 pr-3 tabular-nums">{total((t) => t.size)}</td><td className="py-2 pr-3 tabular-nums">{total((t) => t.needsReceived)}</td><td className="py-2 pr-3 tabular-nums">{total((t) => t.needsSigned)}</td><td className="py-2 pr-3 tabular-nums">{formatCents(total((t) => t.solutionCents))}</td><td className="py-2 tabular-nums">{total((t) => t.calls)}</td></tr></tfoot>
+            </table>
+          ) : <p className="text-muted-foreground">Aucune équipe de votre périmètre pour cette vue.</p>}
+          <p className="mt-2 text-xs text-muted-foreground">CA, marge et occupation ne sont pas rattachés à une personne : non comparés ici.</p>
+        </Block>
       </div>
     </>
   );
