@@ -4,7 +4,9 @@ import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listStatus, OUTCOMES, queue, type Outcome } from "@/domain/call-rules";
+import { callJournal, lemlistPushes, lemlistSequences } from "@/domain/call-journal";
 import { listDetail } from "@/domain/prospecting";
+import { formatDate } from "@/lib/format";
 import { requireAccess } from "@/lib/session";
 
 export default async function CallModePage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,6 +16,9 @@ export default async function CallModePage({ params }: { params: Promise<{ id: s
   const list = await listDetail(user, id);
   if (!list) notFound();
   const next = queue(list.prospects)[0];
+  const journal = await callJournal(user, id);
+  const { sequences, error: lemlistError } = await lemlistSequences();
+  const pushes = await lemlistPushes(id);
   return (
     <>
       <PageHeader eyebrow="Mode appels" title={list.name} sub={`${listStatus(list.prospects)} · ${queue(list.prospects).length} à appeler`} />
@@ -58,6 +63,24 @@ export default async function CallModePage({ params }: { params: Promise<{ id: s
               ],
             }))}
           />
+        </Block>
+        <Block title="Journal d’appels (Aircall)">
+          <ActionForm action="prospection/importCalls" submit="Importer les appels Aircall" variant="outline" size="sm" className="mb-3 flex flex-col gap-1">
+            <input type="hidden" name="listId" value={list.id} />
+          </ActionForm>
+          <DataTable
+            head={["Date", "Prospect", "Sens", "Durée", "Décroché"]}
+            empty="Aucun appel importé."
+            rows={journal.map((j) => ({ key: j.id, cells: [`${formatDate(j.startedAt.slice(0, 10))} ${j.startedAt.slice(11, 16)}`, j.prospect, j.direction === "sortant" ? "Sortant" : "Entrant", `${Math.floor(j.durationSec / 60)} min ${String(j.durationSec % 60).padStart(2, "0")} s`, j.answered ? "Oui" : "Non"] }))}
+          />
+        </Block>
+        <Block title="Séquence Lemlist">
+          {lemlistError && <p role="alert" className="mb-3 rounded-lg bg-amber px-3 py-2 text-amber-ink">Lemlist : {lemlistError}</p>}
+          <ActionForm action="prospection/pushSequence" submit="Ajouter la liste à la séquence" className="mb-3 grid gap-3 md:grid-cols-3">
+            <input type="hidden" name="listId" value={list.id} />
+            <SelectField label="Séquence Lemlist" name="sequenceId" required empty="Choisir…" options={sequences.map((s) => [s.id, s.name])} />
+          </ActionForm>
+          <DataTable head={["Date", "Séquence", "Ajoutés", "Ignorés (sans email)"]} empty="Aucun ajout à une séquence." rows={pushes.map((p) => ({ key: p.id, cells: [formatDate(p.createdAt.toISOString().slice(0, 10)), p.sequenceName, p.added, p.skipped] }))} />
         </Block>
       </div>
     </>

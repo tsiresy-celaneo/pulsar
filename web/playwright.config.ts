@@ -11,6 +11,7 @@ const env = {
   PULSAR_NOW: "2026-11-10T09:00:00",
   AUTH_RATE_LIMIT: "off",
   EMAIL_MODE: "simulation",
+  ZOHOSIGN_WEBHOOK_SECRET: "e2e-webhook-secret",
   EXTENSION_ORIGINS: "chrome-extension://dgojefjheahmlpgjdahjkakgbpkmdjma",
 };
 

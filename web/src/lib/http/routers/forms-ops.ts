@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { activateContract, createAmendment, signAmendment, updateDraft } from "@/domain/contracts";
 import { addEquipment, addDeadline, closeDeadline, lendEquipment, openIncident, updateIncident } from "@/domain/follow-up";
 import { assertContract } from "@/domain/scope";
+import { refreshSignature, resendSignature, sendForSignature } from "@/domain/signatures";
 import { addVigilance, createSupplier, depositInvoice, setSupplierContract } from "@/domain/suppliers";
 import { text } from "@/lib/action";
 import { can } from "@/lib/permissions";
@@ -29,6 +30,12 @@ export const opsForms = new Hono<AppEnv>()
       endDate: text(f, "endDate") || null, capDays: optional(f, "capDays"),
     }, { rateOnly: !can(user, "contrats", "write") });
   }))
+  // Signature électronique (Zoho Sign) : envoi, relève de l'état, renvoi d'un envoi en attente.
+  .post("/contrats/sendSignature", access("contrats", "write"), form(async (user, f) => {
+    await sendForSignature(user, { contractId: num(f, "contractId"), amendmentId: optional(f, "amendmentId"), signerName: text(f, "signerName"), signerEmail: text(f, "signerEmail") });
+  }))
+  .post("/contrats/refreshSignature", access("contrats", "write"), form(async (user, f) => { await refreshSignature(user, num(f, "id")); }))
+  .post("/contrats/resendSignature", access("contrats", "write"), form(async (user, f) => { await resendSignature(user, num(f, "id")); }))
   .post("/contrats/sign", access("contrats", "write"), form(async (user, f) => { await signAmendment(user.id, num(f, "id")); }))
   // Fournisseurs
   .post("/fournisseurs/addSupplier", access("fournisseurs", "write"), form(async (user, f) => {
