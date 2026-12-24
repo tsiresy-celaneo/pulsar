@@ -42,6 +42,7 @@ export async function decideLeave(viewer: Viewer, id: number, accept: boolean, r
   const [row] = await db.select().from(leave).where(eq(leave.id, id));
   if (!row || row.status !== "demande") throw new DomainError("Cette demande n’est plus à décider.");
   await assertOpen(row.startDate);
+  await assertOpen(row.endDate);
   if (!(await canDecideFor(viewer, row.userId))) throw new DomainError("Vous ne pouvez pas décider de cette demande.");
   if (!accept && !reason.trim()) throw new DomainError("Le motif du refus est obligatoire.");
   await db.update(leave).set({ status: accept ? "validee" : "refusee", refusalReason: accept ? null : reason.trim(), decidedBy: viewer.id, decidedAt: now() }).where(eq(leave.id, id));

@@ -10,6 +10,7 @@ import { serviceLines, sumLines } from "./billing-rules";
 import { listContracts } from "./contract-list";
 import { consolidated } from "./contract-terms";
 import { DomainError } from "./errors";
+import { assertOpen } from "./period-lock";
 import { splitAtCap, type Days } from "./timesheet-rules";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -70,6 +71,8 @@ export async function reconcile(actorId: string, id: number, number: string, amo
   const [client] = await db.select({ days: company.paymentDays, terms: company.paymentTerms }).from(contract)
     .innerJoin(company, eq(contract.companyId, company.id)).where(eq(contract.id, row.contractId));
   const issuedOn = row.issuedOn ?? today();
+  // Un mois clôturé ne se re-rapproche pas (le chiffre d'affaires du mois est figé).
+  await assertOpen(issuedOn);
   await db.update(preInvoice).set({ status, pennylaneNumber: number.trim(), pennylaneAmount: amount, issuedOn, dueOn: dueDate(issuedOn, client.days, client.terms as Terms) }).where(eq(preInvoice.id, id));
   await audit(actorId, "reconcile", `pre_invoice:${id}`, { number, amount, status });
   return status;
