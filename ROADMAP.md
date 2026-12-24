@@ -26,7 +26,7 @@ Une branche par fonctionnalité, fusionnée dans `main` quand `pnpm check` et `p
 - [x] Planning des ressources (12 mois : missions, intercontrat, absences)
 - [x] Solution : jalons, factures Pennylane (simulées), incidents, contrats détaillés
 - [x] Sourcing avancé : tags à niveaux, CV et format CELANEO, lien candidat, matching
-- [ ] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend
+- [x] Intégrations réelles : PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend (couche `src/integrations/` : interface, simulateur et client réel par service, écran `/integrations`, webhooks signés ; reste : valider chaque client réel avec une vraie clé d’API, adapter les en-têtes de signature propres à chaque éditeur, OAuth pour Gmail et Zoho Sign)
 - [x] Assistant IA et fonctions IA (reste : fournisseur réel, actions préparées, streaming)
 - [x] Extension Chrome (reste : panneau Gmail, fiche contact et relance depuis l’extension, domaines exclus, publication sur le Web Store)
 - [x] Conformité sociale : effectif, élections, espace CSE, registres, DAS2, clôture, export contrôle (reste : DUERP, canal de signalement, A1, budgets du CSE, recalcul à date)

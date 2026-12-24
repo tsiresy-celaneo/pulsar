@@ -7,6 +7,7 @@ import { connectorStatuses, recentCalls, setConnectorEnabled, testConnection } f
 import { IntegrationConfigError, IntegrationDisabledError, SERVICES } from "@/integrations/core";
 import { emailIsSimulated, sendMail } from "@/integrations/email";
 import { searchCompanies } from "@/integrations/insee";
+import { absences, FORECAST_EMPLOYER_COST, monthlyEmployerCost } from "@/integrations/payfit";
 import { deferred, resendOutbox } from "@/integrations/outbox";
 import "@/integrations/handlers";
 import { callConnector, circuit, connector } from "@/integrations/runner";
@@ -49,6 +50,19 @@ describe("journal des appels", () => {
     process.env.PAYFIT_DOWN = "1";
     await expect(connector("payfit").absences("lea.moreau@celaneo.test", "2026-10")).rejects.toThrow("indisponible");
     expect((await calls("payfit")).map((c) => [c.operation, c.status])).toEqual([["absences", "erreur"]]);
+  });
+});
+
+describe("lectures PayFit tolérantes", () => {
+  it("falls back to no absence and the forecast cost when PayFit is down, and journals the failure", async () => {
+    process.env.PAYFIT_DOWN = "1";
+    expect(await absences("lea.moreau@celaneo.test", "2026-10")).toEqual({});
+    expect(await monthlyEmployerCost("lea.moreau@celaneo.test")).toBe(FORECAST_EMPLOYER_COST);
+    expect((await calls("payfit")).filter((c) => c.status === "erreur").length).toBeGreaterThanOrEqual(2);
+  });
+  it("keeps a missing key explicit instead of hiding it behind the fallback", async () => {
+    process.env.PAYFIT_PROVIDER = "live";
+    await expect(monthlyEmployerCost("lea.moreau@celaneo.test")).rejects.toThrow(/PAYFIT_API_KEY est absente/);
   });
 });
 

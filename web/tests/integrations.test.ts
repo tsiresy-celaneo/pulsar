@@ -114,7 +114,7 @@ describe("client HTTP réel (fetch simulé)", () => {
   });
   it("bounds the retries and reports the attempts without leaking the response body", async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockImplementation(async () => new Response("secret-body jean@dupont.fr", { status: 500 }));
-    const error = await liveRequest("gmail", "https://api.test", { path: "/x" }, { ...fast, retries: 2, fetchImpl }).catch((e) => e);
+    const error = (await liveRequest("gmail", "https://api.test", { path: "/x" }, { ...fast, retries: 2, fetchImpl }).catch((e) => e)) as IntegrationHttpError;
     expect(error).toBeInstanceOf(IntegrationHttpError);
     expect(error.attempts).toBe(3);
     expect(error.message).toBe("HTTP 500");

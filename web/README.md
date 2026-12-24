@@ -36,8 +36,9 @@ Les bases de test se configurent par `TEST_DATABASE_URL` et `E2E_DATABASE_URL`.
 - `PULSAR_NOW` fige la date (laisser vide en production).
 - `EMAIL_MODE=simulation` : invitations et liens de mot de passe lisibles sur `/boite-simulee`, **sans connexion**.
   Ne jamais l’activer en production.
-- `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une panne) ;
+- `src/sim/sirene.ts` : base INSEE ; `src/sim/payfit.ts` : absences (`PAYFIT_STALE=1` simule une synchronisation trop ancienne) ;
   la facture Pennylane ESN se saisit à la main sur l’écran Facturation ; `src/sim/pennylane.ts` émet les factures des jalons Solution (`PENNYLANE_DOWN=1` simule une panne).
+  Ces simulateurs sont les implémentations `sim` de la couche `src/integrations/` (voir « Intégrations »).
 - `src/sim/ai.ts` : assistant IA simulé (voir « Assistant IA »). `AI_PROVIDER` (défaut `simulation`) et `AI_API_KEY` : sans clé, le simulateur répond ; avec une clé et un autre fournisseur, l’appel échoue tant qu’aucun fournisseur réel n’est branché dans `complete()`.
 
 ## API
@@ -89,11 +90,24 @@ Voir `../ROADMAP.md` pour ce qui est livré et ce qui reste.
 ## Avant une mise en production
 
 - Héberger avec `TZ=Europe/Paris`, sans `PULSAR_NOW`, `EMAIL_MODE`, `AUTH_RATE_LIMIT` ni `PAYFIT_STALE`.
-- Brancher un fournisseur d’email (`src/sim/mail.ts`) : sans lui, invitations et relances échouent.
-- Remplacer les simulateurs PayFit (absences, coûts), Pennylane (saisie manuelle) et INSEE.
+- Brancher les connecteurs réels (voir « Intégrations ») : au minimum `RESEND_PROVIDER=live` (sans fournisseur d’email, invitations et relances échouent), puis PayFit, Pennylane et INSEE. Chaque connecteur réel est à valider avec une vraie clé : les chemins d’API sont écrits d’après les documentations publiques mais n’ont jamais été appelés.
 - Déplacer les fichiers déposés (`STORAGE_DIR`) vers un stockage durable et sauvegardé.
 - Faire relire le code par un tiers, en particulier droits d’accès et calculs de facturation.
 - Remplacer les valeurs d’exemple : barème kilométrique et plafond hôtel (à saisir dans `/parametres`), coûts employeur.
+
+## Intégrations
+
+`src/integrations/` : une couche uniforme pour les neuf outils externes (PayFit, Pennylane, Gmail, Aircall, Read AI, Lemlist, Zoho Sign, INSEE, Resend). Le métier (`src/domain/`) n’appelle que `connector("<service>")` ou les aides `searchCompanies`, `sendMail`, `absences`... ; il ignore le fournisseur.
+
+- **Interfaces** : `types.ts` (une interface par service, avec `ping()`). **`sim`** : `sim.ts`, déterministe, reprend `src/sim/*` sans le modifier. **`live`** : `live.ts`, un client `fetch` par opération, jamais appelé par les tests.
+- **Sélection** : `<SERVICE>_PROVIDER=sim|live` (défaut `sim`). `live` sans `<SERVICE>_API_KEY` lève une erreur explicite (« PENNYLANE_API_KEY est absente… ») ; il n’y a jamais de repli silencieux sur le simulateur. Toutes les variables sont dans `.env.example`.
+- **Robustesse** (`http.ts`, `circuit.ts`, `runner.ts`) : délai maximal (8 s), au plus 2 nouvelles tentatives (429, 5xx, réseau, délai) avec la même clé d’idempotence (`Idempotency-Key`), circuit simple (5 échecs consécutifs : appels suspendus 30 s). Chaque appel est journalisé (service, opération, durée, statut, erreur nettoyée de tout secret et email ; jamais de contenu).
+- **Aucune panne ne bloque le métier** : un envoi qui échoue (email Resend, encaissement Pennylane, export PayFit, demande Zoho Sign) est rangé « à renvoyer » (`integration_outbox`, même clé d’idempotence) et se renvoie depuis `/integrations` (ou depuis le contrat pour une signature). Les lectures PayFit (absences, coût employeur) retombent sur « aucune absence » et le coût prévisionnel de 6 000 €. Les actions interactives (recherche INSEE, import Aircall, Lemlist, Read AI, Gmail) affichent le motif lisible. Une **configuration manquante** (clé absente) reste toujours une erreur explicite.
+- **Écran `/integrations`** (SA, AD) : mode, présence de la clé (jamais la clé), interrupteur (paramètre `integration.<service>.enabled`, aussi dans `/parametres`), « Tester la connexion » (sim : OK ; live : appel de sonde), dernier appel, erreurs récentes, envois à renvoyer, journal des appels, webhooks reçus.
+- **Webhooks** : `POST /api/webhooks/<service>`, corps JSON `{ id, type, data }`, en-tête `X-Signature` = HMAC-SHA256 hexadécimal du corps brut, secret `<SERVICE>_WEBHOOK_SECRET` (503 s’il manque). Un événement (service, id) n’est traité qu’une fois ; un rejeu répond `duplicate: true`. Effet actuel : `zohosign` (`request.completed|signed|declined|expired`) met à jour l’état de la demande de signature ; les autres sont journalisés.
+- **Usages** : INSEE (recherche de société et création), Pennylane (facture d’un jalon Solution, encaissements), PayFit (export des éléments variables à la saisie de paie, absences, coûts), Resend (tous les emails), Aircall (journal d’appels d’une liste de prospection, import dédoublonné), Lemlist (ajout d’une liste à une séquence), Zoho Sign (onglet « Signature électronique » d’un contrat : contrat ou avenant, statut envoyé puis signé), Read AI (compte rendu rattaché à un besoin ou à une société), Gmail (onglet « Mails liés » d’une société).
+- **Brancher un connecteur réel** : renseigner `<SERVICE>_PROVIDER=live` et la clé, ouvrir `/integrations`, « Tester la connexion ». Les chemins et formats de `live.ts` suivent les documentations publiques et sont à valider avec le compte réel (voir la ligne du ROADMAP). Les e-mails réels ne sont pas conservés dans le journal des emails (ni contenu ni lien) ; `EMAIL_MODE=simulation` n’active la boîte simulée que pour le connecteur `sim`.
+- **Limites** : le circuit est en mémoire (par processus) ; le webhook `X-Signature` est uniforme (les en-têtes propres à chaque éditeur restent à adapter) ; Gmail « envoi » et PayFit/Pennylane « lecture du rapprochement » existent dans l’interface mais n’ont pas d’écran.
 
 ## Sourcing avancé
 
