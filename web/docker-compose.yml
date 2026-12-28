@@ -1,0 +1,56 @@
+# Déploiement : `./deploy.sh`. Jamais `docker compose down -v` (détruit le volume pgdata).
+name: pulsar
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pulsar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: pulsar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulsar -d pulsar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot : applique les migrations puis s'arrête (l'app attend son succès).
+  migrate:
+    build: { context: ., target: build }
+    command: pnpm exec drizzle-kit migrate
+    environment:
+      DATABASE_URL: postgres://pulsar:${POSTGRES_PASSWORD}@db:5432/pulsar
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner }
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgres://pulsar:${POSTGRES_PASSWORD}@db:5432/pulsar
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # À la demande : `docker compose run --rm demo` charge les comptes et le scénario fictifs.
+  demo:
+    build: { context: ., target: build }
+    profiles: ["tools"]
+    command: pnpm exec tsx src/db/demo.ts
+    environment:
+      DATABASE_URL: postgres://pulsar:${POSTGRES_PASSWORD}@db:5432/pulsar
+      PULSAR_NOW: ${PULSAR_NOW:-}
+      TZ: ${TZ:-Europe/Paris}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  storage:
