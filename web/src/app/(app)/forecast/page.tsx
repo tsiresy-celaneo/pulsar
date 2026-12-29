@@ -20,7 +20,7 @@ export default async function ForecastPage() {
   const sum = (list: typeof open, key: "amount" | "weighted") => list.reduce((s, n) => s + n[key], 0);
   return (
     <>
-      <PageHeader eyebrow="Commercial ESN" title="Forecast" sub={`Pipeline ouvert ${formatEuros(sum(open, "amount"))} HT · pondéré ${formatEuros(sum(open, "weighted"))}`} />
+      <PageHeader title="Forecast" sub={`Pipeline ouvert ${formatEuros(sum(open, "amount"))} HT · pondéré ${formatEuros(sum(open, "weighted"))}`} />
       <div className="grid gap-4">
         <Block title="Par commercial">
           <DataTable

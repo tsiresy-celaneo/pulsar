@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("une demande de congé est validée par le manager et apparaît dans le CRA", async ({ page }) => {
   await signIn(page, "lea.moreau@celaneo.test");
   await page.goto("/mes-conges");
+  await page.getByRole("button", { name: "Nouvelle demande" }).click();
   await page.getByLabel("Du", { exact: true }).fill("2026-11-12");
   await page.getByLabel("Au", { exact: true }).fill("2026-11-13");
   await page.getByRole("button", { name: "Envoyer la demande" }).click();

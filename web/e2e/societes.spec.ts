@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("un commercial crée une société depuis l’INSEE puis un contact", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/societes");
+  await page.getByRole("button", { name: "Nouvelle société" }).click();
   await page.getByLabel("Rechercher dans la base INSEE").fill("helios");
   await page.getByRole("button", { name: "Rechercher" }).click();
   await expect(page.getByLabel("Résultat INSEE")).toBeVisible();

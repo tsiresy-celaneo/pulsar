@@ -3,6 +3,7 @@ import { asc, ilike, or, sql } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { hasSkill, levelLabel, LEVELS } from "@/domain/skill-rules";
@@ -32,7 +33,22 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
   const money = seesAmounts(user);
   return (
     <>
-      <PageHeader eyebrow="Sourcing" title="CVthèque" sub={`${rows.length} candidat(s)`} />
+      <PageHeader title="CVthèque" sub={`${rows.length} candidat(s)`}>
+        {can(user, "candidats", "write") && (
+          <FormDrawer trigger="Ajouter un candidat" title="Ajouter un candidat">
+            <ActionForm action="candidats/add" submit="Ajouter">
+              <Field label="Prénom" name="firstName" required />
+              <Field label="Nom" name="lastName" required />
+              <Field label="Titre" name="title" required />
+              <Field label="Compétences (tag:niveau, séparés par des virgules)" name="skills" />
+              <Field label="Email" name="email" type="email" />
+              <Field label="Téléphone" name="phone" type="tel" />
+              <Field label="Ville" name="city" />
+              <Field label="TJM souhaité (€ HT)" name="targetRate" type="number" min={1} />
+            </ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <form className="mb-3 flex flex-wrap gap-2">
@@ -58,20 +74,6 @@ export default async function CandidatesPage({ searchParams }: { searchParams: P
             }))}
           />
         </Block>
-        {can(user, "candidats", "write") && (
-          <Block title="Ajouter un candidat">
-            <ActionForm action="candidats/add" submit="Ajouter">
-              <Field label="Prénom" name="firstName" required />
-              <Field label="Nom" name="lastName" required />
-              <Field label="Titre" name="title" required />
-              <Field label="Compétences (tag:niveau, séparés par des virgules)" name="skills" />
-              <Field label="Email" name="email" type="email" />
-              <Field label="Téléphone" name="phone" type="tel" />
-              <Field label="Ville" name="city" />
-              <Field label="TJM souhaité (€ HT)" name="targetRate" type="number" min={1} />
-            </ActionForm>
-          </Block>
-        )}
       </div>
     </>
   );

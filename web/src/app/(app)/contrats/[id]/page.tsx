@@ -35,7 +35,7 @@ export default async function ContractPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <PageHeader eyebrow={`Contrat de mission · ${c.number}`} title={`${c.person} · ${c.company}`} sub={`${formatDate(c.startDate)} → ${formatDate(c.current.endDate)}`}>
+      <PageHeader title={`${c.person} · ${c.company}`} sub={`${c.number} · ${formatDate(c.startDate)} → ${formatDate(c.current.endDate)}`}>
         <Pill tone={draft ? "slate" : "green"}>{draft ? "Brouillon" : "Actif"}</Pill>
       </PageHeader>
       <Tabs

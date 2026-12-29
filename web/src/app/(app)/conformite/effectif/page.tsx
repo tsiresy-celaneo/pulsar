@@ -2,6 +2,7 @@ import { ActionForm } from "@/components/action-form";
 import { ComplianceTabs } from "@/components/compliance-tabs";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { headcountAlerts, headcountReport, staffCandidates } from "@/domain/staff";
 import { COLLEGES, EXCLUDED_CONTRACTS, STATE_LABEL, type ThresholdState } from "@/domain/staff-rules";
@@ -19,7 +20,20 @@ export default async function HeadcountPage() {
   const alerts = headcountAlerts(r);
   return (
     <>
-      <PageHeader eyebrow="Conformité" title="Effectif et seuils" sub="Effectif au sens du droit du travail : ETP au prorata de la quotité et de la présence, hors contrats exclus." />
+      <PageHeader title="Effectif et seuils" sub="Effectif au sens du droit du travail : ETP au prorata de la quotité et de la présence, hors contrats exclus.">
+        <FormDrawer trigger="Saisir une fiche" title="Saisir ou modifier une fiche">
+          <ActionForm action="effectif/save" submit="Enregistrer la fiche">
+            <SelectField label="Personne" name="userId" options={people.map((p) => [p.id, p.name])} required />
+            <Field label="Emploi" name="jobTitle" required maxLength={100} />
+            <SelectField label="Type de contrat" name="contractType" options={contractOptions} />
+            <Field label="Quotité (%)" name="fte" type="number" min={10} max={100} defaultValue={100} required />
+            <SelectField label="Collège" name="college" options={Object.entries(COLLEGES)} />
+            <Field label="Date d’entrée" name="entryOn" type="date" required />
+            <Field label="Dernier jour de présence (sortie)" name="exitOn" type="date" />
+          </ActionForm>
+          <p className="mt-2 text-xs text-muted-foreground">Une entrée ou une sortie à venir alimente la projection des seuils.</p>
+        </FormDrawer>
+      </PageHeader>
       <ComplianceTabs current="effectif" />
       <div className="grid gap-4">
         {alerts.length > 0 && (
@@ -53,18 +67,6 @@ export default async function HeadcountPage() {
         <Block title="Fiches de personnel">
           <DataTable head={["Nom", "Emploi", "Contrat", "Quotité", "Collège", "Entrée", "Sortie", "Décompté"]} empty="Aucune fiche : saisissez-en une ci-dessous."
             rows={r.lines.map((l) => ({ key: l.userId, cells: [l.name, l.jobTitle, contractLabel(l.contractType), `${l.fte} %`, COLLEGES[l.college as keyof typeof COLLEGES] ?? l.college, formatDate(l.entryOn), l.exitOn ? formatDate(l.exitOn) : "—", EXCLUDED_CONTRACTS.has(l.contractType) ? "Non (exclu)" : "Oui"] }))} />
-        </Block>
-        <Block title="Saisir ou modifier une fiche">
-          <ActionForm action="effectif/save" submit="Enregistrer la fiche">
-            <SelectField label="Personne" name="userId" options={people.map((p) => [p.id, p.name])} required />
-            <Field label="Emploi" name="jobTitle" required maxLength={100} />
-            <SelectField label="Type de contrat" name="contractType" options={contractOptions} />
-            <Field label="Quotité (%)" name="fte" type="number" min={10} max={100} defaultValue={100} required />
-            <SelectField label="Collège" name="college" options={Object.entries(COLLEGES)} />
-            <Field label="Date d’entrée" name="entryOn" type="date" required />
-            <Field label="Dernier jour de présence (sortie)" name="exitOn" type="date" />
-          </ActionForm>
-          <p className="mt-2 text-xs text-muted-foreground">Une entrée ou une sortie à venir alimente la projection des seuils.</p>
         </Block>
       </div>
     </>

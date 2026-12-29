@@ -34,10 +34,30 @@
   --coral: #FFEBE6; --coral-ink: #BF3B28;
   --teal: #E3F6F7;  --teal-ink: #0C7680;
   --slate: #EEF1F4; --slate-ink: #4B5A6A;
+  color-scheme: light;
 }
 
+/* Mode sombre : choix manuel (data-theme, posé avant le premier rendu) ; sans JavaScript, la préférence du système. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #05090D; --foreground: #ECF2EF;
+  --card: #0E161F; --card-foreground: #ECF2EF;
+  --popover: #0E161F; --popover-foreground: #ECF2EF;
+  --primary: #34D491; --secondary: #121C26; --secondary-foreground: #BCC8D2;
+  --muted: #121C26; --muted-foreground: #8696A6;
+  --accent: #0F2A20; --accent-foreground: #6FE3B0;
+  --destructive: #FF9A87; --border: #1E2A36; --input: #2A3846;
+  --side: #070C11; --side-hover: #121C26;
+  --green-ink: #6FE3B0; --mint-2: #123526;
+  --sky: #14233D; --sky-ink: #8DB4FF;
+  --amber: #2E2310; --amber-ink: #F6C46B;
+  --violet: #221A3A; --violet-ink: #BCA6FF;
+  --coral: #351813; --coral-ink: #FF9A87;
+  --teal: #0F2A2D; --teal-ink: #6FD6DE;
+  --slate: #18222D; --slate-ink: #B0BECB;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --background: #05090D; --foreground: #ECF2EF;
     --card: #0E161F; --card-foreground: #ECF2EF;
     --popover: #0E161F; --popover-foreground: #ECF2EF;
@@ -55,6 +75,7 @@
     --slate: #18222D; --slate-ink: #B0BECB;
   }
 }
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -96,6 +117,8 @@
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background text-foreground text-sm antialiased; }
+  ::selection { background: var(--mint-2); color: var(--foreground); }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
   /* En-têtes de tableau et libellés : 11 px en capitales, comme la maquette. */
   th[data-slot="table-head"] { @apply text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase; }
 }

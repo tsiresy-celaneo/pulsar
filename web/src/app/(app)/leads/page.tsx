@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listStatus } from "@/domain/call-rules";
 import { SOURCE_EXTENSION } from "@/domain/extension-rules";
@@ -19,7 +20,19 @@ export default async function LeadsPage() {
   const lists = (await listsFor(user)).filter((l) => listStatus(l.prospects) !== "Terminée").map((l): [number, string] => [l.id, l.name]);
   return (
     <>
-      <PageHeader eyebrow="Prospection" title="Leads entrants" sub="Attribuer un lead l’ajoute en urgent à une liste d’appels." />
+      <PageHeader title="Leads entrants" sub="Attribuer un lead l’ajoute en urgent à une liste d’appels.">
+        <FormDrawer trigger="Ajouter un lead" title="Ajouter un lead">
+          <ActionForm action="prospection/newLead" submit="Ajouter le lead">
+            <Field label="Prénom" name="firstName" required />
+            <Field label="Nom" name="lastName" required />
+            <Field label="Société" name="companyName" required />
+            <SelectField label="Source" name="source" options={await options("lead_source")} />
+            <Field label="Téléphone" name="phone" type="tel" />
+            <Field label="Email" name="email" type="email" />
+            <Field label="Message" name="message" />
+          </ActionForm>
+        </FormDrawer>
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -37,17 +50,6 @@ export default async function LeadsPage() {
               };
             })}
           />
-        </Block>
-        <Block title="Ajouter un lead">
-          <ActionForm action="prospection/newLead" submit="Ajouter le lead">
-            <Field label="Prénom" name="firstName" required />
-            <Field label="Nom" name="lastName" required />
-            <Field label="Société" name="companyName" required />
-            <SelectField label="Source" name="source" options={await options("lead_source")} />
-            <Field label="Téléphone" name="phone" type="tel" />
-            <Field label="Email" name="email" type="email" />
-            <Field label="Message" name="message" />
-          </ActionForm>
         </Block>
       </div>
     </>

@@ -19,7 +19,7 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   const stamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
   return (
     <>
-      <PageHeader eyebrow="Messagerie" title={open.thread.subject} sub={`Participants : ${open.participants.map((p) => p.name).join(", ")}`}>
+      <PageHeader title={open.thread.subject} sub={`Participants : ${open.participants.map((p) => p.name).join(", ")}`}>
         <Link className="rounded-lg border border-input px-3 py-1.5 font-bold" href="/messages">Tous les fils</Link>
         {open.link && <Link className="rounded-lg border border-input px-3 py-1.5 font-bold" href={open.link.href}>{open.link.label}</Link>}
       </PageHeader>

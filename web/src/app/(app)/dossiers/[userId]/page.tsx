@@ -22,7 +22,7 @@ export default async function DossierPage({ params }: { params: Promise<{ userId
   const write = can(actor, "dossiers", "write");
   return (
     <>
-      <PageHeader eyebrow="Dossier salarié" title={person.name} sub={`Nationalité : ${d.nationality}`} />
+      <PageHeader title={person.name} sub={`Nationalité : ${d.nationality}`} />
       <div className="grid gap-4">
         <DossierState missing={d.missing} waiverUntil={d.waiverUntil} />
       <Tabs

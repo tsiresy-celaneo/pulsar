@@ -8,6 +8,7 @@ test("l’ADV saisit des versements à des apporteurs, voit le seuil DAS2 et exp
 
   let saved = 0;
   const pay = async (name: string, amount: string, date: string) => {
+    await page.getByRole("button", { name: "Saisir un versement" }).click();
     await page.getByLabel("Bénéficiaire").fill(name);
     await page.getByLabel("Nature").selectOption({ label: "Commission d’apport" });
     await page.getByLabel("Date du versement").fill(date);
@@ -29,6 +30,7 @@ test("l’ADV saisit des versements à des apporteurs, voit le seuil DAS2 et exp
   expect(body).toContain("Cabinet Dupont;;0,00;1300,50;1300,50;Commission d’apport;Oui");
   expect(body).toContain("Marc Léger;;0,00;250,00;250,00;Commission d’apport;Non");
 
+  await page.getByRole("button", { name: "Saisir un versement" }).click();
   await page.getByLabel("Bénéficiaire").fill("Marc Léger");
   await page.getByLabel("Date du versement").fill("2026-06-02");
   await page.getByLabel("Montant TTC (€)").fill("-3");

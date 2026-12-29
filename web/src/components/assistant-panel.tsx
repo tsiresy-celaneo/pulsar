@@ -1,12 +1,11 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AiFeedback, aiCall } from "@/components/ai-feedback";
 import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 
 type Message = { id: number; role: "user" | "assistant"; content: string; sources: { label: string; href: string }[]; usageId: number | null; feedback: string | null };
@@ -30,6 +29,13 @@ export function AssistantPanel() {
     setMessages(h.data ?? []);
     setError(s.error ?? h.error ?? "");
   };
+  // Ouvert par le bouton « Assistant » de la barre du haut ; le focus lui revient à la fermeture.
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const onOpen = () => { opener.current = document.activeElement as HTMLElement | null; setOpen(true); void refresh(); };
+    window.addEventListener("pulsar:assistant", onOpen);
+    return () => window.removeEventListener("pulsar:assistant", onOpen);
+  }, []);
   useEffect(() => { end.current?.scrollIntoView?.({ block: "end" }); }, [messages]);
 
   const send = async (text: string) => {
@@ -45,10 +51,7 @@ export function AssistantPanel() {
 
   return (
     <Drawer open={open} onOpenChange={(next) => { setOpen(next); if (next) void refresh(); }}>
-      <DrawerTrigger asChild>
-        <Button className="fixed right-4 bottom-4 z-40 h-10 rounded-full px-4 shadow-lg"><Sparkles aria-hidden />Assistant</Button>
-      </DrawerTrigger>
-      <DrawerContent title="Assistant Pulsar" description="IA simulée : réponses limitées à vos droits, à vérifier.">
+      <DrawerContent title="Assistant Pulsar" description="IA simulée : réponses limitées à vos droits, à vérifier." onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}>
         <div className="flex h-full flex-col gap-3">
           <p className="rounded-lg bg-amber px-3 py-2 text-xs text-amber-ink">Les réponses sont des brouillons générés par une IA simulée à partir des écrans que vous pouvez consulter. Rien n’est modifié sans vous.</p>
           {state && !state.enabled && <p role="status" className="rounded-lg bg-coral px-3 py-2 text-coral-ink">L’assistant IA est désactivé par l’administrateur.</p>}

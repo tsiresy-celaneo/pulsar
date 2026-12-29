@@ -14,7 +14,7 @@ export default async function MarginsPage() {
   const total = margin(revenue, rows.reduce((s, r) => s + r.costCents, 0), 0);
   return (
     <>
-      <PageHeader eyebrow="Pilotage" title="Marges" sub={`CA ${formatCents(revenue)} HT · marge ${formatCents(total.marginCents)} (${percent(total.rate)}). Coûts PayFit simulés.`} />
+      <PageHeader title="Marges" sub={`CA ${formatCents(revenue)} HT · marge ${formatCents(total.marginCents)} (${percent(total.rate)}). Coûts PayFit simulés.`} />
       <Block>
         <DataTable
           head={["Mois", "Consultant", "Client", "Jours", "CA HT", "Coût direct", "Marge", "Taux", "Par jour"]}

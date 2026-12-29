@@ -29,7 +29,7 @@ export default async function BillingPage() {
     .innerJoin(contract, eq(adjustment.contractId, contract.id)).where(isNull(adjustment.appliedTo));
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Facturation" sub="Pré-factures issues des CRA verrouillés. La facture est créée dans Pennylane, Pulsar n’en émet aucune." />
+      <PageHeader title="Facturation" sub="Pré-factures issues des CRA verrouillés. La facture est créée dans Pennylane, Pulsar n’en émet aucune." />
       <div className="grid gap-4">
         {pending.length > 0 && (
           <Block title="Rattrapages en attente de la prochaine pré-facture">

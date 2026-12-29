@@ -12,6 +12,7 @@ test("l’ADV tient les registres, exporte en CSV et répond à une mise en deme
   expect(await csv.text()).toContain("Léa MOREAU;Développeuse Java");
 
   await page.getByRole("link", { name: "Registre des accidents du travail" }).click();
+  await page.getByRole("button", { name: "Déclarer un accident" }).click();
   await page.getByLabel("Salarié").selectOption({ label: "Léa MOREAU" });
   await page.getByLabel("Date de l’accident").fill("2026-11-02");
   await page.getByLabel("Lieu").fill("Chez le client, Lyon");

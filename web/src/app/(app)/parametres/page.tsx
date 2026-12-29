@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   const groups = [...new Set(SETTINGS.map((s) => s.group))];
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Paramètres" sub="Seuils, délais, taux et listes de valeurs. Chaque modification est datée dans l’historique et le journal d’audit." />
+      <PageHeader title="Paramètres" sub="Seuils, délais, taux et listes de valeurs. Chaque modification est datée dans l’historique et le journal d’audit." />
       <div className="grid gap-4">
         {groups.map((group) => (
           <Block key={group} title={group}>

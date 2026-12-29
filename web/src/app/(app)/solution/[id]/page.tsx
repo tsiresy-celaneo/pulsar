@@ -22,7 +22,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const pending = d.discount > DISCOUNT_LIMIT && !d.discountApprovedBy;
   return (
     <>
-      <PageHeader eyebrow={`Affaire Solution${d.code ? ` · ${d.code}` : ""}`} title={d.title} sub={`${d.company} · ${formatEuros(d.net)} HT${d.signedOn ? ` · signée le ${formatDate(d.signedOn)}` : ""}`}>
+      <PageHeader title={d.title} sub={`${d.code ? `${d.code} · ` : ""}${d.company} · ${formatEuros(d.net)} HT${d.signedOn ? ` · signée le ${formatDate(d.signedOn)}` : ""}`}>
         <Pill tone={DEAL_STAGES[d.stage as DealStage].tone}>{DEAL_STAGES[d.stage as DealStage].label}</Pill>
         {write && next && <ActionForm action="solution/advance" submit={`Passer à « ${DEAL_STAGES[next].label} »`} className="flex flex-col gap-1"><input type="hidden" name="id" value={d.id} /></ActionForm>}
         {pending && user.roles.some((r) => r === "DD" || r === "SA") && <ActionForm action="solution/approve" submit="Valider la remise" className="flex flex-col gap-1"><input type="hidden" name="id" value={d.id} /></ActionForm>}

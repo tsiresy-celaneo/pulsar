@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listEmployees } from "@/domain/employees";
 import { listDeadlines } from "@/domain/follow-up";
@@ -16,7 +17,17 @@ export default async function DeadlinesPage() {
   const typeLabel = await labelsOf("deadline_type");
   return (
     <>
-      <PageHeader eyebrow="RH" title="Échéances RH" />
+      <PageHeader title="Échéances RH">
+        {write && (
+          <FormDrawer trigger="Nouvelle échéance" title="Nouvelle échéance">
+            <ActionForm action="echeances/add" submit="Ajouter l’échéance">
+              <SelectField label="Salarié" name="userId" options={(await listEmployees()).map((u) => [u.id, u.name])} />
+              <SelectField label="Type" name="type" options={await options("deadline_type")} />
+              <Field label="Date" name="dueOn" type="date" required />
+            </ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -32,15 +43,6 @@ export default async function DeadlinesPage() {
             }))}
           />
         </Block>
-        {write && (
-          <Block title="Nouvelle échéance">
-            <ActionForm action="echeances/add" submit="Ajouter l’échéance">
-              <SelectField label="Salarié" name="userId" options={(await listEmployees()).map((u) => [u.id, u.name])} />
-              <SelectField label="Type" name="type" options={await options("deadline_type")} />
-              <Field label="Date" name="dueOn" type="date" required />
-            </ActionForm>
-          </Block>
-        )}
       </div>
     </>
   );

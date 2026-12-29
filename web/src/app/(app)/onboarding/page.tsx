@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
   const people = write ? await db.select().from(users).orderBy(asc(users.name)) : [];
   return (
     <>
-      <PageHeader eyebrow="RH" title="Onboarding" sub="Suivi des nouveaux salariés : 15 étapes, avec responsable, échéance et dossier.">
+      <PageHeader title="Onboarding" sub="Suivi des nouveaux salariés : 15 étapes, avec responsable, échéance et dossier.">
         {write && <Link className="rounded-lg border border-input px-3 py-1.5 font-bold" href="/onboarding/modele">Configurer la checklist</Link>}
       </PageHeader>
       <div className="grid gap-4">

@@ -21,7 +21,7 @@ export default async function CallModePage({ params }: { params: Promise<{ id: s
   const pushes = await lemlistPushes(id);
   return (
     <>
-      <PageHeader eyebrow="Mode appels" title={list.name} sub={`${listStatus(list.prospects)} · ${queue(list.prospects).length} à appeler`} />
+      <PageHeader title={list.name} sub={`${listStatus(list.prospects)} · ${queue(list.prospects).length} à appeler`} />
       <div className="grid gap-4">
         {next ? (
           <section aria-label="Prochain appel">

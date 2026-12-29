@@ -12,7 +12,7 @@ export default async function EmailsPage({ searchParams }: { searchParams: Promi
   const rows = await emailEntries(q);
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Journal des emails" sub="Destinataire et objet seulement : certains emails contiennent un lien d’accès." />
+      <PageHeader title="Journal des emails" sub="Destinataire et objet seulement : certains emails contiennent un lien d’accès." />
       <Block>
         <Search q={q} />
         <DataTable head={["Date", "Destinataire", "Objet"]} empty="Aucun email." rows={rows.map((r) => ({ key: r.id, cells: [when.format(r.at), r.recipient, r.subject] }))} />

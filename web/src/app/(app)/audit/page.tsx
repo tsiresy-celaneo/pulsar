@@ -12,7 +12,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const rows = await auditEntries(q);
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Journal d’audit" sub="Les 100 dernières actions. Aucune ligne n’est modifiable." />
+      <PageHeader title="Journal d’audit" sub="Les 100 dernières actions. Aucune ligne n’est modifiable." />
       <Block>
         <Search q={q} />
         <DataTable

@@ -19,7 +19,7 @@ export default async function ContractSheetPage({ params }: { params: Promise<{ 
   const open = unsettled(file.milestones);
   return (
     <>
-      <PageHeader eyebrow={`Affaire Solution · ${deal.code}`} title="Fiche contrat" sub={`${listed.company} · signée le ${formatDate(deal.signedOn!)}`} />
+      <PageHeader title="Fiche contrat" sub={`${deal.code} · ${listed.company} · signée le ${formatDate(deal.signedOn!)}`} />
       <SolutionTabs id={id} current="/contrat" />
       <div className="grid gap-4">
         <Block title="Contrat">

@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("un plan est créé, la prime d’une facture soldée est validée puis visible", async ({ page }) => {
   await signIn(page, "nicolas.rolland@celaneo.test");
   await page.goto("/plans-variable");
+  await page.getByRole("button", { name: "Nouveau plan" }).click();
   await page.getByLabel("Bénéficiaire").selectOption({ label: "Selim BOUAILA" });
   await page.getByLabel("À partir du").fill("2026-01-01");
   await page.getByRole("button", { name: "Créer le plan" }).click();

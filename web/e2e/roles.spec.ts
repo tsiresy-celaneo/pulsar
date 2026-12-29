@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 test("chaque rôle ne voit que ses écrans", async ({ page }) => {
   await signIn(page, "lea.moreau@celaneo.test");
+  await openNavGroup(page, "Mon espace");
   const nav = page.getByRole("navigation", { name: "Navigation" });
   await expect(nav.getByRole("link")).toHaveText(["Ma journée", "Messagerie", "Mon CRA", "Mes congés", "Mes frais", "Mon dossier", "Mon onboarding"]);
   await page.goto("/utilisateurs");
@@ -12,6 +13,7 @@ test("chaque rôle ne voit que ses écrans", async ({ page }) => {
 test("un administrateur invite une personne, qui choisit son mot de passe, puis le désactive", async ({ page }) => {
   await signIn(page, "nicolas.rolland@celaneo.test");
   await page.goto("/utilisateurs");
+  await page.getByRole("button", { name: "Nouveau compte" }).click();
   await page.getByLabel("Nom").fill("Paul TEST");
   await page.getByLabel("Email").fill("paul.test@celaneo.test");
   await page.getByLabel("Commercial", { exact: true }).check();

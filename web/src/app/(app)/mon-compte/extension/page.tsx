@@ -14,7 +14,7 @@ export default async function ExtensionPage() {
   const configured = allowedOrigins().length > 0;
   return (
     <>
-      <PageHeader eyebrow="Mon compte" title="Extension Chrome" sub="Capturez un profil depuis LinkedIn ou n’importe quelle page web vers Pulsar." />
+      <PageHeader title="Extension Chrome" sub="Capturez un profil depuis LinkedIn ou n’importe quelle page web vers Pulsar." />
       <div className="grid gap-4">
         <Block title="Connecter l’extension">
           <ol className="grid list-decimal gap-1 pl-5">

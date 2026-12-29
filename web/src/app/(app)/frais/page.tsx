@@ -10,7 +10,7 @@ export default async function ExpenseReview() {
   const user = await requireAccess("frais");
   return (
     <>
-      <PageHeader eyebrow="Activité" title="Validation des frais" sub="Une seule validation, jamais par l’auteur." />
+      <PageHeader title="Validation des frais" sub="Une seule validation, jamais par l’auteur." />
       <Block>
         <ExpenseTable
           rows={await expensesToReview(user)}

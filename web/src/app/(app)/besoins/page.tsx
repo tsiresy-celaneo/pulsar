@@ -5,6 +5,7 @@ import { Pipeline } from "./pipeline";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader } from "@/components/page-header";
 import { db } from "@/db";
 import { company, contact } from "@/db/schema";
@@ -38,11 +39,29 @@ export default async function NeedsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader
-        eyebrow="Commercial ESN"
         title="Besoins ESN"
         sub={money ? `Pipeline ouvert : ${formatEuros(open.reduce((s, n) => s + n.amount, 0))} · pondéré ${formatEuros(open.reduce((s, n) => s + n.weighted, 0))} HT` : `${open.length} besoin(s) ouvert(s)`}
       >
         <Button asChild variant="outline" size="sm"><Link href={board ? "/besoins" : "/besoins?vue=pipeline"}>{board ? "Vue liste" : "Vue pipeline"}</Link></Button>
+        {can(user, "besoins", "write") && (
+          <FormDrawer trigger="Nouveau besoin" title="Nouveau besoin">
+            {contacts.length === 0 ? (
+              <p>Créez d’abord une <Link className="underline" href="/societes">société et son contact</Link>.</p>
+            ) : (
+              <ActionForm action="besoins/add" submit="Créer le besoin">
+                <Field label="Intitulé" name="title" required />
+                <SelectField label="Société et contact" name="contact" required empty="Choisir…" options={contacts.map((c) => [`${c.companyId}:${c.id}`, `${c.company} · ${c.first} ${c.last}`])} />
+                <Field label="Reçu le" name="receivedAt" type="datetime-local" defaultValue={localInput(now())} required />
+                <SelectField label="Canal" name="channel" options={await options("need_channel")} />
+                <Field label="TJM visé (€ HT)" name="targetRate" type="number" min={1} required />
+                <Field label="Durée (mois)" name="months" type="number" min={1} defaultValue={6} required />
+                <Field label="Nombre de postes" name="positions" type="number" min={1} defaultValue={1} required />
+                <Field label="Description" name="description" />
+                <label className="flex items-center gap-2"><input type="checkbox" name="exclusive" className="size-4 accent-primary" />Exclusivité</label>
+              </ActionForm>
+            )}
+          </FormDrawer>
+        )}
       </PageHeader>
       <div className="grid gap-4">
         {board ? <Pipeline needs={needs} money={money} /> : <Block>
@@ -62,25 +81,6 @@ export default async function NeedsPage({ searchParams }: { searchParams: Promis
             }))}
           />
         </Block>}
-        {can(user, "besoins", "write") && (
-          <Block title="Nouveau besoin">
-            {contacts.length === 0 ? (
-              <p>Créez d’abord une <Link className="underline" href="/societes">société et son contact</Link>.</p>
-            ) : (
-              <ActionForm action="besoins/add" submit="Créer le besoin">
-                <Field label="Intitulé" name="title" required />
-                <SelectField label="Société et contact" name="contact" required empty="Choisir…" options={contacts.map((c) => [`${c.companyId}:${c.id}`, `${c.company} · ${c.first} ${c.last}`])} />
-                <Field label="Reçu le" name="receivedAt" type="datetime-local" defaultValue={localInput(now())} required />
-                <SelectField label="Canal" name="channel" options={await options("need_channel")} />
-                <Field label="TJM visé (€ HT)" name="targetRate" type="number" min={1} required />
-                <Field label="Durée (mois)" name="months" type="number" min={1} defaultValue={6} required />
-                <Field label="Nombre de postes" name="positions" type="number" min={1} defaultValue={1} required />
-                <Field label="Description" name="description" />
-                <label className="flex items-center gap-2"><input type="checkbox" name="exclusive" className="size-4 accent-primary" />Exclusivité</label>
-              </ActionForm>
-            )}
-          </Block>
-        )}
       </div>
     </>
   );

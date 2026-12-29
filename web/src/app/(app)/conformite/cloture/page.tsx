@@ -30,7 +30,7 @@ export default async function ClosingPage({ searchParams }: { searchParams: Prom
   );
   return (
     <>
-      <PageHeader eyebrow="Conformité" title="Clôtures" sub="Checklist de clôture mensuelle et annuelle. Une période close refuse toute écriture datée dedans (CRA, frais, absences, paie, versements DAS2) jusqu’à sa réouverture par un administrateur." />
+      <PageHeader title="Clôtures" sub="Checklist de clôture mensuelle et annuelle. Une période close refuse toute écriture datée dedans (CRA, frais, absences, paie, versements DAS2) jusqu’à sa réouverture par un administrateur." />
       <ComplianceTabs current="cloture" />
       <div className="grid gap-4">
         <nav aria-label="Périodes" className="flex flex-wrap items-stretch gap-2">

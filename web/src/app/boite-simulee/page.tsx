@@ -15,7 +15,7 @@ export default async function SimulatedMailbox() {
   const mails = await db.select().from(email).orderBy(desc(email.id)).limit(50);
   return (
     <main className="mx-auto max-w-2xl p-4">
-      <PageHeader eyebrow="Démonstration" title="Boîte simulée" sub="Aucun email ne part réellement." />
+      <PageHeader title="Boîte simulée" sub="Aucun email ne part réellement." />
       <div className="grid gap-3">
         {mails.length === 0 && <Block><p>Aucun email.</p></Block>}
         {mails.map((m) => (

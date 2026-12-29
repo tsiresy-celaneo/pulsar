@@ -12,7 +12,7 @@ export default async function SolutionIncidentsPage({ params }: { params: Promis
   const { deal } = file;
   return (
     <>
-      <PageHeader eyebrow={`Affaire Solution · ${deal.code}`} title="Incidents" sub={`${deal.title} · suivi interne : le client n’y accède pas.`} />
+      <PageHeader title="Incidents" sub={`${deal.code} · ${deal.title} · suivi interne : le client n’y accède pas.`} />
       <SolutionTabs id={id} current="/incidents" />
       <div className="grid gap-4">
         <Block>

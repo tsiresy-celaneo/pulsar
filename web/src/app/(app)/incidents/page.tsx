@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listContracts } from "@/domain/contract-list";
 import { INCIDENT_STATUS, listIncidents } from "@/domain/follow-up";
@@ -17,7 +18,16 @@ export default async function IncidentsPage() {
   const write = can(user, "incidents", "write");
   return (
     <>
-      <PageHeader eyebrow="Qualité" title="Incidents qualité" sub="Suivi interne : le client n’y accède pas." />
+      <PageHeader title="Incidents qualité" sub="Suivi interne : le client n’y accède pas.">
+        {write && contracts.length > 0 && (
+          <FormDrawer trigger="Déclarer un incident" title="Déclarer un incident">
+            <ActionForm action="incidents/declare" submit="Déclarer">
+              <SelectField label="Mission" name="contractId" options={contracts.map((c) => [c.id, `${c.number} · ${c.person} · ${c.company}`])} />
+              <Field label="Description" name="title" required />
+            </ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -43,14 +53,6 @@ export default async function IncidentsPage() {
             }))}
           />
         </Block>
-        {write && contracts.length > 0 && (
-          <Block title="Déclarer un incident">
-            <ActionForm action="incidents/declare" submit="Déclarer">
-              <SelectField label="Mission" name="contractId" options={contracts.map((c) => [c.id, `${c.number} · ${c.person} · ${c.company}`])} />
-              <Field label="Description" name="title" required />
-            </ActionForm>
-          </Block>
-        )}
       </div>
     </>
   );

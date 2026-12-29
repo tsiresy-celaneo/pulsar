@@ -20,6 +20,7 @@ test("la RH clôture un mois, les écritures datées dedans sont refusées, un a
 
   // Une écriture datée dans le mois clos est refusée (versement DAS2 du 15 janvier).
   await page.goto("/conformite/das2");
+  await page.getByRole("button", { name: "Saisir un versement" }).click();
   await page.getByLabel("Bénéficiaire").fill("Cabinet Verrou");
   await page.getByLabel("Nature").selectOption({ label: "Honoraires" });
   await page.getByLabel("Date du versement").fill("2026-01-15");

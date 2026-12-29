@@ -1,17 +1,19 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 test("mission freelance : contrat fournisseur, relevé, bon à facturer, virement SEPA", async ({ page }) => {
   test.setTimeout(90_000);
   // Un commercial signe un freelance sur un nouveau besoin.
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/candidats");
+  await page.getByRole("button", { name: "Ajouter un candidat" }).click();
   await page.getByLabel("Prénom").fill("Romain");
   await page.getByLabel("Nom", { exact: true }).fill("Duval");
   await page.getByLabel("Titre").fill("Consultant data");
   await page.getByRole("button", { name: "Ajouter", exact: true }).click();
   await expect(page.getByRole("row", { name: /Romain DUVAL/ })).toBeVisible();
   await page.goto("/besoins");
+  await page.getByRole("button", { name: "Nouveau besoin" }).click();
   await page.getByLabel("Intitulé").fill("Mission data freelance");
   await page.getByLabel("Société et contact").selectOption({ label: "Banque Arcadia · Claire MORVAN" });
   await page.getByLabel("TJM visé (€ HT)").fill("600");
@@ -29,16 +31,19 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
   // L'ADV crée le fournisseur, le rattache et active la mission.
   await signIn(page, "isabelle.marchal@celaneo.test");
   await page.goto("/fournisseurs");
-  const supplier = page.locator("[data-slot=card]").filter({ hasText: "Nouveau fournisseur" });
+  await page.getByRole("button", { name: "Nouveau fournisseur" }).click();
+  const supplier = page.getByRole("dialog", { name: "Nouveau fournisseur" });
   await supplier.getByLabel("Raison sociale").fill("DUVAL CONSEIL");
   await supplier.getByLabel("SIRET").fill("12345678900012");
   await supplier.getByLabel("IBAN").fill("FR7630006000011234567890189");
   await supplier.getByRole("button", { name: "Créer le fournisseur" }).click();
-  const link = page.locator("[data-slot=card]").filter({ hasText: "Contrat fournisseur d’une mission" });
+  await page.getByRole("button", { name: "Rattacher un contrat" }).click();
+  const link = page.getByRole("dialog", { name: "Contrat fournisseur d’une mission" });
   await link.getByLabel("Tarif d’achat").fill("450");
   await link.getByRole("button", { name: "Rattacher" }).click();
-  const attestation = page.locator("[data-slot=card]").filter({ hasText: "Attestation de vigilance" });
   for (const [type, code] of [["Attestation URSSAF", "ABC123"], ["Kbis", ""]]) {
+    await page.getByRole("button", { name: "Enregistrer une attestation" }).click();
+    const attestation = page.getByRole("dialog", { name: "Attestation de vigilance" });
     await attestation.getByLabel("Pièce").selectOption({ label: type });
     await attestation.getByLabel("Émise le").fill("2026-11-01");
     await attestation.getByLabel("Code de sécurité").fill(code);
@@ -63,7 +68,8 @@ test("mission freelance : contrat fournisseur, relevé, bon à facturer, viremen
 
   // Le freelance déclare son relevé : pas d'attestation, pas d'écran salarié.
   await signIn(page, "romain.duval@celaneo.test");
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveText(["Ma journée", "Mon relevé d’activité", "Mes bons à facturer"]);
+  await openNavGroup(page, "Mon espace");
+  await expect(page.getByRole("navigation", { name: "Navigation" }).getByRole("link")).toHaveText(["Ma journée", "Mon relevé d’activité", "Mes bons à facturer"]);
   await page.goto("/mon-releve?mois=2026-10");
   await page.getByRole("button", { name: "Soumettre mon relevé" }).click();
   await expect(page.getByText("Soumis", { exact: true })).toBeVisible();

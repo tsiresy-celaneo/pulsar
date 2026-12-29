@@ -48,7 +48,7 @@ export function ActionForm({ action, submit, className, confirm, variant, size, 
     <form
       ref={form}
       action={formAction}
-      className={className ?? "grid gap-3 md:grid-cols-2"}
+      className={className ?? (done ? "grid gap-3" : "grid gap-3 md:grid-cols-2")}
       onSubmit={(e) => {
         if (!confirm) return;
         if (approved.current) { approved.current = false; return; }

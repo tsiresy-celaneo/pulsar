@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 const EXT = "chrome-extension://dgojefjheahmlpgjdahjkakgbpkmdjma";
 
 test("un commercial génère un jeton d’extension, l’utilise, puis le révoque", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
+  await openNavGroup(page, "Mon espace");
   await page.getByRole("link", { name: "Extension Chrome" }).click();
   await expect(page.getByRole("heading", { name: "Extension Chrome" })).toBeVisible();
   await expect(page.getByText("Aucun jeton.")).toBeVisible();

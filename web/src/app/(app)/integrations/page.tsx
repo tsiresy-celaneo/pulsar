@@ -15,7 +15,7 @@ export default async function IntegrationsPage() {
   const pending = outbox.filter((o) => o.status === "a_renvoyer");
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Intégrations" sub="Connecteurs vers les outils externes. Par défaut tout est simulé ; un connecteur réel se branche par variables d’environnement, sans toucher au métier. Les clés ne sont jamais affichées." />
+      <PageHeader title="Intégrations" sub="Connecteurs vers les outils externes. Par défaut tout est simulé ; un connecteur réel se branche par variables d’environnement, sans toucher au métier. Les clés ne sont jamais affichées." />
       <div className="grid gap-4">
         <Block title="Connecteurs">
           <DataTable

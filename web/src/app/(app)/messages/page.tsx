@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,23 +15,8 @@ export default async function MessagesPage() {
   const threads = await listThreads(user);
   return (
     <>
-      <PageHeader eyebrow="Mon espace" title="Messagerie" sub="Vos fils de discussion. Un fil n’est visible que de ses participants." />
-      <div className="grid gap-4">
-        <Block>
-          <DataTable
-            head={["Sujet", "Messages", "Dernier message", "Non lus"]}
-            empty="Aucun fil de discussion."
-            rows={threads.map((t) => ({
-              key: t.id,
-              cells: [
-                <Link key="s" className="font-bold text-green-ink hover:underline" href={`/messages/${t.id}`}>{t.subject}</Link>,
-                t.count, formatDate(t.lastAt),
-                t.unread ? <Pill key="u" tone="sky">{t.unread} non lu(s)</Pill> : "—",
-              ],
-            }))}
-          />
-        </Block>
-        <Block title="Nouveau fil">
+      <PageHeader title="Messagerie" sub="Vos fils de discussion. Un fil n’est visible que de ses participants.">
+        <FormDrawer trigger="Nouveau fil" title="Nouveau fil">
           <ActionForm action="messages/create" submit="Envoyer">
             <Field label="Sujet" name="subject" maxLength={MAX_SUBJECT} required />
             <div className="grid content-start gap-1.5">
@@ -46,6 +32,22 @@ export default async function MessagesPage() {
               <Textarea id="body" name="body" rows={4} maxLength={MAX_BODY} required />
             </div>
           </ActionForm>
+        </FormDrawer>
+      </PageHeader>
+      <div className="grid gap-4">
+        <Block>
+          <DataTable
+            head={["Sujet", "Messages", "Dernier message", "Non lus"]}
+            empty="Aucun fil de discussion."
+            rows={threads.map((t) => ({
+              key: t.id,
+              cells: [
+                <Link key="s" className="font-bold text-green-ink hover:underline" href={`/messages/${t.id}`}>{t.subject}</Link>,
+                t.count, formatDate(t.lastAt),
+                t.unread ? <Pill key="u" tone="sky">{t.unread} non lu(s)</Pill> : "—",
+              ],
+            }))}
+          />
         </Block>
       </div>
     </>

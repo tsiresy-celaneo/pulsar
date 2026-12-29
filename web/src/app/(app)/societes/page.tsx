@@ -1,6 +1,7 @@
 import { asc, count, eq } from "drizzle-orm";
 import Link from "next/link";
 import { Block, DataTable } from "@/components/data-table";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader } from "@/components/page-header";
 import { db } from "@/db";
 import { company, contact } from "@/db/schema";
@@ -18,7 +19,9 @@ export default async function CompaniesPage() {
     .orderBy(asc(company.name));
   return (
     <>
-      <PageHeader eyebrow="CRM" title="Sociétés" sub={`${rows.length} société(s)`} />
+      <PageHeader title="Sociétés" sub={`${rows.length} société(s)`}>
+        {can(user, "societes", "write") && <FormDrawer trigger="Nouvelle société" description="Recherche INSEE ou saisie d’une société étrangère."><NewCompany /></FormDrawer>}
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -30,7 +33,6 @@ export default async function CompaniesPage() {
             }))}
           />
         </Block>
-        {can(user, "societes", "write") && <Block title="Nouvelle société"><NewCompany /></Block>}
       </div>
     </>
   );

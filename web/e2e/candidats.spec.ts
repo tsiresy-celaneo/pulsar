@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("ajout d’un candidat, positionnement et avancement jusqu’au contrat", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/candidats");
+  await page.getByRole("button", { name: "Ajouter un candidat" }).click();
   await page.getByLabel("Prénom").fill("manon");
   await page.getByLabel("Nom", { exact: true }).fill("picard");
   await page.getByLabel("Titre").fill("Développeuse Java");
