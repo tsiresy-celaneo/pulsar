@@ -7,6 +7,7 @@ test("l’ADV saisit une fiche de personnel, l’effectif et le seuil évoluent,
   await expect(page.getByRole("heading", { name: "Effectif et seuils" })).toBeVisible();
   await expect(page.getByRole("row", { name: /11 salariés.*Non concernée/ })).toBeVisible();
 
+  await page.getByRole("button", { name: "Saisir une fiche" }).click();
   await page.getByLabel("Personne").selectOption({ label: "Léa MOREAU" });
   await page.getByLabel("Emploi").fill("Développeuse Java");
   await page.getByLabel("Quotité (%)").fill("80");
@@ -17,6 +18,7 @@ test("l’ADV saisit une fiche de personnel, l’effectif et le seuil évoluent,
   await expect(page.getByTestId("effectif-date")).toHaveText("0,8");
 
   // Un contrat exclu ne compte pas : même personne, apprentissage.
+  await page.getByRole("button", { name: "Saisir une fiche" }).click();
   await page.getByLabel("Personne").selectOption({ label: "Léa MOREAU" });
   await page.getByLabel("Emploi").fill("Développeuse Java");
   await page.getByLabel("Type de contrat").selectOption({ label: "Apprentissage" });

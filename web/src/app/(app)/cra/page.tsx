@@ -24,7 +24,7 @@ export default async function TimesheetBoard({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader eyebrow="Activité" title="Tableau de bord CRA" sub="Les CRA sans anomalie sont contrôlés automatiquement.">
+      <PageHeader title="Tableau de bord CRA" sub="Les CRA sans anomalie sont contrôlés automatiquement.">
         <MonthNav path="/cra" month={month} current={current} />
       </PageHeader>
       {payfitIsStale() && (

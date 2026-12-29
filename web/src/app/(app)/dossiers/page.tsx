@@ -10,7 +10,7 @@ export default async function DossiersPage() {
   const rows = await Promise.all((await listEmployees()).map(async (u) => ({ u, d: await dossierOf(u.id) })));
   return (
     <>
-      <PageHeader eyebrow="RH" title="Dossiers salariés" />
+      <PageHeader title="Dossiers salariés" />
       <Block>
         <DataTable
           head={["Salarié", "État", "À valider", "Manquant"]}

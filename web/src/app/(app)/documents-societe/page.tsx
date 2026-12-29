@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { STANDING_LABEL } from "@/domain/company-document-rules";
 import { companyDocuments } from "@/domain/company-documents";
@@ -18,7 +19,18 @@ export default async function CompanyDocumentsPage() {
   const link = (id: number, name: string) => <a className="text-green-ink underline" href={`/api/documents-societe/${id}`}>{name}</a>;
   return (
     <>
-      <PageHeader eyebrow="RH" title="Documents de la société" sub="Kbis, attestations, assurances, statuts. Chaque dépôt crée une nouvelle version ; la dernière est en vigueur." />
+      <PageHeader title="Documents de la société" sub="Kbis, attestations, assurances, statuts. Chaque dépôt crée une nouvelle version ; la dernière est en vigueur.">
+        {write && (
+          <FormDrawer trigger="Déposer une version" title="Déposer une version">
+            <ActionForm action="documents-societe/deposit" submit="Déposer le document">
+              <SelectField label="Type de document" name="type" options={await options("company_doc_type")} />
+              <Field label="Fichier (PDF, PNG, JPG · 15 Mo)" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" required />
+              <Field label="Émis le" name="issuedOn" type="date" required />
+              <Field label="Échéance (sinon calculée : Kbis et URSSAF 3 mois, attestation fiscale 12 mois)" name="expiresOn" type="date" />
+            </ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block title="Version en vigueur">
           <DataTable
@@ -43,16 +55,6 @@ export default async function CompanyDocumentsPage() {
             })))}
           />
         </Block>
-        {write && (
-          <Block title="Déposer une version">
-            <ActionForm action="documents-societe/deposit" submit="Déposer le document">
-              <SelectField label="Type de document" name="type" options={await options("company_doc_type")} />
-              <Field label="Fichier (PDF, PNG, JPG · 15 Mo)" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" required />
-              <Field label="Émis le" name="issuedOn" type="date" required />
-              <Field label="Échéance (sinon calculée : Kbis et URSSAF 3 mois, attestation fiscale 12 mois)" name="expiresOn" type="date" />
-            </ActionForm>
-          </Block>
-        )}
       </div>
     </>
   );

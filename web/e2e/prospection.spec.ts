@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("import d’une liste, appels, puis contact créé dans le CRM", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/prospection");
+  await page.getByRole("button", { name: "Importer une liste" }).click();
   await page.getByLabel("Nom de la liste").fill("DSI pharma");
   await page.getByLabel("Fichier CSV").setInputFiles("e2e/prospects.csv");
   await page.getByRole("button", { name: "Créer la liste et importer" }).click();

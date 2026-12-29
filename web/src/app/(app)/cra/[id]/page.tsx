@@ -20,7 +20,7 @@ export default async function CorrectionPage({ params }: { params: Promise<{ id:
   const context = await sheetContext(row.contractId, row.month);
   return (
     <>
-      <PageHeader eyebrow={`Correction · version ${row.version + 1}`} title={`${context.contract.person} · ${monthLabel(row.month)}`} sub="La version actuelle reste conservée." />
+      <PageHeader title={`${context.contract.person} · ${monthLabel(row.month)}`} sub={`Correction : version ${row.version + 1}. La version actuelle reste conservée.`} />
       <Block>
         <ActionForm action="cra/correct" submit="Enregistrer la correction" className="grid gap-3">
           <input type="hidden" name="id" value={row.id} />

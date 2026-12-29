@@ -25,7 +25,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
   const mails = await linkedMails(id);
   return (
     <>
-      <PageHeader eyebrow="Fiche société" title={c.name} sub={c.siren ? `SIREN ${c.siren} · ${c.city}` : `${c.country} · ${c.foreignId}`} />
+      <PageHeader title={c.name} sub={c.siren ? `SIREN ${c.siren} · ${c.city}` : `${c.country} · ${c.foreignId}`} />
       <Tabs
         tabs={[
           { key: "contacts", label: "Contacts", count: contacts.length, content: (

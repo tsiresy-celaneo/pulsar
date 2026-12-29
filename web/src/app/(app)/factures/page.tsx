@@ -18,7 +18,7 @@ export default async function ReceivablesPage() {
   const summary = await receivablesSummary();
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Encaissements" sub={`Encours ${formatCents(summary.open)} TTC · échu ${formatCents(summary.overdue)} · délai moyen ${summary.dso ?? "—"} j`}>
+      <PageHeader title="Encaissements" sub={`Encours ${formatCents(summary.open)} TTC · échu ${formatCents(summary.overdue)} · délai moyen ${summary.dso ?? "—"} j`}>
         <ActionForm action="factures/remind" submit="Envoyer les relances du jour" className="flex flex-col gap-1" />
       </PageHeader>
       <div className="grid gap-4">

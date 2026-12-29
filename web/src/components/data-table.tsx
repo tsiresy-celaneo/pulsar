@@ -3,15 +3,26 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { isValidElement, useMemo, useState } from "react";
 import { Empty } from "@/components/empty";
+import { TONES, type Tone } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export function Block({ title, children }: { title?: string; children: React.ReactNode }) {
+/** Carte de contenu (maquette .card) : en-tête facultatif avec pastille d'icône, titre, sous-titre et action à droite. */
+export function Block({ title, sub, icon, tone = "green", action, children }: { title?: string; sub?: string; icon?: React.ReactNode; tone?: Tone; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <Card className="shadow-card">
-      {title && <CardHeader><CardTitle className="text-[15px] font-extrabold">{title}</CardTitle></CardHeader>}
+    <Card>
+      {title && (
+        <div className="flex items-center gap-3 px-(--card-spacing)">
+          {icon && <span className={`grid size-9 shrink-0 place-items-center rounded-[11px] ${TONES[tone]} [&_svg]:size-[18px]`} aria-hidden>{icon}</span>}
+          <div className="min-w-0 flex-1">
+            <CardTitle>{title}</CardTitle>
+            {sub && <p className="text-[12.5px] font-medium text-muted-foreground">{sub}</p>}
+          </div>
+          {action}
+        </div>
+      )}
       <CardContent>{children}</CardContent>
     </Card>
   );

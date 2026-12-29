@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 /** Audit UI/UX : accessibilité, débordement, erreurs console, sur chaque écran et chaque rôle. */
 const WHO: Record<string, string[]> = {
@@ -54,6 +54,7 @@ test("mobile : le menu est replié puis s’ouvre, et le focus clavier est visib
   await expect(page.getByRole("link", { name: "Sociétés" })).toBeHidden();
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByText("Administration", { exact: true })).toBeVisible();
+  await openNavGroup(page, "Administration");
   await page.getByRole("link", { name: "Utilisateurs" }).click();
   await expect(page.getByRole("heading", { name: "Utilisateurs" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sociétés" })).toBeHidden();

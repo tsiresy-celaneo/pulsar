@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 test("la direction consulte les statistiques, change de période et exporte en CSV", async ({ page }) => {
   await signIn(page, "nicolas.rolland@celaneo.test");
+  await openNavGroup(page, "Pilotage");
   await page.getByRole("navigation", { name: "Navigation" }).getByRole("link", { name: "Statistiques" }).click();
   await expect(page.getByRole("heading", { name: "Statistiques", level: 1 })).toBeVisible();
   for (const name of ["Chiffre d’affaires facturé", "Marge brute", "Taux d’occupation", "Conversion des besoins", "Solution : CA signé", "Encaissements", "Retard moyen d’encaissement", "Absentéisme", "Appels de prospection", "Leads convertis"]) {

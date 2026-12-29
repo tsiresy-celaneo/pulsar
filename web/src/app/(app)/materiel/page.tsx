@@ -2,6 +2,7 @@ import { asc } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { db } from "@/db";
 import { user as users } from "@/db/schema";
@@ -15,7 +16,15 @@ export default async function EquipmentPage() {
   const people = (await db.select().from(users).orderBy(asc(users.name))).filter((u) => u.active && !u.roles.includes("FRL"));
   return (
     <>
-      <PageHeader eyebrow="RH" title="Matériel" sub="Prêts et restitutions. Aucun don." />
+      <PageHeader title="Matériel" sub="Prêts et restitutions. Aucun don.">
+        <FormDrawer trigger="Ajouter du matériel" title="Ajouter du matériel">
+          <ActionForm action="materiel/add" submit="Ajouter">
+            <Field label="Libellé" name="label" required />
+            <Field label="Numéro de série" name="serialNumber" required />
+            <Field label="Fin de garantie" name="warrantyUntil" type="date" />
+          </ActionForm>
+        </FormDrawer>
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -38,13 +47,6 @@ export default async function EquipmentPage() {
               ],
             }))}
           />
-        </Block>
-        <Block title="Ajouter du matériel">
-          <ActionForm action="materiel/add" submit="Ajouter">
-            <Field label="Libellé" name="label" required />
-            <Field label="Numéro de série" name="serialNumber" required />
-            <Field label="Fin de garantie" name="warrantyUntil" type="date" />
-          </ActionForm>
         </Block>
       </div>
     </>

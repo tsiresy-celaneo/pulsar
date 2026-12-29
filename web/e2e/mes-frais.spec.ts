@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("une dépense est déclarée avec justificatif puis validée", async ({ page }) => {
   await signIn(page, "lea.moreau@celaneo.test");
   await page.goto("/mes-frais");
+  await page.getByRole("button", { name: "Nouvelle dépense" }).click();
   await page.getByLabel("Date", { exact: true }).fill("2026-11-05");
   await page.getByLabel("Montant TTC (€)").fill("18,50");
   await page.getByLabel("Dont TVA (€)").fill("1,68");

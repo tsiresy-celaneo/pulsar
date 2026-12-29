@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { LEAVE_STATUS, type LeaveStatus } from "@/domain/leave-types";
 import { labelsOf, options } from "@/domain/referentials";
@@ -14,7 +15,16 @@ export default async function MyLeaves() {
   const typeLabel = await labelsOf("leave_type");
   return (
     <>
-      <PageHeader eyebrow="Mon espace" title="Mes congés et absences" sub="Les soldes restent dans PayFit." />
+      <PageHeader title="Mes congés et absences" sub="Les soldes restent dans PayFit.">
+        <FormDrawer trigger="Nouvelle demande" title="Nouvelle demande">
+          <ActionForm action="mes-conges/ask" submit="Envoyer la demande">
+            <SelectField label="Type" name="type" options={await options("leave_type")} />
+            <Field label="Arrêt de travail (maladie)" name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+            <Field label="Du" name="startDate" type="date" required />
+            <Field label="Au" name="endDate" type="date" required />
+          </ActionForm>
+        </FormDrawer>
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -30,14 +40,6 @@ export default async function MyLeaves() {
               ],
             }))}
           />
-        </Block>
-        <Block title="Nouvelle demande">
-          <ActionForm action="mes-conges/ask" submit="Envoyer la demande">
-            <SelectField label="Type" name="type" options={await options("leave_type")} />
-            <Field label="Arrêt de travail (maladie)" name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg" />
-            <Field label="Du" name="startDate" type="date" required />
-            <Field label="Au" name="endDate" type="date" required />
-          </ActionForm>
         </Block>
       </div>
     </>

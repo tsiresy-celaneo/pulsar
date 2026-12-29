@@ -12,7 +12,7 @@ export default async function MyDossier() {
   const dossier = await dossierOf(user.id);
   return (
     <>
-      <PageHeader eyebrow="Mon espace" title="Mon dossier" sub="Chaque dépôt crée une nouvelle version, l’historique est conservé." />
+      <PageHeader title="Mon dossier" sub="Chaque dépôt crée une nouvelle version, l’historique est conservé." />
       <div className="grid gap-4">
         <DossierState missing={dossier.missing} waiverUntil={dossier.waiverUntil} />
         <Block title="Mes pièces"><PieceTable rows={dossier.versions} /></Block>

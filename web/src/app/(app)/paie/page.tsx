@@ -18,7 +18,7 @@ export default async function PayrollPage({ searchParams }: { searchParams: Prom
   const pending = await pendingRectifications();
   return (
     <>
-      <PageHeader eyebrow="Activité" title="Éléments variables de paie" sub="À saisir à la main dans PayFit.">
+      <PageHeader title="Éléments variables de paie" sub="À saisir à la main dans PayFit.">
         <MonthNav path="/paie" month={month} current={current} />
         <Button asChild variant="outline" size="sm"><a href={`/api/paie?mois=${month}`} download>Exporter en CSV</a></Button>
       </PageHeader>

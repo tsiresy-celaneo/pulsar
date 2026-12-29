@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { openNavGroup, signIn } from "./helpers";
 
 test("l’administrateur saisit charges et budget, lit les écarts et alertes, exporte en CSV", async ({ page }) => {
   await signIn(page, "nicolas.rolland@celaneo.test");
+  await openNavGroup(page, "Pilotage");
   await page.getByRole("navigation", { name: "Navigation" }).getByRole("link", { name: "Résultat et budget" }).click();
   await expect(page.getByRole("heading", { name: "Résultat et budget", level: 1 })).toBeVisible();
   await expect(page.getByRole("table").first().getByRole("row", { name: /CA ESN/ })).toBeVisible();

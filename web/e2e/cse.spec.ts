@@ -7,6 +7,7 @@ test("la RH organise le CSE et dépose un compte rendu, l’élu lit sans écrir
   await expect(page.getByRole("heading", { name: "Espace CSE" })).toBeVisible();
 
   const plan = async (date: string, place: string, agenda: string) => {
+    await page.getByRole("button", { name: "Planifier une réunion" }).click();
     await page.getByLabel("Date de la réunion").fill(date);
     await page.getByLabel("Lieu").fill(place);
     await page.getByLabel("Ordre du jour *").fill(agenda);
@@ -30,7 +31,7 @@ test("la RH organise le CSE et dépose un compte rendu, l’élu lit sans écrir
   await expect(page.getByRole("list", { name: "Mes tâches" })).toContainText("Réunion du CSE le 2026-11-20");
   await page.goto("/cse");
   await expect(page.getByRole("row", { name: /Salle Seine/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Planifier la réunion" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Planifier une réunion" })).toHaveCount(0);
   expect((await page.request.get(href!)).status()).toBe(200);
   expect((await page.request.get("/api/conformite/pv/1")).status()).toBe(404);
   await page.goto("/conformite/effectif");

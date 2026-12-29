@@ -1,7 +1,8 @@
 import { asc, isNull } from "drizzle-orm";
 import { ActionForm } from "@/components/action-form";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { db } from "@/db";
 import { account, reporting, user } from "@/db/schema";
@@ -19,7 +20,9 @@ export default async function UsersPage() {
   const assignable = Object.entries(ROLES).filter(([code]) => code !== "SA" || actor.roles.includes("SA"));
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Utilisateurs" sub="Comptes et rôles. La double authentification s’active à la première connexion." />
+      <PageHeader title="Utilisateurs" sub="Comptes et rôles. La double authentification s’active à la première connexion.">
+        <FormDrawer trigger="Nouveau compte"><NewUser roles={assignable} /></FormDrawer>
+      </PageHeader>
       <div className="grid gap-4">
         <Card>
           <CardContent>
@@ -69,10 +72,6 @@ export default async function UsersPage() {
               </TableBody>
             </Table>
           </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>Nouveau compte</CardTitle></CardHeader>
-          <CardContent><NewUser roles={assignable} /></CardContent>
         </Card>
       </div>
     </>

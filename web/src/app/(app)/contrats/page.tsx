@@ -14,7 +14,7 @@ export default async function ContractsPage() {
   const money = seesAmounts(user);
   return (
     <>
-      <PageHeader eyebrow="Commercial ESN" title="Contrats" sub="Conditions à date : contrat initial et avenants signés." />
+      <PageHeader title="Contrats" sub="Conditions à date : contrat initial et avenants signés." />
       <Block>
         <DataTable
           head={["Contrat", "Ressource", "Client", "Début", "Fin", "Statut", ...(money ? ["TJM HT"] : [])]}

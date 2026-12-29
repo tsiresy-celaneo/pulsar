@@ -10,7 +10,7 @@ export default async function PlanningPage() {
   const { months, rows } = await planning(user);
   return (
     <>
-      <PageHeader eyebrow="Missions" title="Planning des ressources" sub="12 mois : missions en cours, intercontrat et absences validées." />
+      <PageHeader title="Planning des ressources" sub="12 mois : missions en cours, intercontrat et absences validées." />
       <Block>
         {rows.length === 0 ? <p className="py-4 text-center text-muted-foreground">Aucune ressource dans votre périmètre.</p> : (
           <div tabIndex={0} role="region" aria-label="Planning" className="overflow-x-auto">

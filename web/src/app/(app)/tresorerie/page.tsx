@@ -14,7 +14,7 @@ export default async function TreasuryPage({ searchParams }: { searchParams: Pro
   const lines = await treasury(opening);
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Trésorerie prévisionnelle" sub="3 mois. Central : encaissement à l’échéance. Prudent : échéance plus le délai moyen d’encaissement. Coûts salariés simulés." />
+      <PageHeader title="Trésorerie prévisionnelle" sub="3 mois. Central : encaissement à l’échéance. Prudent : échéance plus le délai moyen d’encaissement. Coûts salariés simulés." />
       <div className="grid gap-4">
         <Block>
           <form className="flex max-w-sm items-end gap-2">

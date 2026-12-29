@@ -6,6 +6,7 @@ test("un commercial crée puis qualifie un besoin ESN", async ({ page }) => {
 
   // Jeu de données propre au test.
   await page.goto("/societes");
+  await page.getByRole("button", { name: "Nouvelle société" }).click();
   await page.getByLabel("Rechercher dans la base INSEE").fill("arcadia");
   await page.getByRole("button", { name: "Rechercher" }).click();
   await expect(page.getByLabel("Résultat INSEE")).toBeVisible();
@@ -17,6 +18,7 @@ test("un commercial crée puis qualifie un besoin ESN", async ({ page }) => {
   await expect(page.getByRole("row", { name: /Claire MORVAN/ })).toBeVisible();
 
   await page.goto("/besoins");
+  await page.getByRole("button", { name: "Nouveau besoin" }).click();
   await page.getByLabel("Intitulé").fill("Développeuse Java senior");
   await page.getByLabel("Société et contact").selectOption({ label: "Banque Arcadia · Claire MORVAN" });
   await page.getByLabel("Reçu le").fill("2026-11-02T09:00");

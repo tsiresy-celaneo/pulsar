@@ -22,7 +22,7 @@ export default async function MilestonesPage({ params }: { params: Promise<{ id:
   const { deal, summary, milestones } = file;
   return (
     <>
-      <PageHeader eyebrow={`Affaire Solution · ${deal.code}`} title="Jalons et factures" sub={`${deal.title} · ${formatEuros(file.net)} HT`} />
+      <PageHeader title="Jalons et factures" sub={`${deal.code} · ${deal.title} · ${formatEuros(file.net)} HT`} />
       <SolutionTabs id={id} current="/jalons" />
       <div className="grid gap-4">
         <div className="grid gap-3 md:grid-cols-4">

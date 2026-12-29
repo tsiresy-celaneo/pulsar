@@ -19,7 +19,7 @@ export default async function ElectionsPage() {
   const [elections, people] = await Promise.all([listElections(), staffCandidates()]);
   return (
     <>
-      <PageHeader eyebrow="Conformité" title="Élections du CSE" sub="Rétroplanning à partir de la date du premier tour, candidatures contrôlées, résultats, procès-verbal et mandats." />
+      <PageHeader title="Élections du CSE" sub="Rétroplanning à partir de la date du premier tour, candidatures contrôlées, résultats, procès-verbal et mandats." />
       <ComplianceTabs current="elections" />
       <div className="grid gap-4">
         {elections.length === 0 && <p className="rounded-lg bg-slate px-3 py-2 text-slate-ink">Aucune élection enregistrée.</p>}

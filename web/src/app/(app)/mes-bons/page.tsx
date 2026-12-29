@@ -12,7 +12,7 @@ export default async function MyPurchaseOrders() {
   const orders = await listPurchaseOrders(user.id);
   return (
     <>
-      <PageHeader eyebrow="Portail freelance" title="Mes bons à facturer" sub="Document non fiscal : établissez votre facture à partir de ces montants." />
+      <PageHeader title="Mes bons à facturer" sub="Document non fiscal : établissez votre facture à partir de ces montants." />
       <div className="grid gap-4">
         {orders.length === 0 && <Block><p className="py-4 text-center text-muted-foreground">Aucun bon à facturer pour le moment.</p></Block>}
         {orders.map((o) => (

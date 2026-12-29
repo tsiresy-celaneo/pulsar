@@ -12,7 +12,7 @@ export default async function OnboardingTemplatePage() {
   const steps = await templateSteps();
   return (
     <>
-      <PageHeader eyebrow="RH" title="Checklist d’onboarding" sub="Quinze étapes. Les changements valent pour les prochains onboardings ; ceux en cours gardent leur copie." />
+      <PageHeader title="Checklist d’onboarding" sub="Quinze étapes. Les changements valent pour les prochains onboardings ; ceux en cours gardent leur copie." />
       <Block>
         <ActionForm action="onboarding/configure" submit="Enregistrer la checklist" className="grid gap-3">
           <div className="overflow-x-auto">

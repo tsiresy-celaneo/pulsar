@@ -1,17 +1,25 @@
-export function PageHeader({ eyebrow, title, sub, children }: { eyebrow: string; title: string; sub?: string; children?: React.ReactNode }) {
+import { Crumbs } from "@/components/crumbs";
+
+/**
+ * En-tête de page (maquette .ph) : fil d'Ariane, titre, sous-titre et actions à droite.
+ * `parent` ne sert que pour les écrans absents du menu, qui n'ont pas d'écran d'origine à relier.
+ */
+export function PageHeader({ title, sub, parent, eyebrow, children }: { title: string; sub?: string; parent?: string; /** ancien nom de `parent` */ eyebrow?: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p className="text-[11px] font-extrabold tracking-widest text-green-ink uppercase">{eyebrow}</p>
-        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight">{title}</h1>
-        {sub && <p className="text-muted-foreground">{sub}</p>}
-      </div>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </header>
+    <>
+      <Crumbs title={title} parent={parent ?? eyebrow} />
+      <header className="mb-5 flex flex-wrap items-end gap-4">
+        <div className="min-w-60 flex-1">
+          <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-tight">{title}</h1>
+          {sub && <p className="mt-1.5 max-w-[72ch] text-[13.5px] text-muted-foreground">{sub}</p>}
+        </div>
+        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+      </header>
+    </>
   );
 }
 
-const TONES = {
+export const TONES = {
   slate: "bg-slate text-slate-ink",
   sky: "bg-sky text-sky-ink",
   violet: "bg-violet text-violet-ink",

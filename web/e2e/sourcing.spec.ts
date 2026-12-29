@@ -6,6 +6,7 @@ test("sourcing avancé : tags à niveaux, lien candidat, CV CELANEO et matching"
 
   // Un candidat avec des tags à niveaux, retrouvé par tag et niveau.
   await page.goto("/candidats");
+  await page.getByRole("button", { name: "Ajouter un candidat" }).click();
   await page.getByLabel("Prénom").fill("Lina");
   await page.getByLabel("Nom", { exact: true }).fill("Sourcing");
   await page.getByLabel("Titre").fill("Développeuse Java");
@@ -48,6 +49,7 @@ test("sourcing avancé : tags à niveaux, lien candidat, CV CELANEO et matching"
 
   // Matching sur la fiche besoin, avec score explicable.
   await page.goto("/besoins");
+  await page.getByRole("button", { name: "Nouveau besoin" }).click();
   await page.getByLabel("Intitulé").fill("Architecte Kafka");
   await page.getByLabel("Société et contact").selectOption({ label: "Banque Arcadia · Claire MORVAN" });
   await page.getByLabel("Reçu le").fill("2026-11-09T09:00");

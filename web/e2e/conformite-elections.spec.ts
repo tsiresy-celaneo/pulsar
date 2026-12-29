@@ -5,6 +5,7 @@ test("l’ADV mène une élection du CSE du calendrier à la proclamation, le PV
   await signIn(page, "isabelle.marchal@celaneo.test");
   // La candidate doit avoir une fiche de personnel et plus d’un an d’ancienneté.
   await page.goto("/conformite/effectif");
+  await page.getByRole("button", { name: "Saisir une fiche" }).click();
   await page.getByLabel("Personne").selectOption({ label: "Léa MOREAU" });
   await page.getByLabel("Emploi").fill("Développeuse Java");
   await page.getByLabel("Date d’entrée").fill("2024-01-05");

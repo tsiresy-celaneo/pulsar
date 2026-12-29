@@ -31,3 +31,10 @@ export async function signIn(page: Page, email: string) {
   }
   await expect(page).toHaveURL(/\/$/);
 }
+
+/** Déplie un groupe du menu latéral (les groupes sont repliés tant qu'on n'y est pas). */
+export async function openNavGroup(page: Page, group: string) {
+  const button = page.getByRole("navigation", { name: "Navigation" }).getByRole("button", { name: group, exact: true });
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+}

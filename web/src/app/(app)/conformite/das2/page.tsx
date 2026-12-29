@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { ComplianceTabs } from "@/components/compliance-tabs";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { today } from "@/domain/contracts";
 import { das2Report, manualPayments } from "@/domain/das2";
@@ -19,7 +20,19 @@ export default async function Das2Page({ searchParams }: { searchParams: Promise
   const [r, manual, natures] = await Promise.all([das2Report(year), manualPayments(year), options("das2_nature")]);
   return (
     <>
-      <PageHeader eyebrow="Conformité" title="DAS2" sub="Honoraires et commissions versés à des tiers non salariés : cumul TTC par bénéficiaire et par année civile." />
+      <PageHeader title="DAS2" sub="Honoraires et commissions versés à des tiers non salariés : cumul TTC par bénéficiaire et par année civile.">
+        <FormDrawer trigger="Saisir un versement" title="Saisir un versement à un tiers">
+          <ActionForm action="das2/payment" submit="Enregistrer le versement">
+            <Field label="Bénéficiaire" name="beneficiary" required maxLength={120} />
+            <Field label="SIRET (facultatif)" name="siret" inputMode="numeric" />
+            <SelectField label="Nature" name="nature" options={natures} />
+            <Field label="Date du versement" name="paidOn" type="date" required />
+            <Field label="Montant TTC (€)" name="amount" inputMode="decimal" required />
+            <Field label="Référence" name="reference" maxLength={120} />
+          </ActionForm>
+          <p className="mt-2 text-xs text-muted-foreground">Les règlements de freelances (bons payés dans Fournisseurs) sont repris automatiquement ; ne les saisissez pas ici.</p>
+        </FormDrawer>
+      </PageHeader>
       <ComplianceTabs current="das2" />
       <nav aria-label="Année" className="mb-4 flex flex-wrap gap-2">
         {[current, current - 1, current - 2].map((y) => (
@@ -39,17 +52,6 @@ export default async function Das2Page({ searchParams }: { searchParams: Promise
         <Block title={`Versements saisis ${year}`}>
           <DataTable head={["Date", "Bénéficiaire", "Nature", "Montant TTC", "Référence"]} empty="Aucun versement saisi."
             rows={manual.map((m) => ({ key: m.id, cells: [formatDate(m.paidOn), m.beneficiary, r.natureLabel(m.nature), formatCents(m.amountCents), m.reference ?? "—"] }))} />
-        </Block>
-        <Block title="Saisir un versement à un tiers">
-          <ActionForm action="das2/payment" submit="Enregistrer le versement">
-            <Field label="Bénéficiaire" name="beneficiary" required maxLength={120} />
-            <Field label="SIRET (facultatif)" name="siret" inputMode="numeric" />
-            <SelectField label="Nature" name="nature" options={natures} />
-            <Field label="Date du versement" name="paidOn" type="date" required />
-            <Field label="Montant TTC (€)" name="amount" inputMode="decimal" required />
-            <Field label="Référence" name="reference" maxLength={120} />
-          </ActionForm>
-          <p className="mt-2 text-xs text-muted-foreground">Les règlements de freelances (bons payés dans Fournisseurs) sont repris automatiquement ; ne les saisissez pas ici.</p>
         </Block>
       </div>
     </>

@@ -15,7 +15,7 @@ export default async function ControlPage() {
   const [exports, authorities, authority] = await Promise.all([listControlExports(), options("notice_authority"), labelsOf("notice_authority")]);
   return (
     <>
-      <PageHeader eyebrow="Conformité" title="Export contrôle" sub="Archive des registres, états et pièces demandés par un contrôle (URSSAF, inspection du travail). Chaque export et chaque téléchargement sont journalisés." />
+      <PageHeader title="Export contrôle" sub="Archive des registres, états et pièces demandés par un contrôle (URSSAF, inspection du travail). Chaque export et chaque téléchargement sont journalisés." />
       <ComplianceTabs current="controle" />
       <div className="grid gap-4">
         <Block title="Préparer un export">

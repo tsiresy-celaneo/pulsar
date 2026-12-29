@@ -11,7 +11,7 @@ export default async function MyCommissions() {
   const sum = (statuses: string[]) => lines.filter((l) => statuses.includes(l.status)).reduce((s, l) => s + l.cents, 0);
   return (
     <>
-      <PageHeader eyebrow="Mon espace" title="Ma variable" sub={`Acquis ${formatCents(sum(["acquise", "validee"]))} · à venir ${formatCents(sum(["potentielle", "theorique"]))}`} />
+      <PageHeader title="Ma variable" sub={`Acquis ${formatCents(sum(["acquise", "validee"]))} · à venir ${formatCents(sum(["potentielle", "theorique"]))}`} />
       <Block><CommissionTable lines={lines} /></Block>
     </>
   );

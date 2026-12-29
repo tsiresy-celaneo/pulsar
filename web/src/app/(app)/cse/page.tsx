@@ -1,6 +1,7 @@
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { Field, SelectField } from "@/components/field";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listMeetings, MEETING_KINDS, MEETING_STATE_LABEL } from "@/domain/cse";
 import { SEATS } from "@/domain/election-rules";
@@ -21,7 +22,21 @@ export default async function CsePage() {
   const link = (id: number, name: string) => <a className="text-green-ink underline" href={`/api/cse/minutes/${id}`}>{name}</a>;
   return (
     <>
-      <PageHeader eyebrow="Comité social et économique" title="Espace CSE" sub="Réunions, ordres du jour, comptes rendus déposés. Réservé aux élus et à la RH." />
+      <PageHeader title="Espace CSE" sub="Réunions, ordres du jour, comptes rendus déposés. Réservé aux élus et à la RH.">
+        {write && (
+          <FormDrawer trigger="Planifier une réunion" title="Planifier une réunion">
+          <ActionForm action="cse/create" submit="Planifier la réunion">
+            <Field label="Date de la réunion" name="heldOn" type="date" required />
+            <SelectField label="Type de réunion" name="kind" options={Object.entries(MEETING_KINDS)} />
+            <Field label="Lieu" name="place" required maxLength={150} />
+            <div className="grid content-start gap-1.5 md:col-span-2">
+              <label htmlFor="agenda-new" className="text-sm font-medium">Ordre du jour *</label>
+              <textarea id="agenda-new" name="agenda" required rows={4} maxLength={5000} className="rounded-lg border border-input bg-card p-2.5 text-sm" />
+            </div>
+          </ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block title="Réunions">
           <DataTable head={["Date", "Type", "Lieu", "Ordre du jour", "État", "Compte rendu"]} empty="Aucune réunion planifiée."
@@ -44,20 +59,7 @@ export default async function CsePage() {
             </ActionForm>
           </Block>
         )}
-        {write && (
-          <>
-            <Block title="Planifier une réunion">
-              <ActionForm action="cse/create" submit="Planifier la réunion">
-                <Field label="Date de la réunion" name="heldOn" type="date" required />
-                <SelectField label="Type de réunion" name="kind" options={Object.entries(MEETING_KINDS)} />
-                <Field label="Lieu" name="place" required maxLength={150} />
-                <div className="grid content-start gap-1.5 md:col-span-2">
-                  <label htmlFor="agenda-new" className="text-sm font-medium">Ordre du jour *</label>
-                  <textarea id="agenda-new" name="agenda" required rows={4} maxLength={5000} className="rounded-lg border border-input bg-card p-2.5 text-sm" />
-                </div>
-              </ActionForm>
-            </Block>
-            {meetings.some((m) => m.state === "a_venir") && (
+        {write && meetings.some((m) => m.state === "a_venir") && (
               <Block title="Modifier un ordre du jour">
                 {meetings.filter((m) => m.state === "a_venir").map((m) => (
                   <ActionForm key={m.id} action="cse/agenda" submit={`Enregistrer l’ordre du jour du ${formatDate(m.heldOn)}`} variant="outline" size="sm" className="mb-3 grid gap-2">
@@ -67,8 +69,6 @@ export default async function CsePage() {
                   </ActionForm>
                 ))}
               </Block>
-            )}
-          </>
         )}
         <Block title="Composition du CSE">
           <DataTable plain head={["Élu", "Collège", "Siège", "Mandat jusqu’au"]} empty="Aucun élu proclamé : voir Conformité › Élections."

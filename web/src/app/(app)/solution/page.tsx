@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Block, DataTable } from "@/components/data-table";
 import { DealFields } from "@/components/deal-fields";
+import { FormDrawer } from "@/components/form-drawer";
 import { PageHeader, Pill } from "@/components/page-header";
 import { listDeals } from "@/domain/deals";
 import { DEAL_STAGES, type DealStage } from "@/domain/solution-pipeline";
@@ -15,7 +16,13 @@ export default async function DealsPage() {
   const open = deals.filter((d) => d.stage !== "signe" && d.stage !== "perdu");
   return (
     <>
-      <PageHeader eyebrow="Commercial Solution" title="Affaires Solution" sub={`Pipeline ${formatEuros(open.reduce((s, d) => s + d.net, 0))} HT · pondéré ${formatEuros(open.reduce((s, d) => s + d.weighted, 0))}`} />
+      <PageHeader title="Affaires Solution" sub={`Pipeline ${formatEuros(open.reduce((s, d) => s + d.net, 0))} HT · pondéré ${formatEuros(open.reduce((s, d) => s + d.weighted, 0))}`}>
+        {can(user, "solution", "write") && (
+          <FormDrawer trigger="Nouvelle affaire" title="Nouvelle affaire">
+            <ActionForm action="solution/addDeal" submit="Créer l’affaire"><DealFields /></ActionForm>
+          </FormDrawer>
+        )}
+      </PageHeader>
       <div className="grid gap-4">
         <Block>
           <DataTable
@@ -32,11 +39,6 @@ export default async function DealsPage() {
             }))}
           />
         </Block>
-        {can(user, "solution", "write") && (
-          <Block title="Nouvelle affaire">
-            <ActionForm action="solution/addDeal" submit="Créer l’affaire"><DealFields /></ActionForm>
-          </Block>
-        )}
       </div>
     </>
   );

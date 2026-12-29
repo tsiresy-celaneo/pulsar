@@ -53,7 +53,7 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
   );
   return (
     <>
-      <PageHeader eyebrow="Pilotage" title="Résultat et budget" sub={`Exercice ${year}, montants HT. Réalisé jusqu’au dernier mois clos ; à partir du mois en cours, projection des missions actives et des jalons Solution prévus. Masse salariale simulée.`}>
+      <PageHeader title="Résultat et budget" sub={`Exercice ${year}, montants HT. Réalisé jusqu’au dernier mois clos ; à partir du mois en cours, projection des missions actives et des jalons Solution prévus. Masse salariale simulée.`}>
         <Button asChild variant="outline" size="sm"><a href={`/api/budget?annee=${year}`}><Download className="size-4" aria-hidden />Exporter en CSV</a></Button>
       </PageHeader>
       <div className="grid gap-4">

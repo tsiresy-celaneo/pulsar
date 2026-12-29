@@ -21,6 +21,7 @@ test("l’administrateur modifie un seuil et un référentiel, un commercial n�
   await add.locator("xpath=ancestor::form").getByRole("button", { name: "Ajouter" }).click();
   await expect(page.getByLabel("Libellé de Webinaire")).toBeVisible();
   await page.goto("/leads");
+  await page.getByRole("button", { name: "Ajouter un lead" }).click();
   await expect(page.getByLabel("Source").locator("option", { hasText: "Webinaire" })).toHaveCount(1);
 
   // Désactivée : plus proposée, mais jamais supprimée.
@@ -28,6 +29,7 @@ test("l’administrateur modifie un seuil et un référentiel, un commercial n�
   await page.getByLabel("Libellé de Webinaire").locator("xpath=ancestor::div[contains(@class,'flex-wrap')][1]").getByRole("button", { name: "Désactiver" }).click();
   await expect(page.getByLabel("Libellé de Webinaire")).toBeVisible();
   await page.goto("/leads");
+  await page.getByRole("button", { name: "Ajouter un lead" }).click();
   await expect(page.getByLabel("Source").locator("option", { hasText: "Webinaire" })).toHaveCount(0);
 
   await signIn(page, "selim.bouaila@celaneo.test");

@@ -14,7 +14,7 @@ export default async function OnboardingDetailPage({ params }: { params: Promise
   if (!ob) notFound();
   return (
     <>
-      <PageHeader eyebrow="Onboarding" title={ob.person} sub={`Arrivée le ${formatDate(ob.arrivalOn)}${ob.manager ? ` · Manager : ${ob.manager}` : ""}`}>
+      <PageHeader title={ob.person} sub={`Arrivée le ${formatDate(ob.arrivalOn)}${ob.manager ? ` · Manager : ${ob.manager}` : ""}`}>
         <Pill tone="slate">{STATUS_LABEL[ob.status]}</Pill>
         <Pill tone="sky">{ob.progress.done}/{ob.progress.total} · {ob.progress.percent} %</Pill>
       </PageHeader>

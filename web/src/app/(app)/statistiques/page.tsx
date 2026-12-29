@@ -79,7 +79,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   const next = shiftRange(range, 1);
   return (
     <>
-      <PageHeader eyebrow="Pilotage" title="Statistiques" sub={`${range.label} · évolution comparée à la période précédente. Seuls les indicateurs de votre périmètre sont affichés.`}>
+      <PageHeader title="Statistiques" sub={`${range.label} · évolution comparée à la période précédente. Seuls les indicateurs de votre périmètre sont affichés.`}>
         <Button asChild variant="outline" size="sm"><a href={`/api/statistiques${query(range.key)}`}><Download className="size-4" aria-hidden />Exporter en CSV</a></Button>
       </PageHeader>
       <div className="grid gap-4">

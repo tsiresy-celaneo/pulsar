@@ -57,6 +57,7 @@ test("résumé d’un besoin et extraction de tags : des brouillons, rien n’es
 test("résumé d’un fil et suggestion de réponse pour un participant", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/messages");
+  await page.getByRole("button", { name: "Nouveau fil" }).click();
   await page.getByLabel("Sujet").fill("Point IA");
   await page.getByLabel("Destinataires").selectOption({ label: "Camille MAROIS" });
   await page.getByRole("textbox", { name: /^Message/ }).fill("Es-tu disponible jeudi ?");

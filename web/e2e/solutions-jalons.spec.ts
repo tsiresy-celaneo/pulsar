@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("jalons, facture Pennylane simulée, règlement et incident d’une affaire signée", async ({ page }) => {
   await signIn(page, "julie.leroy@celaneo.test");
   await page.goto("/solution");
+  await page.getByRole("button", { name: "Nouvelle affaire" }).click();
   await page.getByLabel("Intitulé").fill("Plateforme documentaire");
   await page.getByLabel("Société et contact").selectOption({ label: "Banque Arcadia · Claire MORVAN" });
   await page.getByLabel("Montant forfait").fill("40000");

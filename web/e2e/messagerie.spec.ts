@@ -4,6 +4,7 @@ import { signIn } from "./helpers";
 test("un fil entre deux personnes : non-lu, notification, réponse, et fermé aux autres", async ({ page }) => {
   await signIn(page, "selim.bouaila@celaneo.test");
   await page.goto("/messages");
+  await page.getByRole("button", { name: "Nouveau fil" }).click();
   await page.getByLabel("Sujet").fill("Staffing Java");
   await page.getByLabel("Destinataires").selectOption({ label: "Camille MAROIS" });
   await page.getByRole("textbox", { name: /^Message/ }).fill("Peux-tu regarder le besoin Java ?");

@@ -12,7 +12,7 @@ export default async function TeamLeaves() {
   const backOffice = user.roles.some((r) => ["SA", "AD", "ADV"].includes(r));
   return (
     <>
-      <PageHeader eyebrow="RH" title="Congés de l’équipe" />
+      <PageHeader title="Congés de l’équipe" />
       <Block>
         <DataTable
           head={["Salarié", "Type", "Du", "Au", "Statut", "PayFit", "Décision"]}

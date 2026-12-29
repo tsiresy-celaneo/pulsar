@@ -61,7 +61,7 @@ export default async function NeedPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <PageHeader eyebrow={`Besoin ESN · ${needRef(need.id)}`} title={need.title} sub={need.exclusive ? "Exclusivité" : undefined}>
+      <PageHeader title={need.title} sub={`${needRef(need.id)}${need.exclusive ? " · Exclusivité" : ""}`}>
         {write && need.stage === "recu" && (
           <ActionForm action="besoins/qualify" submit="Qualifier le besoin" className="flex">
             <input type="hidden" name="id" value={need.id} />

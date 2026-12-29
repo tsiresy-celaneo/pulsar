@@ -28,7 +28,7 @@ export default async function CandidatePage({ params, searchParams }: { params: 
   const { lien } = await searchParams;
   return (
     <>
-      <PageHeader eyebrow="Sourcing" title={`${person.firstName} ${person.lastName}`} sub={[person.title, person.city].filter(Boolean).join(" · ")}>
+      <PageHeader title={`${person.firstName} ${person.lastName}`} sub={[person.title, person.city].filter(Boolean).join(" · ")}>
         <Link className="rounded-lg border border-input px-3 py-1.5 font-bold" href={`/cv/${id}`} target="_blank">Dossier de compétences CELANEO</Link>
       </PageHeader>
       <Tabs
